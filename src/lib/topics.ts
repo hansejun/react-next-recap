@@ -91,4 +91,27 @@ export const topics: Topic[] = [
       },
     ],
   },
+  {
+    slug: "key",
+    title: "key",
+    description: "key를 잘못 정했을 때 state가 어긋나고 사라지는 문제와 올바른 key, key로 state를 초기화하는 방법",
+    category: "react",
+    pages: [
+      {
+        slug: "index-key",
+        title: "잘못된 key: index와 Math.random()",
+        description: "맨 앞에 항목을 추가하면 체크가 엉뚱한 항목에 붙고, 무작위 key는 매번 전부 다시 마운트되는 상황 확인",
+      },
+      {
+        slug: "stable-key",
+        title: "고유 id를 key로 쓰기",
+        description: "항목의 id를 key로 써서 state가 항목을 따라가고 바뀐 항목만 처리되게 수정",
+      },
+      {
+        slug: "reset-state",
+        title: "key로 state 초기화하기",
+        description: "대화 상대를 바꿔도 남는 입력 초안을 useEffect 대신 key로 초기화",
+      },
+    ],
+  },
 ];
