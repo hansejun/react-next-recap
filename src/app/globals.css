@@ -28,16 +28,18 @@ body {
 /* 코드 블록 (Shiki 출력) */
 .code-block pre {
   overflow-x: auto;
-  padding: 1rem 0;
+  padding: 1.125rem 0;
   font-family: var(--font-geist-mono), ui-monospace, monospace;
-  font-size: 13px;
-  line-height: 1.6rem;
+  font-size: 12px;
+  line-height: 1.375rem;
+  tab-size: 2;
 }
 
 .code-block .line {
   display: inline-block;
   min-width: 100%;
-  padding: 0 1rem;
+  /* 좌우 여백: 강조 줄 배경은 끝까지 채우고 글자만 안쪽으로 */
+  padding: 0 1.5rem;
 }
 
 /* // [!code highlight] 줄 강조 */

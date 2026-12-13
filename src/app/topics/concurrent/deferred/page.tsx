@@ -50,14 +50,14 @@ export default function ConcurrentDeferredPage() {
           <code>useDeferredValue(query)</code>로 지연된 값을 만들어 HeavyList에만 전달한다. 입력창은 여전히
           원래 <code>query</code>를 쓴다.
         </p>
-        <CodeBlock title="deferred/_components/deferred-search.tsx">{`
+        <CodeBlock title="deferred/_components/deferred-search.tsx" highlightLines={[7]}>{`
 const [query, setQuery] = useState("");
 const deferredQuery = useDeferredValue(query); // [!code highlight]
 const isStale = query !== deferredQuery;
 
 <input value={query} onChange={(e) => setQuery(e.target.value)} />
 <div style={{ opacity: isStale ? 0.5 : 1 }}>
-  <HeavyList query={deferredQuery} /> {/* [!code highlight] */}
+  <HeavyList query={deferredQuery} />
 </div>
 `}</CodeBlock>
         <CodeBlock title="_components/heavy-list.tsx">{`
