@@ -114,4 +114,32 @@ export const topics: Topic[] = [
       },
     ],
   },
+  {
+    slug: "rendering",
+    title: "CSR · SSR · SSG · ISR",
+    description: "네 가지 렌더링 방식의 성능 차이와 약점을 메우는 프리렌더 셸, 스트리밍, 재검증, 부분 프리렌더링",
+    category: "next",
+    pages: [
+      {
+        slug: "csr",
+        title: "CSR: 빈 화면을 프리렌더한 셸로 채우기",
+        description: "JS가 실행될 때까지 비어 있는 화면을 프리렌더한 스켈레톤 셸로 보완",
+      },
+      {
+        slug: "ssr",
+        title: "SSR: 한 번에 보내기에서 스트리밍으로",
+        description: "느린 데이터가 페이지 전체를 붙잡는 문제와 Suspense 스트리밍이 브라우저에서 동작하는 방식",
+      },
+      {
+        slug: "ssg-isr",
+        title: "SSG와 ISR: 고정된 페이지를 다시 만들기",
+        description: "빌드 시점에 멈춘 데이터를 시간 기반·온디맨드 재검증으로 갱신",
+      },
+      {
+        slug: "ppr",
+        title: "부분 프리렌더링: 정적 셸에 요청 시 데이터 끼우기",
+        description: "캐시할 부분은 정적 셸에 담고 항상 최신이어야 하는 부분만 스트리밍",
+      },
+    ],
+  },
 ];
