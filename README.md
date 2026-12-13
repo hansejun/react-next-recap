@@ -1,36 +1,87 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# react-next-recap
 
-## Getting Started
+React와 Next.js 기능을 학습하기 위한 프로젝트다. 각 주제를 **학습 블로그 글**처럼 구성하고, 글 안에서 개념을 직접 조작·관찰할 수 있는 예제와 실제로 측정한 지표를 함께 제공한다.
 
-First, run the development server:
+- Next.js 16 (App Router, Turbopack, Cache Components) · React 19 · TypeScript · Tailwind CSS v4
+- 주제마다 **개요 글**(개념·도식)과 **하위 글**(문제 → 해결 → 성과)로 나뉜다.
+- 성과의 수치는 프로덕션 빌드에서 Playwright로 여러 번 측정한 중앙값이다.
+
+## 목차
+
+목차의 단일 출처는 [`src/lib/topics.ts`](src/lib/topics.ts)다. 경로는 개발 서버 기준 `http://localhost:3000` 뒤에 붙는다.
+
+### 01. 동시성 기능 · React
+
+검색 예제로 동기 렌더링과 우선순위를 낮춘 렌더링 비교 — [`/topics/concurrent`](src/app/topics/concurrent/page.tsx)
+
+| 번호 | 글 | 내용 | 경로 |
+| --- | --- | --- | --- |
+| 01.1 | 미사용 | 검색어 입력마다 HeavyList를 동기 렌더링해 입력이 버벅이는 상황 확인 | `/topics/concurrent/blocking` |
+| 01.2 | useDeferredValue 사용 | 검색어 변경에 따른 목록 렌더링의 우선순위를 낮춰 입력 반응성 유지 | `/topics/concurrent/deferred` |
+
+### 02. 무한 스크롤 · React
+
+일반적인 구현과 가상화·UX를 고려한 구현을 지표로 비교 — [`/topics/infinite-scroll`](src/app/topics/infinite-scroll/page.tsx)
+
+| 번호 | 글 | 내용 | 경로 |
+| --- | --- | --- | --- |
+| 02.1 | 일반적인 구현 | scroll 이벤트와 offset으로 만든 무한 스크롤에서 DOM 누적, 중복 항목, 위치 소실 확인 | `/topics/infinite-scroll/naive` |
+| 02.2 | 가상화와 UX를 고려한 구현 | IntersectionObserver, cursor, 가상화, 스크롤 복원으로 같은 목록을 다시 구현 | `/topics/infinite-scroll/optimized` |
+
+### 03. 에러 바운더리 · React
+
+에러 하나가 화면 전체를 지우지 않게 격리하고, 잡지 못하는 에러와 후속 조치까지 정리 — [`/topics/error-boundary`](src/app/topics/error-boundary/page.tsx)
+
+| 번호 | 글 | 내용 | 경로 |
+| --- | --- | --- | --- |
+| 03.1 | 미사용 | 위젯 하나의 렌더링 에러가 앱 전체를 언마운트시키는 상황 확인 | `/topics/error-boundary/without` |
+| 03.2 | react-error-boundary 사용 | 위젯 단위로 에러를 격리하고 폴백, 재시도, 자동 초기화, 로깅까지 적용 | `/topics/error-boundary/with-boundary` |
+| 03.3 | 에러 바운더리가 잡지 못하는 에러 | 이벤트 핸들러와 비동기 에러를 showBoundary와 트랜지션으로 바운더리에 연결 | `/topics/error-boundary/uncaught` |
+
+### 04. key · React
+
+key를 잘못 정했을 때 state가 어긋나고 사라지는 문제와 올바른 key, key로 state를 초기화하는 방법 — [`/topics/key`](src/app/topics/key/page.tsx)
+
+| 번호 | 글 | 내용 | 경로 |
+| --- | --- | --- | --- |
+| 04.1 | 잘못된 key: index와 Math.random() | 맨 앞에 항목을 추가하면 체크가 엉뚱한 항목에 붙고, 무작위 key는 매번 전부 다시 마운트되는 상황 확인 | `/topics/key/index-key` |
+| 04.2 | 고유 id를 key로 쓰기 | 항목의 id를 key로 써서 state가 항목을 따라가고 바뀐 항목만 처리되게 수정 | `/topics/key/stable-key` |
+| 04.3 | key로 state 초기화하기 | 대화 상대를 바꿔도 남는 입력 초안을 useEffect 대신 key로 초기화 | `/topics/key/reset-state` |
+
+### 05. CSR · SSR · SSG · ISR · Next.js
+
+네 가지 렌더링 방식의 성능 차이와 약점을 메우는 프리렌더 셸, 스트리밍, 재검증, 부분 프리렌더링 — [`/topics/rendering`](src/app/topics/rendering/page.tsx)
+
+| 번호 | 글 | 내용 | 경로 |
+| --- | --- | --- | --- |
+| 05.1 | CSR: 빈 화면을 프리렌더한 셸로 채우기 | JS가 실행될 때까지 비어 있는 화면을 프리렌더한 스켈레톤 셸로 보완 | `/topics/rendering/csr` |
+| 05.2 | SSR: 한 번에 보내기에서 스트리밍으로 | 느린 데이터가 페이지 전체를 붙잡는 문제와 Suspense 스트리밍이 브라우저에서 동작하는 방식 | `/topics/rendering/ssr` |
+| 05.3 | SSG와 ISR: 고정된 페이지를 다시 만들기 | 빌드 시점에 멈춘 데이터를 시간 기반·온디맨드 재검증으로 갱신 | `/topics/rendering/ssg-isr` |
+| 05.4 | 부분 프리렌더링: 정적 셸에 요청 시 데이터 끼우기 | 캐시할 부분은 정적 셸에 담고 항상 최신이어야 하는 부분만 스트리밍 | `/topics/rendering/ppr` |
+
+## 실행
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+pnpm install
+pnpm dev        # http://localhost:3000
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+렌더링 방식(05) 주제처럼 프리렌더·캐시 동작을 확인해야 하는 글은 프로덕션 서버에서 본다. 개발 모드는 모든 페이지를 요청마다 새로 렌더링한다.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```bash
+pnpm build && pnpm start
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## 구조
 
-## Learn More
+```
+src/
+├── app/
+│   ├── page.tsx        # 목차
+│   ├── topics/<slug>/  # 주제별 글 (개요 + 하위 글)
+│   └── demo/<slug>/    # 라우트 자체가 예제인 데모 (글에서 iframe으로 띄운다)
+├── components/         # 글 구성 요소 (post.tsx), 용어 툴팁 (term.tsx)
+└── lib/topics.ts       # 학습 주제 레지스트리
+```
 
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+글 구성 방식과 주제 추가 순서는 [`CLAUDE.md`](CLAUDE.md)에 정리되어 있다.

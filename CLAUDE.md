@@ -84,6 +84,7 @@ src/
    - `title`, `description`(한국어 한 줄), `category`(`"react"` | `"next"`).
    - 목차 번호는 배열 순서로 매겨지므로 학습 순서대로 추가한다.
    - 하위 글이 있으면 `pages`에 `slug`, `title`, `description`을 등록한다. URL은 `/topics/<slug>/<page-slug>`.
+   - `README.md`의 목차에도 같은 제목·설명으로 주제와 하위 글을 추가한다.
 2. **페이지 작성**: 위 "글 구성 방향"에 맞춰 개요 글과 하위 글을 작성한다.
    - 기본은 Server Component로 두고, 상호작용이 필요한 데모만 `"use client"` 컴포넌트로 분리해 `_components/`에 둔다.
    - 필요하면 `loading.tsx`, `error.tsx`, `layout.tsx`, Route Handler 등을 해당 주제 폴더 안에 추가한다. 다른 주제 폴더에는 영향을 주지 않는다.
