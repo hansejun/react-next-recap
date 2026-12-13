@@ -1,0 +1,53 @@
+// 학습 주제 레지스트리 (목차의 단일 출처)
+// - 단일 페이지 주제: pages 없이 등록 → /topics/<slug>
+// - 여러 페이지로 나뉜 주제: /topics/<slug>(개요) + pages의 하위 페이지 /topics/<slug>/<page.slug>
+
+export type TopicCategory = "react" | "next";
+
+export interface TopicPage {
+  /** 하위 경로 식별자 (kebab-case) */
+  slug: string;
+  /** 목차에 표시될 하위 페이지 제목 */
+  title: string;
+  /** 한 줄 설명 */
+  description: string;
+}
+
+export interface Topic {
+  /** URL 경로(/topics/<slug>)와 폴더명으로 사용되는 식별자 (kebab-case) */
+  slug: string;
+  /** 목차에 표시될 제목 */
+  title: string;
+  /** 한 줄 설명 */
+  description: string;
+  /** 분류 */
+  category: TopicCategory;
+  /** 하위 페이지 목록. 있으면 /topics/<slug>는 개요 글, 하위 페이지는 문제·해결·성과 글이 된다. */
+  pages?: TopicPage[];
+}
+
+export const categoryLabel: Record<TopicCategory, string> = {
+  react: "React",
+  next: "Next.js",
+};
+
+export const topics: Topic[] = [
+  {
+    slug: "concurrent",
+    title: "동시성 기능",
+    description: "검색 예제로 동기 렌더링과 우선순위를 낮춘 렌더링 비교",
+    category: "react",
+    pages: [
+      {
+        slug: "blocking",
+        title: "미사용",
+        description: "검색어 입력마다 HeavyList를 동기 렌더링해 입력이 버벅이는 상황 확인",
+      },
+      {
+        slug: "deferred",
+        title: "useDeferredValue 사용",
+        description: "검색어 변경에 따른 목록 렌더링의 우선순위를 낮춰 입력 반응성 유지",
+      },
+    ],
+  },
+];

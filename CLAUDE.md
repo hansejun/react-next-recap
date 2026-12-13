@@ -1,0 +1,96 @@
+@AGENTS.md
+
+# 프로젝트 개요
+
+React 및 Next.js 기능을 학습하기 위한 프로젝트다. 각 주제를 **학습 블로그 글**처럼 구성하고, 글 안에서 개념을 직접 조작·관찰할 수 있는 예제를 함께 제공한다.
+
+- Next.js 16 (App Router, Turbopack, Cache Components) · React 19 · TypeScript · Tailwind CSS v4
+- 패키지 매니저: pnpm
+- 개발 서버: `pnpm dev` → http://localhost:3000
+- 원격 저장소: https://github.com/hansejun/react-next-recap
+
+# 구조
+
+```
+src/
+├── app/
+│   ├── layout.tsx                  # 루트 레이아웃
+│   ├── page.tsx                    # 루트 페이지 = 학습 주제 목차
+│   └── topics/
+│       ├── layout.tsx              # 주제 페이지 공통 레이아웃 ("목차로 돌아가기" 링크)
+│       ├── <slug>/                 # 단일 페이지 주제
+│       │   ├── page.tsx
+│       │   └── _components/        # 해당 주제 전용 컴포넌트 (필요할 때만)
+│       └── <slug>/                 # 여러 페이지로 나뉜 주제 (예: concurrent)
+│           ├── page.tsx            # 개요 글
+│           ├── _components/        # 하위 페이지들이 함께 쓰는 컴포넌트·지표 정의
+│           └── <page-slug>/
+│               ├── page.tsx        # 문제·해결·성과 글
+│               └── _components/
+├── components/
+│   ├── post.tsx                    # 블로그 글 구성 요소 (PostHeader, Section, Callout, CodeBlock, MetricTable, PostFooter)
+│   └── term.tsx                    # hover 시 설명이 뜨는 용어 툴팁 (Term)
+└── lib/
+    └── topics.ts                   # 학습 주제 레지스트리 (목차의 단일 출처)
+```
+
+목차는 주제 단위로 번호를 매기고(`01`), 하위 페이지가 있는 주제는 주제 제목(개요 글 링크) 아래에 하위 페이지 링크(`01.1`, `01.2`)를 둔다.
+
+# 글 구성 방향 (학습 블로그)
+
+## 주제 개요 글 (`/topics/<slug>`)
+
+개념 자체를 설명하는 글이다.
+
+- `PostHeader`: 주제명과 한두 문장 요약
+- **왜 필요한가**: 이 기능이 없을 때 어떤 한계가 있는지
+- **시각적 요소**: 동작 원리를 한눈에 보여주는 도식을 반드시 하나 이상 넣는다 (타임라인, 흐름도, 비교 다이어그램 등. Tailwind로 직접 그린 정적 도식 컴포넌트를 주제의 `_components/`에 둔다)
+- **핵심 개념**: 용어, 관련 API 비교 표, 짧은 코드 예시
+- **주의할 점**: 오해하기 쉬운 부분, 대안과의 차이 (`Callout`)
+- **실습 목록**: 하위 페이지 링크
+
+## 하위 글 (`/topics/<slug>/<page-slug>`)
+
+구체적인 예제로 **문제 → 해결 → 성과** 순서로 작성한다. 각 섹션은 `<Section label="문제|해결|성과">`를 사용한다.
+
+- **문제**: 사용자가 겪는 현상. 직접 체험할 수 있는 데모를 둔다.
+- **해결**: 원인과 해결 방법. 핵심 코드와 동작 원리를 설명하고 데모를 둔다.
+- **성과**: **어떤 지표를 얼마나 개선했는지** 반드시 포함한다.
+  - `MetricTable`로 개선 전/후 수치와 변화율을 표로 보여준다.
+  - 수치는 추정하지 말고 실제로 측정한다. 개발 모드가 아닌 프로덕션 빌드(`pnpm build && pnpm exec next start -p <포트>`)에서 Playwright로 같은 시나리오를 여러 번 재현하고 중앙값을 쓴다. 측정 환경·시나리오를 글에 함께 적는다.
+  - 가능하면 페이지 안에 실시간 지표 패널을 두어 독자가 직접 재현할 수 있게 한다 (예: `concurrent/_components/input-metrics.tsx`).
+  - 개선되지 않은 것(한계)도 함께 적는다.
+- 비교 기준이 되는 "개선 전" 글은 해결 자리에 **원인 분석**을, 성과 자리에 **기준 지표(Baseline)**와 목표값을 적는다.
+- 하단 `PostFooter`에 이전/다음 글과 개요 글 링크를 둔다.
+
+## 코드 노출
+
+- 글 안에서 `CodeBlock`으로 코드를 보여준다. 파일 전체가 아니라 **개념이 드러나는 핵심 부분만** 발췌한다.
+- `title`에 파일 경로(주제 폴더 기준)를 적고, 생략한 부분은 `// ...`로 표시한다. 스타일 클래스 등 개념과 무관한 코드는 빼고 핵심 줄에는 짧은 주석을 단다.
+- `CodeBlock`은 Shiki(`github-dark`)로 서버에서 문법 하이라이팅한다. 가장 중요한 줄 끝에는 `// [!code highlight]`를 달아 강조하고, 개선 전/후 코드 비교에는 `// [!code ++]`, `// [!code --]`를 쓴다. 설명 주석은 표기와 같은 줄에 두지 말고 윗줄에 쓴다. JSX 자식 위치의 줄은 `//`가 주석이 아니므로 `{/* [!code highlight] */}`를 쓴다.
+- 발췌한 코드는 실제 구현과 의미가 어긋나지 않게 유지한다. 구현을 바꾸면 글의 코드도 함께 고친다.
+
+## 지표·용어 설명
+
+- 지표나 전문 용어에는 `Term` 컴포넌트로 hover 설명을 단다 (예: INP, Long Task, TBT).
+- 여러 곳에서 쓰는 지표는 이름·설명을 한 파일에 정의해 실시간 패널과 성과 표가 같은 설명을 쓰게 한다 (예: `concurrent/_components/metric-definitions.ts`).
+
+# 학습 주제 추가 순서
+
+1. **레지스트리 등록**: `src/lib/topics.ts`의 `topics` 배열 끝에 항목을 추가한다.
+   - `slug`: kebab-case 영문. URL은 `/topics/<slug>`.
+   - `title`, `description`(한국어 한 줄), `category`(`"react"` | `"next"`).
+   - 목차 번호는 배열 순서로 매겨지므로 학습 순서대로 추가한다.
+   - 하위 글이 있으면 `pages`에 `slug`, `title`, `description`을 등록한다. URL은 `/topics/<slug>/<page-slug>`.
+2. **페이지 작성**: 위 "글 구성 방향"에 맞춰 개요 글과 하위 글을 작성한다.
+   - 기본은 Server Component로 두고, 상호작용이 필요한 데모만 `"use client"` 컴포넌트로 분리해 `_components/`에 둔다.
+   - 필요하면 `loading.tsx`, `error.tsx`, `layout.tsx`, Route Handler 등을 해당 주제 폴더 안에 추가한다. 다른 주제 폴더에는 영향을 주지 않는다.
+3. **확인**: `pnpm lint`, 타입 체크(`pnpm exec next typegen && pnpm exec tsc --noEmit`)를 통과시키고, 목차에서 각 글로 이동되는지 확인한다.
+4. **커밋·푸시**: 주제 단위로 한국어 커밋 메시지를 작성해 `main`에 push한다.
+
+# 코드 작성 규칙
+
+- 코드 주석·문서·커밋 메시지는 한국어, 변수명·함수명은 영어로 작성한다.
+- 이 Next.js 버전은 학습 데이터와 다를 수 있으므로, 새 API를 쓰기 전에 `node_modules/next/dist/docs/`의 문서를 확인한다.
+- 학습용 예제이므로 추상화보다 **개념이 잘 드러나는 명확한 코드**를 우선한다. 한 주제에서만 쓰는 코드는 주제 폴더의 `_components/`에, 여러 주제가 쓰는 것만 `src/components/`·`src/lib/`에 둔다.
+- 스타일은 Tailwind 유틸리티 클래스를 사용하고, 차분한 neutral 톤을 유지한다. 도식의 의미 색(긴급/지연 등)만 색을 쓴다.
