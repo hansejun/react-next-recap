@@ -50,4 +50,22 @@ export const topics: Topic[] = [
       },
     ],
   },
+  {
+    slug: "infinite-scroll",
+    title: "무한 스크롤",
+    description: "일반적인 구현과 가상화·UX를 고려한 구현을 지표로 비교",
+    category: "react",
+    pages: [
+      {
+        slug: "naive",
+        title: "일반적인 구현",
+        description: "scroll 이벤트와 offset으로 만든 무한 스크롤에서 DOM 누적, 중복 항목, 위치 소실 확인",
+      },
+      {
+        slug: "optimized",
+        title: "가상화와 UX를 고려한 구현",
+        description: "IntersectionObserver, cursor, 가상화, 스크롤 복원으로 같은 목록을 다시 구현",
+      },
+    ],
+  },
 ];
