@@ -68,4 +68,27 @@ export const topics: Topic[] = [
       },
     ],
   },
+  {
+    slug: "error-boundary",
+    title: "에러 바운더리",
+    description: "에러 하나가 화면 전체를 지우지 않게 격리하고, 잡지 못하는 에러와 후속 조치까지 정리",
+    category: "react",
+    pages: [
+      {
+        slug: "without",
+        title: "미사용",
+        description: "위젯 하나의 렌더링 에러가 앱 전체를 언마운트시키는 상황 확인",
+      },
+      {
+        slug: "with-boundary",
+        title: "react-error-boundary 사용",
+        description: "위젯 단위로 에러를 격리하고 폴백, 재시도, 자동 초기화, 로깅까지 적용",
+      },
+      {
+        slug: "uncaught",
+        title: "에러 바운더리가 잡지 못하는 에러",
+        description: "이벤트 핸들러와 비동기 에러를 showBoundary와 트랜지션으로 바운더리에 연결",
+      },
+    ],
+  },
 ];
