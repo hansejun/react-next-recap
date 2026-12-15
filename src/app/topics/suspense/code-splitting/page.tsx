@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Callout, CodeBlock, MetricTable, PostFooter, PostHeader, Section, type Metric } from "@/components/post";
 import { Term } from "@/components/term";
 import { DemoFrame } from "../_components/demo-frame";
+import { ChartOpenWaterfall } from "./_components/chart-open-waterfall";
 import { MEASURED, METRIC, PAGE_LOAD_ENV } from "../_components/metric-definitions";
 
 const { static: before, lazy, preload, preloadOnly } = MEASURED.split;
@@ -103,6 +104,12 @@ export function ChartPanelLazy() {
             준비되는 즉시 차트를 그린다.
           </li>
         </ol>
+        <p>
+          클릭 뒤의 시간을 방식별로 펼쳐 보면 두 장치가 각각 무엇을 없애는지 보인다. 미리 받기는 파란 내려받기 구간을 클릭
+          앞으로 옮기고, 트랜지션은 그 뒤에 남는 빨간 fallback 구간을 없앤다. 미리 받기만 하면 {preloadOnly.chartOpen}가
+          남고, 트랜지션만 쓰면 fallback 대신 &quot;여는 중...&quot;이 보일 뿐 클릭 후에 코드를 받는 시간은 그대로다.
+        </p>
+        <ChartOpenWaterfall />
         <CodeBlock title="demo/suspense/_components/chart-panel-lazy.tsx">{`
 const handleOpen = () => {
   // 트랜지션: 코드가 준비될 때까지 fallback 대신 지금 화면을 유지한다
