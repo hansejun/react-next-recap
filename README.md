@@ -71,6 +71,21 @@ key를 잘못 정했을 때 state가 어긋나고 사라지는 문제와 올바�
 | 06.4 | 전환 중 화면 유지 | 탭을 바꿀 때 내용이 fallback으로 사라지는 문제를 startTransition으로 이전 화면을 유지해 해결 | `/topics/suspense/transition` |
 | 06.5 | 서드파티 SDK의 비동기 초기화 | 컴포넌트마다 useEffect로 하던 SDK 초기화를 하나의 Promise와 use()로 바꾸고 렌더보다 먼저 시작하기 | `/topics/suspense/third-party-init` |
 
+### 07. 제너레이터 · JavaScript
+
+멈췄다가 이어서 실행되는 함수로 지연 계산, 무한 스트림, 파이프라인, 워커 스트리밍, 트램펄린, 백프레셔, 시간 분할 구현하기 — [`/topics/generator`](src/app/topics/generator/page.tsx)
+
+| 번호 | 글 | 내용 | 경로 |
+| --- | --- | --- | --- |
+| 07.1 | 메모이제이션과 캐싱 전략 | 페이지마다 처음부터 계산하던 소수 목록을 멈춘 자리에서 이어 가는 제너레이터와 접두사 캐시로 바꾸기 | `/topics/generator/memoization` |
+| 07.2 | 무한 데이터 스트림 처리 | 1년치 날짜 배열 대신 끝없는 날짜 제너레이터에서 필요한 수업만 꺼내기 | `/topics/generator/infinite-stream` |
+| 07.3 | 함수형 컴포지션과 파이프라인 | 배열 체이닝 대신 지연 단계를 pipe로 이어 로그 10만 줄에서 첫 에러 10개만 처리하기 | `/topics/generator/pipeline` |
+| 07.4 | 웹 워커 연동 | 워커 계산을 yield마다 보내고 메인 스레드에서 비동기 제너레이터로 받아 진행률과 취소 붙이기 | `/topics/generator/web-worker` |
+| 07.5 | 트램펄린: 콜 스택 없이 재귀하기 | 재귀 호출을 yield로 바꾸고 반복문이 대신 실행해 스택 오버플로 없이 깊은 트리 세기 | `/topics/generator/trampoline` |
+| 07.6 | 백프레셔 관리 | 생산자가 밀어 넣던 이벤트를 비동기 제너레이터로 소비자가 당길 때만 만들게 하기 | `/topics/generator/backpressure` |
+| 07.7 | 시간 분할 (Time Slicing) | 색인 작업을 yield로 쪼개 5ms씩 실행하고 브라우저에 양보해 입력 반응 지키기 | `/topics/generator/timeslicing` |
+
+
 ## 실행
 
 ```bash

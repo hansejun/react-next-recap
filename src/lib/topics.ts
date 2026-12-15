@@ -2,7 +2,7 @@
 // - 단일 페이지 주제: pages 없이 등록 → /topics/<slug>
 // - 여러 페이지로 나뉜 주제: /topics/<slug>(개요) + pages의 하위 페이지 /topics/<slug>/<page.slug>
 
-export type TopicCategory = "react" | "next";
+export type TopicCategory = "react" | "next" | "js";
 
 export interface TopicPage {
   /** 하위 경로 식별자 (kebab-case) */
@@ -29,6 +29,7 @@ export interface Topic {
 export const categoryLabel: Record<TopicCategory, string> = {
   react: "React",
   next: "Next.js",
+  js: "JavaScript",
 };
 
 export const topics: Topic[] = [
@@ -172,6 +173,49 @@ export const topics: Topic[] = [
         slug: "third-party-init",
         title: "서드파티 SDK의 비동기 초기화",
         description: "컴포넌트마다 useEffect로 하던 SDK 초기화를 하나의 Promise와 use()로 바꾸고 렌더보다 먼저 시작하기",
+      },
+    ],
+  },
+  {
+    slug: "generator",
+    title: "제너레이터",
+    description: "멈췄다가 이어서 실행되는 함수로 지연 계산, 무한 스트림, 파이프라인, 워커 스트리밍, 트램펄린, 백프레셔, 시간 분할 구현하기",
+    category: "js",
+    pages: [
+      {
+        slug: "memoization",
+        title: "메모이제이션과 캐싱 전략",
+        description: "페이지마다 처음부터 계산하던 소수 목록을 멈춘 자리에서 이어 가는 제너레이터와 접두사 캐시로 바꾸기",
+      },
+      {
+        slug: "infinite-stream",
+        title: "무한 데이터 스트림 처리",
+        description: "1년치 날짜 배열 대신 끝없는 날짜 제너레이터에서 필요한 수업만 꺼내기",
+      },
+      {
+        slug: "pipeline",
+        title: "함수형 컴포지션과 파이프라인",
+        description: "배열 체이닝 대신 지연 단계를 pipe로 이어 로그 10만 줄에서 첫 에러 10개만 처리하기",
+      },
+      {
+        slug: "web-worker",
+        title: "웹 워커 연동",
+        description: "워커 계산을 yield마다 보내고 메인 스레드에서 비동기 제너레이터로 받아 진행률과 취소 붙이기",
+      },
+      {
+        slug: "trampoline",
+        title: "트램펄린: 콜 스택 없이 재귀하기",
+        description: "재귀 호출을 yield로 바꾸고 반복문이 대신 실행해 스택 오버플로 없이 깊은 트리 세기",
+      },
+      {
+        slug: "backpressure",
+        title: "백프레셔 관리",
+        description: "생산자가 밀어 넣던 이벤트를 비동기 제너레이터로 소비자가 당길 때만 만들게 하기",
+      },
+      {
+        slug: "timeslicing",
+        title: "시간 분할 (Time Slicing)",
+        description: "색인 작업을 yield로 쪼개 5ms씩 실행하고 브라우저에 양보해 입력 반응 지키기",
       },
     ],
   },

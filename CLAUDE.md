@@ -81,7 +81,7 @@ src/
 
 1. **레지스트리 등록**: `src/lib/topics.ts`의 `topics` 배열 끝에 항목을 추가한다.
    - `slug`: kebab-case 영문. URL은 `/topics/<slug>`.
-   - `title`, `description`(한국어 한 줄), `category`(`"react"` | `"next"`).
+   - `title`, `description`(한국어 한 줄), `category`(`"react"` | `"next"` | `"js"`).
    - 목차 번호는 배열 순서로 매겨지므로 학습 순서대로 추가한다.
    - 하위 글이 있으면 `pages`에 `slug`, `title`, `description`을 등록한다. URL은 `/topics/<slug>/<page-slug>`.
    - `README.md`의 목차에도 같은 제목·설명으로 주제와 하위 글을 추가한다.
