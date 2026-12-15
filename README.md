@@ -59,6 +59,18 @@ key를 잘못 정했을 때 state가 어긋나고 사라지는 문제와 올바�
 | 05.3 | SSG와 ISR: 고정된 페이지를 다시 만들기 | 빌드 시점에 멈춘 데이터를 시간 기반·온디맨드 재검증으로 갱신 | `/topics/rendering/ssg-isr` |
 | 05.4 | 부분 프리렌더링: 정적 셸에 요청 시 데이터 끼우기 | 캐시할 부분은 정적 셸에 담고 항상 최신이어야 하는 부분만 스트리밍 | `/topics/rendering/ppr` |
 
+### 06. Suspense · React
+
+데이터 패칭 밖에서 쓰는 Suspense: 코드, 서버 HTML과 하이드레이션, 이미지·스타일시트, 전환, 서드파티 SDK를 기다리는 경계 — [`/topics/suspense`](src/app/topics/suspense/page.tsx)
+
+| 번호 | 글 | 내용 | 경로 |
+| --- | --- | --- | --- |
+| 06.1 | 코드 스플리팅: 차트 코드를 필요할 때 받기 | 거의 열지 않는 차트를 lazy로 분리하고, 클릭 후 대기를 미리 받기와 트랜지션으로 메우기 | `/topics/suspense/code-splitting` |
+| 06.2 | 스트리밍 SSR과 선택적 하이드레이션 | 무거운 댓글 목록을 경계로 감싸 버튼을 먼저 하이드레이션하고, 하이드레이션 전 클릭을 재생하기 | `/topics/suspense/streaming-hydration` |
+| 06.3 | 리소스 로딩: 이미지 선캐싱과 스타일시트 | 이미지를 Promise로 감싸 캡션과 함께 보여 주고 다음 사진을 미리 받기, precedence로 FOUC 없애기 | `/topics/suspense/resource-loading` |
+| 06.4 | 전환 중 화면 유지 | 탭을 바꿀 때 내용이 fallback으로 사라지는 문제를 startTransition으로 이전 화면을 유지해 해결 | `/topics/suspense/transition` |
+| 06.5 | 서드파티 SDK의 비동기 초기화 | 컴포넌트마다 useEffect로 하던 SDK 초기화를 하나의 Promise와 use()로 바꾸고 렌더보다 먼저 시작하기 | `/topics/suspense/third-party-init` |
+
 ## 실행
 
 ```bash

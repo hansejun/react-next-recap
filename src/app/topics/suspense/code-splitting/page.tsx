@@ -1,0 +1,173 @@
+import Link from "next/link";
+import { Callout, CodeBlock, MetricTable, PostFooter, PostHeader, Section, type Metric } from "@/components/post";
+import { Term } from "@/components/term";
+import { DemoFrame } from "../_components/demo-frame";
+import { MEASURED, METRIC, PAGE_LOAD_ENV } from "../_components/metric-definitions";
+
+const { static: before, lazy, preload, preloadOnly } = MEASURED.split;
+
+const lazyMetrics: Metric[] = [
+  { ...METRIC.jsBytes, before: before.jsBytes, after: lazy.jsBytes, change: "-46%" },
+  { ...METRIC.interactive, before: before.interactive, after: lazy.interactive, change: "-27%" },
+  { ...METRIC.chartOpen, before: before.chartOpen, after: lazy.chartOpen, change: "+771ms" },
+];
+
+const preloadMetrics: Metric[] = [
+  { ...METRIC.jsBytes, before: before.jsBytes, after: preload.jsBytes, change: "-46%" },
+  { ...METRIC.interactive, before: before.interactive, after: preload.interactive, change: "-27%" },
+  { ...METRIC.chartOpen, before: before.chartOpen, after: preload.chartOpen, change: "+33ms" },
+];
+
+export default function CodeSplittingPage() {
+  return (
+    <article className="space-y-12">
+      <PostHeader
+        eyebrow="Suspense · 06.1"
+        title="코드 스플리팅: 차트 코드를 필요할 때 받기"
+        summary={`Suspense가 기다리는 첫 번째 대상은 데이터가 아니라 코드다. 거의 열지 않는 매출 차트를 lazy로 분리하면 초기 JS가 ${before.jsBytes}에서 ${lazy.jsBytes}로, 버튼이 반응하기 시작하는 시각이 ${before.interactive}에서 ${lazy.interactive}로 줄어든다. 대신 생기는 클릭 후 대기는 미리 받기와 트랜지션으로 메운다.`}
+      />
+
+      <Section label="문제" title="열지도 않은 차트 때문에 버튼이 늦게 반응한다">
+        <p>
+          주문 관리 화면이다. 매출 차트는 버튼을 눌러야 열리고, 대부분의 사용자는 열지 않는다. 그런데 차트
+          컴포넌트를 평범하게 <code>import</code>하면 차트 라이브러리(recharts) 전체가 이 페이지의 초기 JS에 들어간다.
+          브라우저는 그 코드를 모두 내려받고 실행해야 하이드레이션을 끝낼 수 있다.
+        </p>
+        <CodeBlock title="demo/suspense/_components/chart-panel-static.tsx">{`
+// 정적 import: 차트를 열지 않아도 recharts 전체가 이 페이지의 초기 JS에 포함된다
+import SalesChart from "./sales-chart"; // [!code highlight]
+
+export function ChartPanelStatic() {
+  const [open, setOpen] = useState(false);
+  return (
+    <section>
+      <button onClick={() => setOpen(true)}>매출 차트 열기</button>
+      {open && <SalesChart />}
+    </section>
+  );
+}
+`}</CodeBlock>
+        <DemoFrame variants={["static-import"]} kind="split" />
+        <p>
+          Next.js는 이미 <strong>라우트 단위</strong>로 코드를 나눈다. 다른 페이지의 코드는 이 페이지에서 받지 않는다.
+          문제는 <strong>한 라우트 안</strong>에서 &quot;처음에 화면에 없는 큰 컴포넌트&quot;다. 라우트 분할만으로는 이
+          코드를 떼어 낼 수 없다.
+        </p>
+      </Section>
+
+      <Section label="해결" title="lazy로 나누고, 기다림은 Suspense에 맡긴다">
+        <p>
+          <code>lazy</code>는 컴포넌트를 &quot;처음 렌더될 때 <code>import()</code>로 받아 오는 컴포넌트&quot;로
+          바꾼다. 번들러는 <code>import()</code>를 만나면 그 모듈을 별도 파일(
+          <Term description="번들러가 하나의 JS 번들을 여러 파일로 나눈 조각. 필요할 때 따로 내려받는다.">청크</Term>)로
+          분리한다. 받아 오는 동안 컴포넌트는 suspend하고, 가장 가까운 Suspense 경계가 fallback을 보여 준다.
+        </p>
+        <CodeBlock title="demo/suspense/_components/chart-panel-lazy.tsx" highlightLines={[11, 12, 13]}>{`
+// 같은 import()를 다시 호출하면 이미 받은 모듈을 돌려준다
+const loadChart = () => import("./sales-chart");
+// 처음 렌더될 때 loadChart()를 호출하고, 모듈이 도착할 때까지 suspend한다
+const SalesChart = lazy(loadChart); // [!code highlight]
+
+export function ChartPanelLazy() {
+  // ...
+  return (
+    <section>
+      {open && (
+        <Suspense fallback={<ChartSkeleton />}>
+          <SalesChart />
+        </Suspense>
+      )}
+    </section>
+  );
+}
+`}</CodeBlock>
+        <p>
+          Next.js의 <code>next/dynamic</code>도 같은 일을 한다. <code>lazy</code>와 Suspense를 합친 래퍼이고,{" "}
+          <code>loading</code> 옵션이 fallback이 된다. 모듈이 <code>window</code>를 읽어 서버에서 import조차 할 수
+          없다면 <code>ssr: false</code>를 쓴다.
+        </p>
+
+        <p>
+          <strong>새로 생긴 문제: 클릭 후 기다림.</strong> 초기 로딩은 가벼워졌지만 이제 차트를 누르면 코드를 받는 동안
+          기다려야 한다. 두 가지로 줄인다.
+        </p>
+        <ol className="list-decimal space-y-1 pl-5">
+          <li>
+            <strong>미리 받기:</strong> 누르기 직전(버튼에 마우스를 올리거나 포커스할 때) <code>loadChart()</code>를
+            호출한다. <code>lazy</code>가 같은 함수를 쓰므로 클릭 시점에는 이미 받아 둔 모듈을 쓴다.
+          </li>
+          <li>
+            <strong>트랜지션으로 열기:</strong> 코드를 이미 받았어도 트랜지션 없이 열면 차트가 {preloadOnly.chartOpen}{" "}
+            뒤에 나타났다. <code>lazy</code>는 처음 렌더될 때 한 번은 무조건 suspend하고, React는 한 번 보여 준
+            fallback을 약 300ms 동안 유지한 뒤 내용으로 바꾸기 때문이다. 트랜지션으로 열면 fallback을 보여 주지 않고
+            준비되는 즉시 차트를 그린다.
+          </li>
+        </ol>
+        <CodeBlock title="demo/suspense/_components/chart-panel-lazy.tsx">{`
+const handleOpen = () => {
+  // 트랜지션: 코드가 준비될 때까지 fallback 대신 지금 화면을 유지한다
+  startTransition(() => setOpen(true)); // [!code highlight]
+};
+
+<button
+  // 누르기 직전(hover·focus)에 받기 시작한다
+  onPointerEnter={loadChart} // [!code ++]
+  onFocus={loadChart} // [!code ++]
+  onClick={handleOpen}
+  disabled={isPending}
+>
+  {isPending ? "여는 중..." : "매출 차트 열기"}
+</button>
+`}</CodeBlock>
+        <p>세 방식을 비교해 보자. 오른쪽은 버튼에 마우스를 올렸다가 누르면 거의 바로 열린다.</p>
+        <DemoFrame variants={["lazy-import", "lazy-preload"]} kind="split" />
+      </Section>
+
+      <Section label="성과" title="초기 JS 46%, 상호작용 가능 시각 27% 감소">
+        <p>정적 import와 lazy + Suspense를 비교한 결과다.</p>
+        <MetricTable metrics={lazyMetrics} beforeLabel="정적 import" afterLabel="lazy + Suspense" />
+        <p>여기에 미리 받기와 트랜지션을 더한 결과다(버튼에 1.5초 마우스를 올린 뒤 클릭).</p>
+        <MetricTable metrics={preloadMetrics} beforeLabel="정적 import" afterLabel="+ 미리 받기·트랜지션" />
+        <p className="text-xs text-neutral-500">
+          측정 환경: {PAGE_LOAD_ENV} · 페이지를 열고 1.5초 뒤 &quot;매출 차트 열기&quot; 클릭
+        </p>
+        <ul className="list-disc space-y-1 pl-5">
+          <li>
+            차트를 열지 않는 대다수 사용자는 116KB를 덜 받고, 버튼이 0.5초 일찍 반응한다. CPU가 느린 기기일수록 차이가
+            커진다. 받지 않은 코드는 파싱·실행할 필요도 없기 때문이다.
+          </li>
+          <li>
+            lazy만 적용하면 차트를 여는 사용자는 대가를 치른다({before.chartOpen} → {lazy.chartOpen}). 미리 받기와
+            트랜지션을 함께 쓰면 {preload.chartOpen}로 거의 메워진다.
+          </li>
+        </ul>
+        <Callout title="개선되지 않은 것">
+          <ul className="list-disc space-y-1 pl-5">
+            <li>
+              <strong>미리 받기는 신호가 있을 때만 통한다.</strong> 마우스 없이 바로 탭하는 모바일에서는 hover가
+              없으므로 클릭 후 기다림이 그대로다({lazy.chartOpen}). 자주 여는 기능이라면 화면이 한가할 때 미리 받거나,
+              처음부터 정적 import하는 편이 낫다.
+            </li>
+            <li>
+              <strong>요청이 하나 늘어난다.</strong> 작은 컴포넌트를 lazy로 나누면 요청 비용이 절약한 바이트보다 크다.
+              크고, 처음 화면에 없고, 일부 사용자만 쓰는 코드에만 적용한다.
+            </li>
+            <li>
+              <strong>첫 화면 표시(FCP)는 그대로다.</strong> 차트는 원래 첫 화면에 없었으므로 HTML과 첫 페인트는 같다.
+              줄어든 것은 JS를 받고 실행하는 시간이다.
+            </li>
+          </ul>
+        </Callout>
+      </Section>
+
+      <PostFooter>
+        <Link href="/topics/suspense" className="underline underline-offset-4">
+          ← Suspense 개요
+        </Link>
+        <Link href="/topics/suspense/streaming-hydration" className="underline underline-offset-4">
+          다음: 스트리밍 SSR과 하이드레이션 →
+        </Link>
+      </PostFooter>
+    </article>
+  );
+}
