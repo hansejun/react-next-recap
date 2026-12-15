@@ -4,7 +4,7 @@ import { MEASURED } from "../../_components/metric-definitions";
 // 막대 길이는 측정값(chartOpen)이고, 클릭 전 구간은 시간 비율이 아니라 "클릭 전에 일어난 일"을 보여 주는 자리다.
 
 const ms = (value: string) => Number(value.replace(/[^0-9.]/g, ""));
-const { static: staticImport, lazy, preloadOnly, preload } = MEASURED.split;
+const { static: staticImport, lazy, transitionOnly, preloadOnly, preload } = MEASURED.split;
 
 /** 클릭 뒤 구간의 눈금 끝 (ms) */
 const AXIS_MAX = 1000;
@@ -55,6 +55,16 @@ const ROWS: Row[] = [
     ],
     total: lazy.chartOpen,
     note: "클릭한 뒤에야 코드를 받기 시작한다. 그 시간이 그대로 대기다.",
+  },
+  {
+    name: "lazy + 트랜지션만",
+    segments: [
+      { tone: "keep", until: 12 },
+      { tone: "fallback", until: ms(transitionOnly.chartOpen) - RENDER_MS, label: "기다려도 코드가 오지 않아 결국 fallback" },
+      { tone: "render", until: ms(transitionOnly.chartOpen) },
+    ],
+    total: transitionOnly.chartOpen,
+    note: "트랜지션이 잠깐(약 12ms) 기다려 보지만 코드는 클릭 후에야 받기 시작했으니 오지 않는다. 처음 나타나는 경계라 스켈레톤을 보여 준다. lazy만 쓴 것과 같다.",
   },
   {
     name: "lazy + 미리 받기",

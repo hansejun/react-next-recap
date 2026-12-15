@@ -10,17 +10,18 @@ const loadChart = () => import("./sales-chart");
 const SalesChart = lazy(loadChart);
 
 /**
- * @param preload true면 버튼에 마우스를 올리는 순간 차트 코드를 미리 받고, 여는 동작을 트랜지션으로 처리한다.
+ * @param preload true면 버튼에 마우스를 올리는 순간 차트 코드를 미리 받는다.
+ * @param transition true면 여는 동작을 트랜지션으로 처리한다. 생략하면 preload와 같다.
  */
-export function ChartPanelLazy({ preload }: { preload: boolean }) {
+export function ChartPanelLazy({ preload, transition = preload }: { preload: boolean; transition?: boolean }) {
   const [open, setOpen] = useState(false);
   const [isPending, startTransition] = useTransition();
   useEffect(() => mark("interactive"), []);
 
   const handleOpen = () => {
     mark("chartClick");
-    if (preload) {
-      // 트랜지션: 코드가 준비될 때까지 fallback 대신 지금 화면을 유지한다
+    if (transition) {
+      // 트랜지션: suspend해도 바로 fallback을 보이지 않고 그 자리에서 잠깐 기다린다
       startTransition(() => setOpen(true));
     } else {
       setOpen(true);

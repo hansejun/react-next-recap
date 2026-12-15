@@ -5,11 +5,12 @@ import { Term } from "@/components/term";
 import type { SuspenseDemoMetrics } from "@/app/demo/suspense/_components/perf-reporter";
 import { METRIC } from "./metric-definitions";
 
-export type FrameVariant = "static-import" | "lazy-import" | "lazy-preload" | "hydration-blocking" | "hydration-streaming";
+export type FrameVariant = "static-import" | "lazy-import" | "lazy-transition" | "lazy-preload" | "hydration-blocking" | "hydration-streaming";
 
 export const FRAME_LABEL: Record<FrameVariant, string> = {
   "static-import": "정적 import",
   "lazy-import": "lazy + Suspense",
+  "lazy-transition": "lazy + Suspense + 트랜지션만",
   "lazy-preload": "lazy + Suspense + 미리 받기",
   "hydration-blocking": "Suspense 없음",
   "hydration-streaming": "Suspense 경계",
@@ -27,6 +28,16 @@ const ITEMS: Record<"split" | "hydration", Item[]> = {
     {
       key: "chartOpen",
       read: (m) => (m.marks.chart != null && m.marks.chartClick != null ? `${m.marks.chart - m.marks.chartClick}ms` : null),
+    },
+    {
+      key: "fallbackShown",
+      // 스켈레톤(data-mark="chartFallback")이 DOM에 들어온 적이 있는지와, 차트로 바뀌기까지 걸린 시간
+      read: (m) =>
+        m.marks.chart == null
+          ? null
+          : m.marks.chartFallback == null
+            ? "안 보임"
+            : `${m.marks.chart - m.marks.chartFallback}ms`,
     },
   ],
   hydration: [

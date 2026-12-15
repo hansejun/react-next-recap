@@ -6,7 +6,7 @@ import { ChartOpenWaterfall } from "./_components/chart-open-waterfall";
 import { SuspendDecisionDiagram } from "./_components/suspend-decision-diagram";
 import { MEASURED, METRIC, PAGE_LOAD_ENV } from "../_components/metric-definitions";
 
-const { static: before, lazy, preload, preloadOnly } = MEASURED.split;
+const { static: before, lazy, preload, preloadOnly, transitionOnly } = MEASURED.split;
 
 const lazyMetrics: Metric[] = [
   { ...METRIC.jsBytes, before: before.jsBytes, after: lazy.jsBytes, change: "-46%" },
@@ -109,7 +109,9 @@ export function ChartPanelLazy() {
           클릭 뒤의 시간을 방식별로 펼쳐 보면 두 장치가 각각 무엇을 없애는지 보인다. 미리 받기는 파란 내려받기 구간을 클릭
           앞으로 옮기고, 트랜지션은 그 뒤에 남는 빨간 fallback 구간을 없앤다. 미리 받기만 하면 {preloadOnly.chartOpen}가
           남는다. 트랜지션만 쓰면 클릭 후에 코드를 받기 시작하므로, 기다려 봐도 코드가 오지 않아 결국 fallback이 보인다.
-          둘을 함께 써야 대기가 사라진다.
+          측정해 보면 클릭 약 12ms 뒤 스켈레톤이 나타나 {transitionOnly.fallbackShown} 동안 보였고, 차트까지{" "}
+          {transitionOnly.chartOpen}로 <code>lazy</code>만 쓴 것({lazy.chartOpen})과 같았다. 트랜지션은 기다리는 시간을
+          줄이지 않고, 기다리는 동안 무엇을 보여 줄지만 바꾼다. 둘을 함께 써야 대기가 사라진다.
         </p>
         <ChartOpenWaterfall />
 
@@ -144,8 +146,12 @@ const handleOpen = () => {
   {isPending ? "여는 중..." : "매출 차트 열기"}
 </button>
 `}</CodeBlock>
-        <p>세 방식을 비교해 보자. 오른쪽은 버튼에 마우스를 올렸다가 누르면 거의 바로 열린다.</p>
+        <p>두 방식을 비교해 보자. 오른쪽은 버튼에 마우스를 올렸다가 누르면 거의 바로 열린다.</p>
         <DemoFrame variants={["lazy-import", "lazy-preload"]} kind="split" />
+        <p>
+          미리 받기 없이 트랜지션만 쓴 경우다. 왼쪽과 비교해 보면 &quot;스켈레톤이 보인 시간&quot;이 거의 같다.
+        </p>
+        <DemoFrame variants={["lazy-import", "lazy-transition"]} kind="split" />
       </Section>
 
       <Section label="성과" title="초기 JS 46%, 상호작용 가능 시각 27% 감소">

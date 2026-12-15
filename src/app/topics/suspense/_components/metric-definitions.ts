@@ -14,6 +14,11 @@ export const METRIC = {
     name: "차트 표시까지",
     description: "'매출 차트 열기'를 누른 순간부터 차트가 화면에 들어오기까지 걸린 시간.",
   },
+  fallbackShown: {
+    name: "스켈레톤이 보인 시간",
+    description:
+      "차트 자리에 fallback(차트 불러오는 중...)이 DOM에 들어온 순간부터 차트로 바뀌기까지의 시간. fallback을 거치지 않았으면 '안 보임'.",
+  },
   // 02 스트리밍 SSR과 하이드레이션
   htmlStart: {
     name: "HTML 본문 도착",
@@ -104,6 +109,8 @@ export const MEASURED = {
     lazy: { jsBytes: "139.2KB", interactive: "1,435ms", chartOpen: "777ms" },
     /** 미리 받기만 하고 트랜지션 없이 열었을 때 (fallback 공개 묶음 300ms) */
     preloadOnly: { chartOpen: "306ms" },
+    /** 미리 받지 않고 트랜지션만 썼을 때: 클릭 약 12ms 뒤 스켈레톤이 나타나 774ms 동안 보였다(5회 모두) */
+    transitionOnly: { chartOpen: "786ms", fallbackShown: "774ms" },
     preload: { jsBytes: "139.2KB", interactive: "1,436ms", chartOpen: "39ms" },
   },
   // 06.2 스트리밍 SSR과 하이드레이션: 댓글 200개(렌더 1.5ms씩), 댓글 조회 800ms.
