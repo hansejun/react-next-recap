@@ -325,4 +325,42 @@ export const topics: Topic[] = [
       },
     ],
   },
+  {
+    slug: "use-sync-external-store",
+    title: "useSyncExternalStore",
+    description: "React 밖에서 바뀌는 값을 안전하게 구독하는 훅: 동작 원리, 쓰는 상황, 함정과 한계",
+    category: "react",
+    pages: [
+      {
+        slug: "browser-api",
+        title: "브라우저 API 구독",
+        description: "온라인 상태·미디어 쿼리를 useEffect + useState 대신 구독해 잘못된 첫 값, 추가 렌더, 놓친 변경 없애기",
+      },
+      {
+        slug: "tearing",
+        title: "동시성 렌더와 tearing",
+        description: "트랜지션 렌더 도중 바뀐 외부 값 때문에 한 화면에 서로 다른 값이 커밋되는 문제와 일관성 보장",
+      },
+      {
+        slug: "global-store",
+        title: "직접 만드는 전역 스토어",
+        description: "모든 소비자를 다시 그리는 Context 대신 구독과 selector로 바뀐 값을 쓰는 컴포넌트만 렌더하기",
+      },
+      {
+        slug: "storage-sync",
+        title: "localStorage 동기화",
+        description: "같은 키를 쓰는 컴포넌트·다른 탭·서버 렌더 사이에서 localStorage 값을 하나로 맞추기",
+      },
+      {
+        slug: "snapshot-pitfalls",
+        title: "getSnapshot과 subscribe의 함정",
+        description: "매번 새 객체를 돌려주는 getSnapshot, 렌더마다 바뀌는 subscribe, 직접 변경한 스토어가 만드는 버그",
+      },
+      {
+        slug: "transition-limit",
+        title: "트랜지션과 함께 쓸 때의 한계",
+        description: "외부 스토어 업데이트는 startTransition으로 감싸도 긴급 렌더가 되는 이유와 React state를 써야 하는 경우",
+      },
+    ],
+  },
 ];

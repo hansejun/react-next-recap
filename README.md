@@ -117,6 +117,19 @@ key를 잘못 정했을 때 state가 어긋나고 사라지는 문제와 올바�
 | 09.5 | 렌더마다 달라지는 ID | 모듈 카운터와 난수로 만든 ID가 라벨·aria 연결을 끊는 문제를 useId로 해결하기 | `/topics/hydration/unstable-id` |
 | 09.6 | 불일치의 비용과 범위 | 작은 불일치 하나가 페이지 전체를 다시 그려 입력을 지우는 문제와 Suspense 경계로 피해 범위 좁히기 | `/topics/hydration/blast-radius` |
 
+### 10. useSyncExternalStore · React
+
+React 밖에서 바뀌는 값을 안전하게 구독하는 훅: 동작 원리, 쓰는 상황, 함정과 한계 — [`/topics/use-sync-external-store`](src/app/topics/use-sync-external-store/page.tsx)
+
+| 번호 | 글 | 내용 | 경로 |
+| --- | --- | --- | --- |
+| 10.1 | 브라우저 API 구독 | 온라인 상태·미디어 쿼리를 useEffect + useState 대신 구독해 잘못된 첫 값, 추가 렌더, 놓친 변경 없애기 | `/topics/use-sync-external-store/browser-api` |
+| 10.2 | 동시성 렌더와 tearing | 트랜지션 렌더 도중 바뀐 외부 값 때문에 한 화면에 서로 다른 값이 커밋되는 문제와 일관성 보장 | `/topics/use-sync-external-store/tearing` |
+| 10.3 | 직접 만드는 전역 스토어 | 모든 소비자를 다시 그리는 Context 대신 구독과 selector로 바뀐 값을 쓰는 컴포넌트만 렌더하기 | `/topics/use-sync-external-store/global-store` |
+| 10.4 | localStorage 동기화 | 같은 키를 쓰는 컴포넌트·다른 탭·서버 렌더 사이에서 localStorage 값을 하나로 맞추기 | `/topics/use-sync-external-store/storage-sync` |
+| 10.5 | getSnapshot과 subscribe의 함정 | 매번 새 객체를 돌려주는 getSnapshot, 렌더마다 바뀌는 subscribe, 직접 변경한 스토어가 만드는 버그 | `/topics/use-sync-external-store/snapshot-pitfalls` |
+| 10.6 | 트랜지션과 함께 쓸 때의 한계 | 외부 스토어 업데이트는 startTransition으로 감싸도 긴급 렌더가 되는 이유와 React state를 써야 하는 경우 | `/topics/use-sync-external-store/transition-limit` |
+
 ## 실행
 
 ```bash
