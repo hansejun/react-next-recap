@@ -123,7 +123,7 @@ export function ChartPanelLazy() {
         </p>
         <p>
           <code>startTransition</code>으로 감싼 업데이트는 &quot;급하지 않다&quot;고 표시된 렌더다. 이 렌더는 중간에 멈췄다가
-          이어서 할 수 있으므로, suspend를 만나면 fallback으로 되감는 대신 Promise가 풀리기를 잠깐 기다린다. 코드를 이미 받아
+          이어서 할 수 있으므로, suspend를 만나도 그 컴포넌트를 포기하지 않고, 그 자리에서 Promise가 풀리기를 잠깐 기다린다. 코드를 이미 받아
           두었으니 Promise는 거의 즉시 풀리고, React는 멈췄던 컴포넌트부터 이어서 렌더해 차트를 바로 커밋한다. 그동안
           사용자는 이전 화면을 그대로 보고, 버튼만 <code>isPending</code>으로 &quot;여는 중...&quot;을 표시한다.
         </p>

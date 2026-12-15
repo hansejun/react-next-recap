@@ -29,11 +29,11 @@ const LANES: { title: string; sub: string; result: string; tone: Tone; steps: St
     steps: [
       { text: "SalesChart를 렌더한다. lazy는 첫 렌더에서 모듈 Promise를 던진다(suspend). 코드를 미리 받아 두었어도 Promise는 다음 마이크로태스크에 풀린다." },
       {
-        text: "긴급 렌더는 한 번에 끝내야 해서 중간에 멈출 수 없다. 기다리지 않고 즉시 가장 가까운 Suspense까지 되감는다.",
+        text: "긴급 렌더는 한 번에 끝내야 해서 중간에 멈출 수 없다. 기다리지 않고 SalesChart 그리기를 포기한 뒤, 위로 올라가며 가장 가까운 Suspense를 찾는다.",
         code: "renderRootSync → throwAndUnwindWorkLoop",
         tone: "rose",
       },
-      { text: "fallback(스켈레톤)을 커밋한다. 화면에 로딩 표시가 나타난다.", tone: "rose" },
+      { text: "찾은 Suspense 안쪽을 SalesChart 대신 fallback(스켈레톤)으로 채워 화면에 반영한다. 로딩 표시가 나타난다.", tone: "rose" },
       { text: "곧 Promise가 풀려 차트를 다시 렌더한다." },
       {
         text: "한 번 보인 fallback을 깜빡이듯 바로 치우지 않도록, React가 교체를 최소 300ms 미룬다.",
@@ -50,7 +50,7 @@ const LANES: { title: string; sub: string; result: string; tone: Tone; steps: St
     steps: [
       { text: "똑같이 SalesChart가 suspend한다." },
       {
-        text: "트랜지션 렌더는 멈췄다가 이어서 할 수 있다. 되감지 않고 Promise에 콜백을 걸어 둔 채 잠깐 양보한다.",
+        text: "트랜지션 렌더는 멈췄다가 이어서 할 수 있다. SalesChart 그리기를 포기하지 않고, 그 자리에 멈춘 채 Promise에 콜백을 걸어 두고 잠깐 양보한다.",
         code: "renderRootConcurrent: SuspendedOnImmediate → 양보",
         tone: "emerald",
       },
@@ -100,11 +100,11 @@ export function SuspendDecisionDiagram() {
       </div>
       <figcaption className="space-y-1 text-xs text-neutral-500">
         <span className="block">
-          두 경우 모두 코드는 미리 받아 두었다. 차이는 suspend를 만난 순간 &quot;바로 fallback으로 되감느냐, 잠깐 기다려
-          보느냐&quot;뿐이다. 근거는 react-dom-client의 렌더 루프(renderRootSync, renderRootConcurrent)다.
+          두 경우 모두 코드는 미리 받아 두었다. 차이는 suspend를 만난 순간 &quot;그 컴포넌트를 포기하고 바로 fallback을 채우느냐,
+          그 자리에서 잠깐 기다려 보느냐&quot;뿐이다. 근거는 react-dom-client의 렌더 루프(renderRootSync, renderRootConcurrent)다.
         </span>
         <span className="block">
-          트랜지션이 영원히 기다리는 것은 아니다. 다시 시작했는데도 Promise가 안 풀렸다면 결국 되감는다. 이때 새로 나타나는
+          트랜지션이 영원히 기다리는 것은 아니다. 다시 시작했는데도 Promise가 안 풀렸다면 결국 그 컴포넌트를 포기하고 Suspense를 찾는다. 이때 새로 나타나는
           경계(이 차트처럼 <code>{"open && <Suspense>"}</code>로 처음 마운트되는 경계)는 fallback을 보여 준다. 이미 내용이
           보이던 경계라면 그 내용을 fallback으로 가리지 않고 이전 화면을 유지한다(06.4).
         </span>

@@ -74,7 +74,7 @@ const ROWS: Row[] = [
       { tone: "render", until: ms(preload.chartOpen) },
     ],
     total: preload.chartOpen,
-    note: "트랜지션 렌더는 suspend해도 바로 fallback으로 되감지 않고 잠깐 기다린다. 코드가 이미 있으니 곧 이어서 렌더해 fallback 없이 차트를 커밋한다.",
+    note: "트랜지션 렌더는 suspend해도 바로 fallback으로 바꾸지 않고 그 자리에서 잠깐 기다린다. 코드가 이미 있으니 곧 이어서 렌더해 fallback 없이 차트를 커밋한다.",
   },
 ];
 
