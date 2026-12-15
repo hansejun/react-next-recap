@@ -219,4 +219,72 @@ export const topics: Topic[] = [
       },
     ],
   },
+  {
+    slug: "patterns",
+    title: "React 디자인 패턴",
+    description: "컴포넌트 구조·로직 재사용·성능 패턴 12가지의 구조, 쓰임, 트레이드오프와 나쁜 예·좋은 예",
+    category: "react",
+    pages: [
+      {
+        slug: "atomic-design",
+        title: "아토믹 디자인",
+        description: "화면을 atoms~pages 단계로 나누고, 하위 단계에 도메인 로직을 섞지 않기",
+      },
+      {
+        slug: "presentational-container",
+        title: "Presentational & Container",
+        description: "데이터와 화면을 나눠 props만으로 모든 상태를 미리 보기, 훅과 서버 컴포넌트로의 재해석",
+      },
+      {
+        slug: "fsd",
+        title: "Feature-Sliced Design",
+        description: "타입별 폴더 대신 레이어·슬라이스로 나누고 위에서 아래로만 import하기",
+      },
+      {
+        slug: "custom-hooks",
+        title: "Custom Hooks",
+        description: "복붙된 검색 로직을 디바운스·요청 취소가 들어간 훅으로 묶어 경쟁 상태 없애기",
+      },
+      {
+        slug: "compound-components",
+        title: "Compound Components",
+        description: "Context로 상태를 공유하는 부품 API, 동적 자식, 테스트 방법과 네임스페이스 전략",
+      },
+      {
+        slug: "render-props",
+        title: "Render Props",
+        description: "무엇을 그릴지 함수로 넘기기, 중첩과 인라인 함수 문제를 훅과 안정된 참조로 풀기",
+      },
+      {
+        slug: "hoc",
+        title: "고차 컴포넌트(HOC)",
+        description: "노출 로깅·A/B 테스트·테스트 래퍼 사례와 렌더 중 HOC 생성으로 인한 리마운트",
+      },
+      {
+        slug: "memoization",
+        title: "메모이제이션",
+        description: "memo·useMemo·useCallback이 효과 없는 경우와 state 내리기, React Compiler",
+      },
+      {
+        slug: "virtualization",
+        title: "가상화",
+        description: "보이는 행만 그리는 원리를 직접 구현하고 TanStack Virtual과 비교하기",
+      },
+      {
+        slug: "prop-getters",
+        title: "Props Collections & Getters",
+        description: "훅이 접근성 속성과 핸들러를 합쳐 건네 사용자 props와 충돌하지 않게 하기",
+      },
+      {
+        slug: "slot",
+        title: "Slot",
+        description: "이름 있는 슬롯, Context와 조합한 슬롯, asChild로 레이아웃의 빈자리에 내용 꽂기",
+      },
+      {
+        slug: "reducer-lifted-state",
+        title: "Reducer & Lifted State",
+        description: "상태 끌어올리기, 판별 유니온 reducer, state reducer 패턴으로 불가능한 상태 없애기",
+      },
+    ],
+  },
 ];

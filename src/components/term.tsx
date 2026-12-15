@@ -3,8 +3,17 @@ import type { ReactNode } from "react";
 /**
  * hover(또는 키보드 focus) 시 설명이 뜨는 용어 표시.
  * CSS만으로 동작하므로 Server Component에서도 사용할 수 있다.
+ * 화면 오른쪽 끝에 놓이는 용어는 align="end"로 툴팁을 오른쪽 끝에 맞춰 잘리지 않게 한다.
  */
-export function Term({ children, description }: { children: ReactNode; description: string }) {
+export function Term({
+  children,
+  description,
+  align = "start",
+}: {
+  children: ReactNode;
+  description: string;
+  align?: "start" | "end";
+}) {
   return (
     <span className="group relative inline-block">
       <span
@@ -15,7 +24,7 @@ export function Term({ children, description }: { children: ReactNode; descripti
       </span>
       <span
         role="tooltip"
-        className="pointer-events-none invisible absolute bottom-full left-0 z-10 mb-2 w-64 rounded-md bg-neutral-900 px-3 py-2 text-xs font-normal leading-5 text-neutral-100 opacity-0 shadow-lg transition-opacity group-focus-within:visible group-focus-within:opacity-100 group-hover:visible group-hover:opacity-100 dark:bg-neutral-100 dark:text-neutral-900"
+        className={`pointer-events-none invisible absolute bottom-full ${align === "end" ? "right-0" : "left-0"} z-10 mb-2 w-64 rounded-md bg-neutral-900 px-3 py-2 text-xs font-normal leading-5 text-neutral-100 opacity-0 shadow-lg transition-opacity group-focus-within:visible group-focus-within:opacity-100 group-hover:visible group-hover:opacity-100 dark:bg-neutral-100 dark:text-neutral-900`}
       >
         {description}
       </span>

@@ -85,6 +85,24 @@ key를 잘못 정했을 때 state가 어긋나고 사라지는 문제와 올바�
 | 07.6 | 백프레셔 관리 | 생산자가 밀어 넣던 이벤트를 비동기 제너레이터로 소비자가 당길 때만 만들게 하기 | `/topics/generator/backpressure` |
 | 07.7 | 시간 분할 (Time Slicing) | 색인 작업을 yield로 쪼개 5ms씩 실행하고 브라우저에 양보해 입력 반응 지키기 | `/topics/generator/timeslicing` |
 
+### 08. React 디자인 패턴 · React
+
+컴포넌트 구조·로직 재사용·성능 패턴 12가지의 구조, 쓰임, 트레이드오프와 나쁜 예·좋은 예 — [`/topics/patterns`](src/app/topics/patterns/page.tsx)
+
+| 번호 | 글 | 내용 | 경로 |
+| --- | --- | --- | --- |
+| 08.1 | 아토믹 디자인 | 화면을 atoms~pages 단계로 나누고, 하위 단계에 도메인 로직을 섞지 않기 | `/topics/patterns/atomic-design` |
+| 08.2 | Presentational & Container | 데이터와 화면을 나눠 props만으로 모든 상태를 미리 보기, 훅과 서버 컴포넌트로의 재해석 | `/topics/patterns/presentational-container` |
+| 08.3 | Feature-Sliced Design | 타입별 폴더 대신 레이어·슬라이스로 나누고 위에서 아래로만 import하기 | `/topics/patterns/fsd` |
+| 08.4 | Custom Hooks | 복붙된 검색 로직을 디바운스·요청 취소가 들어간 훅으로 묶어 경쟁 상태 없애기 | `/topics/patterns/custom-hooks` |
+| 08.5 | Compound Components | Context로 상태를 공유하는 부품 API, 동적 자식, 테스트 방법과 네임스페이스 전략 | `/topics/patterns/compound-components` |
+| 08.6 | Render Props | 무엇을 그릴지 함수로 넘기기, 중첩과 인라인 함수 문제를 훅과 안정된 참조로 풀기 | `/topics/patterns/render-props` |
+| 08.7 | 고차 컴포넌트(HOC) | 노출 로깅·A/B 테스트·테스트 래퍼 사례와 렌더 중 HOC 생성으로 인한 리마운트 | `/topics/patterns/hoc` |
+| 08.8 | 메모이제이션 | memo·useMemo·useCallback이 효과 없는 경우와 state 내리기, React Compiler | `/topics/patterns/memoization` |
+| 08.9 | 가상화 | 보이는 행만 그리는 원리를 직접 구현하고 TanStack Virtual과 비교하기 | `/topics/patterns/virtualization` |
+| 08.10 | Props Collections & Getters | 훅이 접근성 속성과 핸들러를 합쳐 건네 사용자 props와 충돌하지 않게 하기 | `/topics/patterns/prop-getters` |
+| 08.11 | Slot | 이름 있는 슬롯, Context와 조합한 슬롯, asChild로 레이아웃의 빈자리에 내용 꽂기 | `/topics/patterns/slot` |
+| 08.12 | Reducer & Lifted State | 상태 끌어올리기, 판별 유니온 reducer, state reducer 패턴으로 불가능한 상태 없애기 | `/topics/patterns/reducer-lifted-state` |
 
 ## 실행
 
