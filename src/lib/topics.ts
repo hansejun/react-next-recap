@@ -287,4 +287,42 @@ export const topics: Topic[] = [
       },
     ],
   },
+  {
+    slug: "hydration",
+    title: "Hydration",
+    description: "서버 HTML에 이벤트를 연결하는 하이드레이션이 언제 일어나는지, 서버와 브라우저의 결과가 어긋나는 원인과 그 비용",
+    category: "react",
+    pages: [
+      {
+        slug: "time-random",
+        title: "시간·난수·로케일",
+        description: "서버와 브라우저가 다른 시간대·로케일로 포맷한 값, 렌더 중 난수를 서버 값 전달·명시적 포맷·인라인 스크립트로 맞추기",
+      },
+      {
+        slug: "browser-only",
+        title: "브라우저에만 있는 값",
+        description: "typeof window·localStorage로 분기한 렌더를 useEffect 깜빡임 없이 인라인 스크립트와 useSyncExternalStore로 맞추기",
+      },
+      {
+        slug: "invalid-nesting",
+        title: "잘못된 HTML 중첩",
+        description: "p 안의 div, 링크 안의 링크처럼 브라우저 파서가 고쳐 버리는 마크업을 올바른 구조로 바꾸기",
+      },
+      {
+        slug: "external-dom",
+        title: "하이드레이션 전에 DOM을 바꾸는 외부 코드",
+        description: "브라우저 확장·서드파티 스크립트·CDN이 바꾼 HTML과 충돌하지 않도록 마운트 지점과 실행 시점 나누기",
+      },
+      {
+        slug: "unstable-id",
+        title: "렌더마다 달라지는 ID",
+        description: "모듈 카운터와 난수로 만든 ID가 라벨·aria 연결을 끊는 문제를 useId로 해결하기",
+      },
+      {
+        slug: "blast-radius",
+        title: "불일치의 비용과 범위",
+        description: "작은 불일치 하나가 페이지 전체를 다시 그려 입력을 지우는 문제와 Suspense 경계로 피해 범위 좁히기",
+      },
+    ],
+  },
 ];
