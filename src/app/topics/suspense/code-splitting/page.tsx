@@ -3,6 +3,7 @@ import { Callout, CodeBlock, MetricTable, PostFooter, PostHeader, Section, type 
 import { Term } from "@/components/term";
 import { DemoFrame } from "../_components/demo-frame";
 import { ChartOpenWaterfall } from "./_components/chart-open-waterfall";
+import { SuspendDecisionDiagram } from "./_components/suspend-decision-diagram";
 import { MEASURED, METRIC, PAGE_LOAD_ENV } from "../_components/metric-definitions";
 
 const { static: before, lazy, preload, preloadOnly } = MEASURED.split;
@@ -100,16 +101,33 @@ export function ChartPanelLazy() {
           <li>
             <strong>트랜지션으로 열기:</strong> 코드를 이미 받았어도 트랜지션 없이 열면 차트가 {preloadOnly.chartOpen}{" "}
             뒤에 나타났다. <code>lazy</code>는 처음 렌더될 때 한 번은 무조건 suspend하고, React는 한 번 보여 준
-            fallback을 약 300ms 동안 유지한 뒤 내용으로 바꾸기 때문이다. 트랜지션으로 열면 fallback을 보여 주지 않고
-            준비되는 즉시 차트를 그린다.
+            fallback을 약 300ms 동안 유지한 뒤 내용으로 바꾸기 때문이다. 트랜지션으로 열면 fallback을 거치지 않고
+            준비되는 즉시 차트를 그린다. 이유는 아래 &quot;왜 트랜지션이면 fallback이 안 보이나&quot;에서 단계별로 본다.
           </li>
         </ol>
         <p>
           클릭 뒤의 시간을 방식별로 펼쳐 보면 두 장치가 각각 무엇을 없애는지 보인다. 미리 받기는 파란 내려받기 구간을 클릭
           앞으로 옮기고, 트랜지션은 그 뒤에 남는 빨간 fallback 구간을 없앤다. 미리 받기만 하면 {preloadOnly.chartOpen}가
-          남고, 트랜지션만 쓰면 fallback 대신 &quot;여는 중...&quot;이 보일 뿐 클릭 후에 코드를 받는 시간은 그대로다.
+          남는다. 트랜지션만 쓰면 클릭 후에 코드를 받기 시작하므로, 기다려 봐도 코드가 오지 않아 결국 fallback이 보인다.
+          둘을 함께 써야 대기가 사라진다.
         </p>
         <ChartOpenWaterfall />
+
+        <h3 className="pt-2 font-semibold text-foreground">왜 트랜지션이면 fallback이 안 보이나</h3>
+        <p>
+          핵심은 <strong>렌더를 중간에 멈출 수 있느냐</strong>다. 버튼 클릭 안에서 바로 부른 <code>setOpen</code>은 긴급
+          업데이트라서, React는 그 렌더를 한 번에 끝내야 한다. 렌더 도중 <code>lazy</code>가 &quot;아직 준비 안 됐다&quot;고
+          Promise를 던지면(suspend), 기다릴 방법이 없으니 곧바로 가장 가까운 <code>Suspense</code>의 fallback을 화면에
+          내보낸다. 코드를 미리 받아 두었어도 <code>lazy</code>의 Promise는 다음 마이크로태스크에야 풀리기 때문에, 그
+          찰나에 fallback이 이미 커밋된다. 그리고 한 번 보인 fallback은 깜빡임을 막으려고 최소 300ms 유지된다.
+        </p>
+        <p>
+          <code>startTransition</code>으로 감싼 업데이트는 &quot;급하지 않다&quot;고 표시된 렌더다. 이 렌더는 중간에 멈췄다가
+          이어서 할 수 있으므로, suspend를 만나면 fallback으로 되감는 대신 Promise가 풀리기를 잠깐 기다린다. 코드를 이미 받아
+          두었으니 Promise는 거의 즉시 풀리고, React는 멈췄던 컴포넌트부터 이어서 렌더해 차트를 바로 커밋한다. 그동안
+          사용자는 이전 화면을 그대로 보고, 버튼만 <code>isPending</code>으로 &quot;여는 중...&quot;을 표시한다.
+        </p>
+        <SuspendDecisionDiagram />
         <CodeBlock title="demo/suspense/_components/chart-panel-lazy.tsx">{`
 const handleOpen = () => {
   // 트랜지션: 코드가 준비될 때까지 fallback 대신 지금 화면을 유지한다
