@@ -2,7 +2,7 @@
 
 # 프로젝트 개요
 
-React 및 Next.js 기능을 학습하기 위한 프로젝트다. 각 주제를 **학습 블로그 글**처럼 구성하고, 글 안에서 개념을 직접 조작·관찰할 수 있는 예제를 함께 제공한다.
+React·Next.js를 비롯한 웹 개발 지식을 학습하고 정리하는 프로젝트다. 주제는 React·Next.js에 국한하지 않는다. 각 주제를 **학습 블로그 글**처럼 구성하고, 글 안에서 개념을 직접 조작·관찰할 수 있는 예제를 함께 제공한다.
 
 - Next.js 16 (App Router, Turbopack, Cache Components) · React 19 · TypeScript · Tailwind CSS v4
 - 패키지 매니저: pnpm
@@ -15,10 +15,10 @@ React 및 Next.js 기능을 학습하기 위한 프로젝트다. 각 주제를 *
 src/
 ├── app/
 │   ├── layout.tsx                  # 루트 레이아웃
-│   ├── page.tsx                    # 루트 페이지 = 학습 주제 목차
+│   ├── page.tsx                    # 루트 페이지 = 그룹별 학습 주제 목차
 │   ├── demo/<slug>/<variant>/      # 라우트 자체가 예제인 데모 (예: 렌더링 방식 비교). 주제 레이아웃을 상속하지 않고, 글에서 iframe으로 띄운다
 │   └── topics/
-│       ├── layout.tsx              # 주제 페이지 공통 레이아웃 ("목차로 돌아가기" 링크)
+│       ├── layout.tsx              # 주제 페이지 공통 레이아웃 (사이드바 + 본문 폭)
 │       ├── <slug>/                 # 단일 페이지 주제
 │       │   ├── page.tsx
 │       │   └── _components/        # 해당 주제 전용 컴포넌트 (필요할 때만)
@@ -29,11 +29,14 @@ src/
 │               ├── page.tsx        # 문제·해결·성과 글
 │               └── _components/
 ├── components/
+│   ├── sidebar/                    # 목차와 글에 씌우는 사이드바 (SiteShell). /demo에는 씌우지 않는다
 │   ├── post.tsx                    # 블로그 글 구성 요소 (PostHeader, Section, Callout, CodeBlock, MetricTable, PostFooter)
 │   └── term.tsx                    # hover 시 설명이 뜨는 용어 툴팁 (Term)
 └── lib/
     └── topics.ts                   # 학습 주제 레지스트리 (목차의 단일 출처)
 ```
+
+사이드바와 목차는 주제를 분류(`category`)별 그룹으로 묶어 보여준다. React와 Next.js는 하나의 그룹(`React · Next.js`)이다. 사이드바는 레지스트리에서 자동으로 만들어지며, 1280px(`xl`) 이상에서는 본문 옆에 고정되어 접고 펼 수 있고 그보다 좁으면 서랍으로 열린다.
 
 목차는 주제 단위로 번호를 매기고(`01`), 하위 페이지가 있는 주제는 주제 제목(개요 글 링크) 아래에 하위 페이지 링크(`01.1`, `01.2`)를 둔다.
 
@@ -81,10 +84,10 @@ src/
 
 1. **레지스트리 등록**: `src/lib/topics.ts`의 `topics` 배열 끝에 항목을 추가한다.
    - `slug`: kebab-case 영문. URL은 `/topics/<slug>`.
-   - `title`, `description`(한국어 한 줄), `category`(`"react"` | `"next"` | `"js"`).
-   - 목차 번호는 배열 순서로 매겨지므로 학습 순서대로 추가한다.
+   - `title`, `description`(한국어 한 줄), `category`(`"react-next"` | `"js"`). 새 분류가 필요하면 같은 파일의 `TopicCategory`와 `categories`에 추가한다.
+   - 목차 번호는 그룹과 상관없이 배열 순서로 매겨지고 글 본문에도 적혀 있다. 기존 항목의 순서를 바꾸지 말고 끝에 추가한다.
    - 하위 글이 있으면 `pages`에 `slug`, `title`, `description`을 등록한다. URL은 `/topics/<slug>/<page-slug>`.
-   - `README.md`의 목차에도 같은 제목·설명으로 주제와 하위 글을 추가한다.
+   - `README.md`의 목차 중 해당 그룹 아래에 같은 제목·설명으로 주제와 하위 글을 추가한다.
 2. **페이지 작성**: 위 "글 구성 방향"에 맞춰 개요 글과 하위 글을 작성한다.
    - 기본은 Server Component로 두고, 상호작용이 필요한 데모만 `"use client"` 컴포넌트로 분리해 `_components/`에 둔다.
    - 필요하면 `loading.tsx`, `error.tsx`, `layout.tsx`, Route Handler 등을 해당 주제 폴더 안에 추가한다. 다른 주제 폴더에는 영향을 주지 않는다.

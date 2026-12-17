@@ -2,7 +2,7 @@
 // - 단일 페이지 주제: pages 없이 등록 → /topics/<slug>
 // - 여러 페이지로 나뉜 주제: /topics/<slug>(개요) + pages의 하위 페이지 /topics/<slug>/<page.slug>
 
-export type TopicCategory = "react" | "next" | "js";
+export type TopicCategory = "react-next" | "js";
 
 export interface TopicPage {
   /** 하위 경로 식별자 (kebab-case) */
@@ -20,24 +20,24 @@ export interface Topic {
   title: string;
   /** 한 줄 설명 */
   description: string;
-  /** 분류 */
+  /** 사이드바와 목차에서 묶이는 그룹 */
   category: TopicCategory;
   /** 하위 페이지 목록. 있으면 /topics/<slug>는 개요 글, 하위 페이지는 문제·해결·성과 글이 된다. */
   pages?: TopicPage[];
 }
 
-export const categoryLabel: Record<TopicCategory, string> = {
-  react: "React",
-  next: "Next.js",
-  js: "JavaScript",
-};
+// 분류 목록. 사이드바와 목차의 그룹은 이 순서로 나온다.
+const categories: { id: TopicCategory; label: string }[] = [
+  { id: "react-next", label: "React · Next.js" },
+  { id: "js", label: "JavaScript" },
+];
 
 export const topics: Topic[] = [
   {
     slug: "concurrent",
     title: "동시성 기능",
     description: "검색 예제로 동기 렌더링과 우선순위를 낮춘 렌더링 비교",
-    category: "react",
+    category: "react-next",
     pages: [
       {
         slug: "blocking",
@@ -55,7 +55,7 @@ export const topics: Topic[] = [
     slug: "infinite-scroll",
     title: "무한 스크롤",
     description: "일반적인 구현과 가상화·UX를 고려한 구현을 지표로 비교",
-    category: "react",
+    category: "react-next",
     pages: [
       {
         slug: "naive",
@@ -73,7 +73,7 @@ export const topics: Topic[] = [
     slug: "error-boundary",
     title: "에러 바운더리",
     description: "에러 하나가 화면 전체를 지우지 않게 격리하고, 잡지 못하는 에러와 후속 조치까지 정리",
-    category: "react",
+    category: "react-next",
     pages: [
       {
         slug: "without",
@@ -96,7 +96,7 @@ export const topics: Topic[] = [
     slug: "key",
     title: "key",
     description: "key를 잘못 정했을 때 state가 어긋나고 사라지는 문제와 올바른 key, key로 state를 초기화하는 방법",
-    category: "react",
+    category: "react-next",
     pages: [
       {
         slug: "index-key",
@@ -119,7 +119,7 @@ export const topics: Topic[] = [
     slug: "rendering",
     title: "CSR · SSR · SSG · ISR",
     description: "네 가지 렌더링 방식의 성능 차이와 약점을 메우는 프리렌더 셸, 스트리밍, 재검증, 부분 프리렌더링",
-    category: "next",
+    category: "react-next",
     pages: [
       {
         slug: "csr",
@@ -147,7 +147,7 @@ export const topics: Topic[] = [
     slug: "suspense",
     title: "Suspense",
     description: "데이터 패칭 밖에서 쓰는 Suspense: 코드, 서버 HTML과 하이드레이션, 이미지·스타일시트, 전환, 서드파티 SDK를 기다리는 경계",
-    category: "react",
+    category: "react-next",
     pages: [
       {
         slug: "code-splitting",
@@ -223,7 +223,7 @@ export const topics: Topic[] = [
     slug: "patterns",
     title: "React 디자인 패턴",
     description: "컴포넌트 구조·로직 재사용·성능 패턴 12가지의 구조, 쓰임, 트레이드오프와 나쁜 예·좋은 예",
-    category: "react",
+    category: "react-next",
     pages: [
       {
         slug: "atomic-design",
@@ -291,7 +291,7 @@ export const topics: Topic[] = [
     slug: "hydration",
     title: "Hydration",
     description: "서버 HTML에 이벤트를 연결하는 하이드레이션이 언제 일어나는지, 서버와 브라우저의 결과가 어긋나는 원인과 그 비용",
-    category: "react",
+    category: "react-next",
     pages: [
       {
         slug: "time-random",
@@ -329,7 +329,7 @@ export const topics: Topic[] = [
     slug: "use-sync-external-store",
     title: "useSyncExternalStore",
     description: "React 밖에서 바뀌는 값을 안전하게 구독하는 훅: 동작 원리, 쓰는 상황, 함정과 한계",
-    category: "react",
+    category: "react-next",
     pages: [
       {
         slug: "browser-api",
@@ -364,3 +364,19 @@ export const topics: Topic[] = [
     ],
   },
 ];
+
+// 번호는 그룹과 상관없이 배열 순서로 매긴다. 글 본문이 이 번호(예: 07.1)로 서로를 가리키므로 그룹을 바꿔도 변하지 않는다.
+const numberedTopics = topics.map((topic, index) => ({
+  ...topic,
+  number: String(index + 1).padStart(2, "0"),
+}));
+
+export type NumberedTopic = (typeof numberedTopics)[number];
+
+/** 분류별로 묶은 주제 목록. 주제가 없는 분류는 뺀다. */
+export const topicGroups = categories
+  .map((category) => ({
+    ...category,
+    topics: numberedTopics.filter((topic) => topic.category === category.id),
+  }))
+  .filter((group) => group.topics.length > 0);

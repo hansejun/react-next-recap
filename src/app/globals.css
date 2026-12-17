@@ -1,5 +1,8 @@
 @import "tailwindcss";
 
+/* 데스크톱 사이드바를 접었을 때 (components/sidebar/sidebar-layout.tsx의 data-sidebar) */
+@custom-variant sidebar-collapsed (&:where([data-sidebar="collapsed"] *));
+
 :root {
   --background: #ffffff;
   --foreground: #171717;

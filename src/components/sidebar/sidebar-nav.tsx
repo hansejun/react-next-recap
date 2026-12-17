@@ -1,0 +1,160 @@
+"use client";
+
+import Link from "next/link";
+import { useEffect, useId, useRef, useState } from "react";
+
+interface NavLink {
+  href: string;
+  title: string;
+}
+
+interface NavTopic extends NavLink {
+  pages: NavLink[];
+}
+
+export interface NavGroup {
+  id: string;
+  label: string;
+  topics: NavTopic[];
+}
+
+const linkClass = (current: boolean) =>
+  `block min-w-0 flex-1 rounded-md px-2 py-1.5 transition-colors ${
+    current
+      ? "bg-neutral-200/70 font-medium text-foreground dark:bg-neutral-800"
+      : "text-neutral-600 hover:bg-neutral-200/40 hover:text-foreground dark:text-neutral-400 dark:hover:bg-neutral-900"
+  }`;
+
+/** 그룹 → 주제 → 하위 글 목록. 보고 있는 주제는 자동으로 펼쳐진다. */
+export function SidebarNav({
+  groups,
+  pathname,
+  onNavigate,
+}: {
+  groups: NavGroup[];
+  pathname: string;
+  onNavigate?: () => void;
+}) {
+  const navRef = useRef<HTMLElement>(null);
+  // 사용자가 직접 여닫은 주제만 기록한다. 기록이 없으면 보고 있는 주제만 펼친다.
+  const [toggled, setToggled] = useState<Record<string, boolean>>({});
+
+  // 현재 글이 목록의 보이는 영역 밖에 있으면 목록만 스크롤한다 (scrollIntoView는 본문까지 움직일 수 있다)
+  useEffect(() => {
+    const nav = navRef.current;
+    const current = nav?.querySelector<HTMLElement>('[aria-current="page"]');
+    if (!nav || !current) return;
+    const navRect = nav.getBoundingClientRect();
+    const rect = current.getBoundingClientRect();
+    if (rect.top < navRect.top || rect.bottom > navRect.bottom) {
+      nav.scrollTop += rect.top - navRect.top - navRect.height / 2;
+    }
+  }, [pathname]);
+
+  return (
+    <nav
+      ref={navRef}
+      aria-label="학습 주제"
+      className="min-h-0 flex-1 space-y-6 overflow-y-auto overscroll-contain px-3 pb-8 pt-2 text-sm"
+    >
+      {groups.map((group) => (
+        <section key={group.id}>
+          <h2 className="px-2 pb-1.5 text-xs font-semibold text-neutral-500">{group.label}</h2>
+          <ul className="space-y-0.5">
+            {group.topics.map((topic) => {
+              const active = pathname === topic.href || pathname.startsWith(`${topic.href}/`);
+              const open = toggled[topic.href] ?? active;
+              return (
+                <TopicItem
+                  key={topic.href}
+                  topic={topic}
+                  pathname={pathname}
+                  open={open}
+                  onToggle={() => setToggled((prev) => ({ ...prev, [topic.href]: !open }))}
+                  onNavigate={() => {
+                    // 접어 둔 주제라도 제목을 눌러 들어가면 다시 펼친다
+                    setToggled((prev) => ({ ...prev, [topic.href]: true }));
+                    onNavigate?.();
+                  }}
+                />
+              );
+            })}
+          </ul>
+        </section>
+      ))}
+    </nav>
+  );
+}
+
+function TopicItem({
+  topic,
+  pathname,
+  open,
+  onToggle,
+  onNavigate,
+}: {
+  topic: NavTopic;
+  pathname: string;
+  open: boolean;
+  onToggle: () => void;
+  onNavigate: () => void;
+}) {
+  const listId = useId();
+  const current = pathname === topic.href;
+
+  return (
+    <li>
+      <div className="flex items-center gap-0.5">
+        <Link
+          href={topic.href}
+          onClick={onNavigate}
+          aria-current={current ? "page" : undefined}
+          className={linkClass(current)}
+        >
+          {topic.title}
+        </Link>
+        {topic.pages.length > 0 && (
+          <button
+            type="button"
+            aria-label={`${topic.title} 하위 글`}
+            aria-expanded={open}
+            aria-controls={listId}
+            onClick={onToggle}
+            className="inline-flex size-8 shrink-0 items-center justify-center rounded-md text-neutral-400 transition-colors hover:bg-neutral-200/60 hover:text-foreground dark:hover:bg-neutral-800"
+          >
+            <svg
+              aria-hidden
+              viewBox="0 0 16 16"
+              className={`size-3.5 transition-transform ${open ? "rotate-90" : ""}`}
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.75"
+            >
+              <path d="m6 3.5 4.5 4.5L6 12.5" />
+            </svg>
+          </button>
+        )}
+      </div>
+      {topic.pages.length > 0 && (
+        <ul
+          id={listId}
+          hidden={!open}
+          className="my-1 ml-3 space-y-0.5 border-l border-neutral-200 pl-2 text-[13px] dark:border-neutral-800"
+        >
+          {topic.pages.map((page) => (
+            <li key={page.href}>
+              <Link
+                href={page.href}
+                onClick={onNavigate}
+                aria-current={pathname === page.href ? "page" : undefined}
+                className={linkClass(pathname === page.href)}
+              >
+                {page.title}
+              </Link>
+            </li>
+          ))}
+        </ul>
+      )}
+    </li>
+  );
+}

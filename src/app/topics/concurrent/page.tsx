@@ -34,7 +34,7 @@ export default function ConcurrentOverviewPage() {
           </li>
           <li>
             <strong>동시 렌더링</strong>: 목록 렌더링을 약 5ms 조각으로 나누어 조각 사이마다 브라우저에 제어권을
-            넘긴다(<Term description="렌더링 작업을 짧은 시간 단위로 쪼개고, 조각 사이마다 브라우저에 제어권을 돌려주는 기법. React 스케줄러는 약 5ms마다 양보한다.">Time Slicing</Term>). 새 입력이 오면 진행 중이던 렌더링을 버리고 최신 값으로 다시 시작한다.
+            넘긴다(<Term align="end" description="렌더링 작업을 짧은 시간 단위로 쪼개고, 조각 사이마다 브라우저에 제어권을 돌려주는 기법. React 스케줄러는 약 5ms마다 양보한다.">Time Slicing</Term>). 새 입력이 오면 진행 중이던 렌더링을 버리고 최신 값으로 다시 시작한다.
           </li>
         </ul>
       </Section>
