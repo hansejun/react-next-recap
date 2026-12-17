@@ -75,6 +75,7 @@ export default function ExternalDomPage() {
 <ArticleBlurb />
 `}</CodeBlock>
         <DemoFrame
+          task="다시 불러오기를 누르고 두 페이지의 오류 건수와 외부 요소가 남아 있는지를 비교해 보세요."
           items={[
             { path: "external-dom/inject", label: "서드파티가 영역 안에 삽입" },
             { path: "external-dom/translate", label: "번역 확장이 텍스트를 감쌈" },
@@ -98,6 +99,7 @@ export default function ExternalDomPage() {
           끼우면 구조가 어긋나 불일치가 난다. 두 경우를 나란히 보자.
         </p>
         <DemoFrame
+          task="다시 불러오기를 누르고 두 페이지의 오류 건수를 비교해 보세요. 외부 코드가 요소를 붙이는 위치가 다릅니다."
           items={[
             { path: "external-dom/body-attrs", label: "속성 + body 끝에 붙임" },
             { path: "external-dom/body-prepend", label: "body 맨 앞에 끼움" },
@@ -115,6 +117,8 @@ export default function ExternalDomPage() {
 <>횟수: {count}</>
 `}</CodeBlock>
         <DemoFrame
+          task="번역 확장 실행을 누른 뒤 +1을 눌러 보세요. 숫자가 화면에서 바뀌는지, 눌렀는데 반영되지 않은 클릭이 몇 번인지 보세요."
+          interact
           items={[{ path: "external-dom/translate-after", label: "하이드레이션 후 번역" }]}
           extra={[{ stat: "lost", name: METRIC.lostClicks.name, description: METRIC.lostClicks.description }]}
           height={170}
@@ -189,6 +193,7 @@ export default function ExternalDomPage() {
             effect는 하이드레이션 뒤에 실행된다.
           </p>
           <DemoFrame
+            task="다시 불러오기를 누르고 두 페이지에서 외부 요소가 하이드레이션 뒤에도 남아 있는지 비교해 보세요."
             items={[
               { path: "external-dom/inject", label: "개선 전: 영역 안에 삽입" },
               { path: "external-dom/isolated", label: "개선 후: 빈 슬롯에 하이드레이션 후 삽입" },
@@ -211,6 +216,8 @@ export default function ExternalDomPage() {
 </>
 `}</CodeBlock>
           <DemoFrame
+            task="두 페이지에서 번역 확장 실행을 누른 뒤 +1을 눌러, 숫자가 화면에 반영되는지 비교해 보세요."
+            interact
             items={[
               { path: "external-dom/translate-after", label: "개선 전: 텍스트가 p의 직접 자식" },
               { path: "external-dom/translate-safe", label: "개선 후: span으로 감쌈" },
@@ -223,6 +230,7 @@ export default function ExternalDomPage() {
             불일치가 나지 않는다.
           </p>
           <DemoFrame
+            task="다시 불러오기를 누르고 두 페이지의 오류 건수를 비교해 보세요. 번역이 하이드레이션 전에 적용되는 상황입니다."
             items={[
               { path: "external-dom/translate", label: "개선 전: 번역 대상" },
               { path: "external-dom/translate-no", label: "개선 후: translate=\"no\"" },

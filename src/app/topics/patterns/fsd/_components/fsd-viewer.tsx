@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { DemoButton, DemoResult, LiveDemo } from "@/components/live-demo";
 import { Term } from "@/components/term";
 import { FILES, countMetrics, edgeStatus, featureImporters, type FileNode, type Structure } from "./manifest";
 import { METRIC } from "./metrics";
@@ -11,11 +12,6 @@ const TITLE: Record<Structure, string> = {
   bad: "타입 기준 폴더",
   good: "Feature-Sliced Design",
 };
-
-const button =
-  "rounded border px-2 py-1 text-xs hover:bg-neutral-100 dark:hover:bg-neutral-900";
-const buttonOff = "border-neutral-300 dark:border-neutral-700";
-const buttonOn = "border-foreground bg-foreground text-background hover:bg-foreground";
 
 interface TreeNode {
   name: string;
@@ -115,13 +111,50 @@ function Branch({
 function Stat({ id, label, description, value, danger }: { id: string; label: string; description: string; value: string; danger?: boolean }) {
   return (
     <div>
-      <dt className="text-xs text-neutral-500">
+      <dt className="text-xs text-neutral-600 dark:text-neutral-400">
         <Term description={description}>{label}</Term>
       </dt>
-      <dd data-stat={id} className={`font-mono tabular-nums ${danger ? "text-rose-600 dark:text-rose-400" : ""}`}>
+      <dd data-stat={id} className={`font-mono text-base font-semibold tabular-nums ${danger ? "text-rose-600 dark:text-rose-400" : ""}`}>
         {value}
       </dd>
     </div>
+  );
+}
+
+type Action = "modify" | "delete" | "imports";
+
+/** 지금 켜진 조작에 대한 결과를 구조마다 한 줄로 알린다. 조작 전에는 무엇을 하면 되는지 알린다. */
+function FsdResult({ structures, action }: { structures: Structure[]; action: Action | null }) {
+  return (
+    <DemoResult className="min-h-[6.5rem]">
+      {action === null ? (
+        <p>
+          위 버튼을 누르면 구조마다 몇 곳을 건드려야 하는지, 규칙을 어긴 import가 몇 개인지 여기에 한 줄씩 알려 줍니다.
+        </p>
+      ) : (
+        <ul className="space-y-1">
+          {structures.map((structure) => {
+            const c = countMetrics(structure);
+            return (
+              <li key={structure}>
+                <strong>{TITLE[structure]}</strong>:{" "}
+                {action === "modify" && (
+                  <>장바구니 담기를 고치려면 폴더 {c.touchedFolders}곳을 건드려야 합니다.</>
+                )}
+                {action === "delete" && (
+                  <>장바구니 담기를 지우려면 {c.deleteLocations}곳을 찾아 지워야 합니다.</>
+                )}
+                {action === "imports" && (
+                  <>
+                    역방향 import {c.reverseImports}개, 공개 API를 우회한 import {c.deepImports}개입니다.
+                  </>
+                )}
+              </li>
+            );
+          })}
+        </ul>
+      )}
+    </DemoResult>
   );
 }
 
@@ -129,47 +162,70 @@ function Stat({ id, label, description, value, danger }: { id: string; label: st
 export function FsdViewer({ structures }: { structures: Structure[] }) {
   const [mode, setMode] = useState<Mode>(null);
   const [showImports, setShowImports] = useState(false);
+  const [last, setLast] = useState<Action | null>(null);
 
-  const toggleMode = (next: Exclude<Mode, null>) => setMode((current) => (current === next ? null : next));
+  const toggleMode = (next: Exclude<Mode, null>) => {
+    setMode((current) => (current === next ? null : next));
+    setLast(next);
+  };
 
+  // 마지막으로 누른 조작이 아직 켜져 있으면 그것을, 꺼졌으면 켜진 다른 조작을 보여 준다
+  const on = (a: Action) => (a === "imports" ? showImports : mode === a);
+  const action: Action | null = last && on(last) ? last : mode ?? (showImports ? "imports" : null);
+  const pressed = (a: Action) => on(a);
+
+  const compare = structures.length > 1;
   return (
-    <div className="space-y-3">
+    <LiveDemo
+      title={compare ? "같은 앱을 두 구조로 비교" : "타입 기준 폴더에서 기능 하나 다루기"}
+      task={
+        <>
+          <strong>장바구니 담기 수정</strong>을 눌러, 기능 하나를 고칠 때 건드려야 하는 파일이 어떻게 흩어져 있는지 보세요.
+        </>
+      }
+    >
       <div className="flex flex-wrap items-center gap-2">
-        <button
-          type="button"
+        <DemoButton
+          variant={action === null ? "primary" : "outline"}
           data-action="fsd-modify"
+          aria-pressed={pressed("modify")}
           onClick={() => toggleMode("modify")}
-          className={`${button} ${mode === "modify" ? buttonOn : buttonOff}`}
+          className={pressed("modify") ? "border-foreground bg-neutral-100 dark:bg-neutral-800" : ""}
         >
           장바구니 담기 수정
-        </button>
-        <button
-          type="button"
+        </DemoButton>
+        <DemoButton
           data-action="fsd-delete"
+          aria-pressed={pressed("delete")}
           onClick={() => toggleMode("delete")}
-          className={`${button} ${mode === "delete" ? buttonOn : buttonOff}`}
+          className={pressed("delete") ? "border-foreground bg-neutral-100 dark:bg-neutral-800" : ""}
         >
           장바구니 담기 삭제
-        </button>
-        <button
-          type="button"
+        </DemoButton>
+        <DemoButton
           data-action="fsd-imports"
-          onClick={() => setShowImports((current) => !current)}
-          className={`${button} ${showImports ? buttonOn : buttonOff}`}
+          aria-pressed={pressed("imports")}
+          onClick={() => {
+            setShowImports((current) => !current);
+            setLast("imports");
+          }}
+          className={pressed("imports") ? "border-foreground bg-neutral-100 dark:bg-neutral-800" : ""}
         >
           import 화살표 보기
-        </button>
+        </DemoButton>
       </div>
 
-      <div className={`grid gap-3 ${structures.length > 1 ? "lg:grid-cols-2" : ""}`}>
+      <FsdResult structures={structures} action={action} />
+
+      <div className={`grid gap-3 ${compare ? "lg:grid-cols-2" : ""}`}>
         {structures.map((structure) => {
           const counts = countMetrics(structure);
           const importers = new Set(featureImporters(structure).map((file) => file.path));
           const tree = buildTree(FILES[structure]);
           const showCount = (active: boolean, value: number) => (active ? `${value}개` : "-");
           return (
-            <div key={structure} className="space-y-3 rounded-md border border-neutral-200 p-3 dark:border-neutral-800">
-              <p className="font-mono text-xs text-neutral-500">{TITLE[structure]}</p>
+            <div key={structure} className="space-y-3 rounded-md border border-neutral-300 p-3 dark:border-neutral-700">
+              <p className="text-sm font-semibold">{TITLE[structure]}</p>
               <Branch node={tree} depth={0} structure={structure} mode={mode} showImports={showImports} importers={importers} />
               <dl className="grid grid-cols-2 gap-2 border-t border-neutral-200 pt-2 dark:border-neutral-800">
                 <Stat
@@ -203,9 +259,10 @@ export function FsdViewer({ structures }: { structures: Structure[] }) {
           );
         })}
       </div>
-      <p className="text-[11px] text-neutral-400">
-        노란 칸 = 기능(add-to-cart) 파일 · 파란 칸 = 삭제 시 함께 고쳐야 하는 바깥 파일 · 초록 화살표 = 허용 · 분홍 화살표 = 규칙 위반
+      <p className="text-xs text-neutral-600 dark:text-neutral-400">
+        노란 칸은 기능(add-to-cart) 파일, 파란 칸은 삭제할 때 함께 고쳐야 하는 바깥 파일이다. import 화살표는 초록이 허용, 분홍이 규칙
+        위반이다.
       </p>
-    </div>
+    </LiveDemo>
   );
 }

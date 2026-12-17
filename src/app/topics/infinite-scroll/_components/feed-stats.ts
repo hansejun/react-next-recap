@@ -29,6 +29,7 @@ export function resetFeedStats() {
   feedStats.duplicates = 0;
   simulation.newPosts = 0;
   simulation.fail = false;
+  lastAction.current = "none";
 }
 
 /** 목록이 바뀔 때마다 불러온 수와 중복 수를 기록한다 */
@@ -36,3 +37,6 @@ export function recordPosts(ids: string[]) {
   feedStats.loaded = ids.length;
   feedStats.duplicates = ids.length - new Set(ids).size;
 }
+
+/** 독자가 마지막으로 한 조작. 결과 문장이 무엇을 보여줄지 정하는 데만 쓰고, 지표 계산에는 관여하지 않는다. */
+export const lastAction: { current: "none" | "scroll" | "add" | "failOn" | "failOff" } = { current: "none" };

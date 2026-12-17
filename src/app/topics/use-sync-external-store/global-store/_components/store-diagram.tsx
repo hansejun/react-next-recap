@@ -1,61 +1,70 @@
-// 상태 하나가 바뀔 때 어떤 컴포넌트가 렌더되는지 비교하는 정적 도식 (Server Component)
+// 카운터 +1을 눌렀을 때 위젯마다 무슨 일이 일어나는지 Context와 스토어를 나란히 보여주는 정적 도식 (Server Component)
 
-const WIDGETS = ["카운터", "이름", "테마", "알림"];
+type Tone = "rose" | "emerald" | "neutral";
 
-function Box({ children, tone }: { children: React.ReactNode; tone: "rose" | "emerald" | "neutral" }) {
-  const toneClass = {
-    rose: "border-rose-300 bg-rose-50 text-rose-900 dark:border-rose-800 dark:bg-rose-950/40 dark:text-rose-200",
-    emerald:
-      "border-emerald-300 bg-emerald-50 text-emerald-900 dark:border-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-200",
-    neutral: "border-neutral-300 text-neutral-500 dark:border-neutral-700",
-  }[tone];
-  return <div className={`rounded border px-2 py-1.5 text-center text-xs ${toneClass}`}>{children}</div>;
+const toneClass: Record<Tone, string> = {
+  rose: "border-rose-600 bg-rose-50 text-rose-900 dark:border-rose-500 dark:bg-rose-950/40 dark:text-rose-100",
+  emerald:
+    "border-emerald-600 bg-emerald-50 text-emerald-900 dark:border-emerald-500 dark:bg-emerald-950/40 dark:text-emerald-100",
+  neutral: "border-neutral-300 text-neutral-700 dark:border-neutral-700 dark:text-neutral-300",
+};
+
+interface Row {
+  name: string;
+  /** 위젯이 보여주는 값의 변화 */
+  change: string;
+  result: string;
+  tone: Tone;
 }
 
-function Column({
-  title,
-  source,
-  tones,
-  note,
-}: {
-  title: string;
-  source: string;
-  tones: ("rose" | "emerald" | "neutral")[];
-  note: string;
-}) {
+function Column({ title, steps, rows, note }: { title: string; steps: string[]; rows: Row[]; note: string }) {
   return (
-    <div className="space-y-3 rounded border border-neutral-200 p-4 dark:border-neutral-800">
+    <div className="space-y-3 rounded-lg border border-neutral-300 p-4 dark:border-neutral-700">
       <p className="text-sm font-semibold">{title}</p>
-      <Box tone="neutral">{source}</Box>
-      <div className="text-center text-xs text-neutral-400">&darr; 카운터만 바뀜</div>
-      <div className="grid grid-cols-2 gap-2">
-        {WIDGETS.map((name, i) => (
-          <Box key={name} tone={tones[i]}>
-            {name}
-            <span className="block text-[10px] opacity-70">{tones[i] === "neutral" ? "렌더 안 함" : "렌더"}</span>
-          </Box>
+      <ol className="list-decimal space-y-1 pl-5 text-sm leading-6 text-neutral-700 dark:text-neutral-300">
+        {steps.map((step) => (
+          <li key={step}>{step}</li>
         ))}
-      </div>
-      <p className="text-xs leading-5 text-neutral-500">{note}</p>
+      </ol>
+      <ul className="space-y-2">
+        {rows.map((row) => (
+          <li key={row.name} className={`rounded-md border px-3 py-2 text-sm leading-5 ${toneClass[row.tone]}`}>
+            <span className="font-medium">{row.name}</span>
+            <span className="ml-2 font-mono text-xs">{row.change}</span>
+            <span className="block text-xs font-medium">{row.result}</span>
+          </li>
+        ))}
+      </ul>
+      <p className="text-sm leading-6 text-neutral-600 dark:text-neutral-400">{note}</p>
     </div>
   );
 }
 
 export function StoreDiagram() {
   return (
-    <div className="grid gap-3 sm:grid-cols-2">
+    <figure className="grid gap-3 sm:grid-cols-2" aria-label="카운터 +1을 눌렀을 때 Context와 스토어의 렌더 비교">
       <Column
-        title="Context"
-        source="value = { count, userName, theme, notices }"
-        tones={["rose", "rose", "rose", "rose"]}
-        note="value 객체가 새로 만들어지면 useContext를 부른 컴포넌트는 어떤 필드를 읽는지와 상관없이 전부 렌더된다."
+        title="Context: 읽는 모두가 렌더"
+        steps={["새 state 객체를 만든다", "새 value를 내려 준다", "value가 달라졌으니 읽는 컴포넌트를 모두 렌더한다"]}
+        rows={[
+          { name: "카운터", change: "0 → 1", result: "값이 바뀌어 렌더", tone: "emerald" },
+          { name: "이름", change: "민지 → 민지", result: "값은 그대로인데 렌더", tone: "rose" },
+          { name: "테마", change: "light → light", result: "값은 그대로인데 렌더", tone: "rose" },
+          { name: "알림", change: "0건 → 0건", result: "값은 그대로인데 렌더", tone: "rose" },
+        ]}
+        note="Context는 누가 어느 필드를 쓰는지 모른다."
       />
       <Column
-        title="useSyncExternalStore 스토어"
-        source="store.setState → 리스너 호출 → selector 결과 비교"
-        tones={["emerald", "neutral", "neutral", "neutral"]}
-        note="리스너가 호출될 때마다 각 컴포넌트가 selector로 고른 값을 이전 값과 Object.is로 비교하고, 달라진 컴포넌트만 렌더된다."
+        title="스토어: 값이 달라진 위젯만 렌더"
+        steps={["새 상태를 만들고 구독자 모두에게 알린다", "위젯마다 selector를 다시 실행해 이전 값과 비교한다", "달라진 위젯만 렌더한다"]}
+        rows={[
+          { name: "카운터", change: "0 → 1", result: "값이 바뀌어 렌더", tone: "emerald" },
+          { name: "이름", change: "민지 → 민지", result: "렌더 안 됨", tone: "neutral" },
+          { name: "테마", change: "light → light", result: "렌더 안 됨", tone: "neutral" },
+          { name: "알림", change: "0건 → 0건", result: "렌더 안 됨", tone: "neutral" },
+        ]}
+        note="알림은 모두 받지만, 값이 같은 위젯은 렌더하지 않는다."
       />
-    </div>
+    </figure>
   );
 }

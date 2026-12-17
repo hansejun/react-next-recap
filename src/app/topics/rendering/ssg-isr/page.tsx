@@ -82,7 +82,11 @@ export default async function SsgPage() {
           지금의 실제 가격과 같은지&quot;를 표시한다. 아래 SSG 페이지는 몇 번을 다시 불러와도 빌드한 순간의 가격을
           보여 주고, 데이터 나이만 계속 늘어난다.
         </p>
-        <DemoFrame variants={["ssg"]} />
+        <DemoFrame
+          variants={["ssg"]}
+          result="freshness"
+          task="다시 불러오기를 몇 번 눌러 보세요. 가격은 그대로인데 데이터 나이만 늘어나는지 보세요."
+        />
         <p>
           고치려면 다시 빌드해 배포해야 한다. 상품이 수만 개라면 가격 하나를 바꾸려고 전체를 다시 빌드하는 셈이다.
         </p>
@@ -180,7 +184,12 @@ export async function revalidateProduct() {
           가격과 데이터 나이가 갱신된다(첫 번째는 낡은 페이지, 두 번째가 새 페이지). ISR 페이지 안의 &quot;지금
           재검증&quot; 버튼은 기다리지 않고 바로 갱신한다.
         </p>
-        <DemoFrame variants={["ssg", "isr"]} height={370} />
+        <DemoFrame
+          variants={["ssg", "isr"]}
+          result="freshness"
+          task="10초 이상 기다린 뒤 다시 불러오기를 두 번 눌러, 두 페이지의 가격과 데이터 나이를 비교해 보세요."
+          height={370}
+        />
         <Callout title="너무 짧은 수명은 정적으로 만들어지지 않는다">
           Cache Components에서 <code>revalidate: 0</code>이거나 <code>expire</code>가 5분 미만인 캐시, 그리고{" "}
           <code>cacheLife(&quot;seconds&quot;)</code> 프로필은 프리렌더에서 제외되어 요청마다 실행된다. 그 정도로

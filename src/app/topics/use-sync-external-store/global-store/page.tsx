@@ -60,35 +60,135 @@ export default function GlobalStorePage() {
       </Section>
 
       <Section label="문제" title="하나만 바꿨는데 위젯 4개가 모두 렌더된다">
-        <p>
-          대시보드에 카운터, 사용자 이름, 테마, 알림 위젯이 있다. 상태는 객체 하나로 모아 Context로 내려 준다. 아래에서
-          카운터의 +1만 눌러 보자. 이름·테마·알림은 값이 그대로인데도 렌더 횟수가 같이 올라간다.
-        </p>
-        <ContextDashboard />
-        <CodeBlock title="use-sync-external-store/global-store/_components/context-dashboard.tsx" highlightLines={[4]}>{`
-function DashboardProvider({ children }) {
-  const [state, setState] = useState(INITIAL_STATE);
-  // state가 바뀔 때마다 value는 새 객체가 된다
-  return <DashboardContext value={{ state, update }}>{children}</DashboardContext>;
+        <SubSection title="상황: 네 위젯이 상태 하나를 나눠 쓴다">
+          <p>
+            대시보드에 위젯이 네 개 있다. 상태는 객체 하나 <code>{"{ count, userName, theme, notices }"}</code>로 모아 두고
+            Context로 내려 준다. 위젯마다 읽는 필드는 하나뿐이다.
+          </p>
+          <div className="overflow-x-auto">
+            <table className="w-full min-w-[28rem] text-left text-sm">
+              <thead className="border-b border-neutral-300 text-xs text-neutral-500 dark:border-neutral-700">
+                <tr>
+                  <th className="py-2 pr-4 font-medium">위젯</th>
+                  <th className="py-2 pr-4 font-medium">읽는 필드</th>
+                  <th className="py-2 pr-4 font-medium">화면에 보이는 값</th>
+                  <th className="py-2 font-medium">값을 바꾸는 방법</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-neutral-200 align-top dark:divide-neutral-800">
+                <tr>
+                  <td className="py-3 pr-4 font-medium text-foreground">카운터</td>
+                  <td className="py-3 pr-4"><code>count</code></td>
+                  <td className="py-3 pr-4">0, 1, 2 ...</td>
+                  <td className="py-3">+1 버튼</td>
+                </tr>
+                <tr>
+                  <td className="py-3 pr-4 font-medium text-foreground">사용자 이름</td>
+                  <td className="py-3 pr-4"><code>userName</code></td>
+                  <td className="py-3 pr-4">민지, 서준 ...</td>
+                  <td className="py-3">바꾸기 버튼</td>
+                </tr>
+                <tr>
+                  <td className="py-3 pr-4 font-medium text-foreground">테마</td>
+                  <td className="py-3 pr-4"><code>theme</code></td>
+                  <td className="py-3 pr-4">light, dark</td>
+                  <td className="py-3">전환 버튼</td>
+                </tr>
+                <tr>
+                  <td className="py-3 pr-4 font-medium text-foreground">알림</td>
+                  <td className="py-3 pr-4"><code>notices</code></td>
+                  <td className="py-3 pr-4">알림 개수</td>
+                  <td className="py-3">React 밖에서 도착하는 메시지</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </SubSection>
+
+        <SubSection title="기대와 실제: 카운터만 다시 그려지면 된다">
+          <p>
+            +1은 <code>count</code>만 바꾼다. 그러니 카운터만 다시 렌더되면 된다. 렌더는 React가 컴포넌트 함수를 다시
+            실행해 화면에 반영하는 일이다. 아래 데모에서 +1을 눌러 보자. 카드마다 렌더 횟수가 보이고, 빨간 카드는 값이
+            그대로인데 렌더된 위젯이다.
+          </p>
+          <ContextDashboard />
+        </SubSection>
+
+        <SubSection title="왜 모두 렌더될까">
+          <p>+1을 누르면 다음 순서로 일이 벌어진다.</p>
+          <ol className="list-decimal pl-5">
+            <li>
+              <code>setState</code>가 <code>count</code>를 1 늘린 <strong>새 state 객체</strong>를 만든다.
+            </li>
+            <li>
+              Provider가 그 객체를 담은 새 <code>value</code>를 Context로 내려 준다.
+            </li>
+            <li>
+              Context는 새 <code>value</code>가 이전과 같은 객체인지(<code>Object.is</code>)만 비교한다. 새로 만든
+              객체이므로 다르다.
+            </li>
+            <li>이 Context를 읽는 컴포넌트를 모두 다시 렌더한다.</li>
+          </ol>
+          <p>
+            Context는 단체 방송과 같다. 바뀌었다는 소식이 이 Context를 읽는 모든 컴포넌트에 가고, 누가 어느 필드를
+            쓰는지는 구분하지 못한다. 그래서 <code>userName</code>만 쓰는 이름 위젯도 렌더된다.
+          </p>
+        </SubSection>
+
+        <SubSection title="코드로 보기">
+          <p>
+            위젯 쪽부터 보자. <code>NameWidget</code>은 <code>userName</code>만 쓰지만, <code>useDashboard()</code>로
+            Context의 값 전체 <code>{"{ state, update }"}</code>를 받는다. <code>useDashboard</code>는{" "}
+            <code>useContext</code>를 감싼 훅이다.
+          </p>
+          <CodeBlock title="use-sync-external-store/global-store/_components/context-dashboard.tsx" highlightLines={[13]}>{`
+// 위젯과 Provider가 함께 쓰는 Context. 값은 { state, update }다
+const DashboardContext = createContext(null);
+
+// Provider가 내려 준 { state, update }를 돌려주는 훅
+function useDashboard() {
+  const value = useContext(DashboardContext);
+  if (!value) throw new Error("DashboardProvider 안에서만 사용할 수 있다");
+  return value;
 }
 
 function NameWidget() {
-  // name만 읽어도 Context 전체를 구독한다
+  // userName만 쓰지만, state 전체가 담긴 값을 읽는다
   const { state, update } = useDashboard();
-  // ...
+  // ... 렌더 횟수 세기와 버튼 생략
+  return <Widget title="사용자 이름" value={state.userName}>{/* ... */}</Widget>;
 }
 `}</CodeBlock>
-        <p>
-          Context는 <code>value</code>가 바뀌었는지만 본다. 컴포넌트가 객체의 어느 필드를 읽는지는 알 수 없으므로,{" "}
-          <code>useContext</code>를 부른 컴포넌트는 전부 렌더 대상이 된다.
-        </p>
-        <p>
-          두 번째 어색함은 React 밖에서 상태를 바꿀 때다. 위의 &quot;1초마다 수신 시작&quot;은 타이머가 메시지를
-          받는 상황을 흉내 낸다. setter는 Provider 안의 <code>useState</code>가 가지고 있으므로, 모듈 변수에 빼내는
-          연결 코드가 필요하다.
-        </p>
-        <CodeBlock title="use-sync-external-store/global-store/_components/context-dashboard.tsx" highlightLines={[2, 7]}>{`
-// React 밖 코드가 쓸 수 있도록 setter를 모듈 변수로 빼낸다
+          <p>
+            다음은 값을 내려 주는 Provider다. 상태는 <code>INITIAL_STATE</code>에서 시작한다.{" "}
+            <code>update</code>는 &quot;바뀔 필드만 돌려주는 함수&quot;를 받는다. 예를 들어{" "}
+            <code>update(ACTIONS.increment)</code>의 <code>ACTIONS.increment</code>는 <code>{"{ count: s.count + 1 }"}</code>만
+            돌려주고, <code>update</code>가 이것을 기존 state에 덮어써 새 객체를 만든다.
+          </p>
+          <CodeBlock title="use-sync-external-store/global-store/_components/context-dashboard.tsx" highlightLines={[10]}>{`
+// 처음 상태 (dashboard-state.ts)
+const INITIAL_STATE = { count: 0, userName: "민지", theme: "light", notices: [] };
+
+function DashboardProvider({ children }) {
+  const [state, setState] = useState(INITIAL_STATE);
+  // fn(state)가 돌려준 필드를 덮어쓴 새 객체로 state를 바꾼다
+  const update = useCallback((fn) => setState((s) => ({ ...s, ...fn(s) })), []);
+  // ... bridge 연결은 아래에서 설명
+  // state가 바뀔 때마다 value는 새 객체가 된다
+  return <DashboardContext value={{ state, update }}>{children}</DashboardContext>;
+}
+`}</CodeBlock>
+        </SubSection>
+
+        <SubSection title="두 번째 문제: React 밖에서 바꾸려면 연결 코드가 필요하다">
+          <p>
+            웹소켓 메시지나 타이머 콜백은 컴포넌트가 아니라서 훅을 부를 수 없다. <code>update</code>는 Provider 안의{" "}
+            <code>useState</code>가 가지고 있어 밖에서는 닿지 않는다. 그래서 Provider가 마운트될 때{" "}
+            <code>update</code>를 모듈 변수에 꺼내 두고, 밖의 코드가 그 변수를 거쳐 부른다. 데모의 &quot;1초마다 수신
+            시작&quot;이 타이머가 메시지를 받는 상황이다.
+          </p>
+          <CodeBlock title="use-sync-external-store/global-store/_components/context-dashboard.tsx" highlightLines={[2, 7]}>{`
+// React 밖 코드가 쓸 수 있도록 setter를 모듈 변수로 빼낸다 (Update는 update 함수의 타입)
 const bridge: { update: Update | null } = { update: null };
 
 function DashboardProvider({ children }) {
@@ -106,17 +206,70 @@ function receiveFromOutside() {
   bridge.update?.(ACTIONS.receiveNotice);
 }
 `}</CodeBlock>
+        </SubSection>
       </Section>
 
       <Section label="해결" title="상태를 React 밖에 두고, 읽는 값만 구독한다">
         <p>
-          상태를 Provider의 <code>useState</code>가 아니라 모듈 최상위의 평범한 객체에 둔다. 스토어는 상태, 상태를
-          읽는 <code>getState</code>, 바꾸는 <code>setState</code>, 변경을 알리는{" "}
-          <code>subscribe</code> 세 가지만 가진다. 리스너는 <code>Set</code>에 모은다.
+          생각을 바꾼다. 상태를 컴포넌트 밖에 두고, 각 위젯이 &quot;나는 이 값만 본다&quot;고 알려 준다. 그러면 그 값이
+          바뀐 위젯만 렌더하면 된다.
         </p>
-        <CodeBlock title="use-sync-external-store/global-store/_components/store.ts" highlightLines={[10, 11]}>{`
+
+        <SubSection title="1. 쓰는 쪽: 위젯이 읽을 값을 고른다">
+          <p>
+            위젯 코드부터 보자. <code>useStore</code>에 스토어(상태를 담은 객체)와 <strong>selector</strong>를 넘긴다.
+            selector는 상태 전체를 받아 이 위젯이 쓸 값만 돌려주는 함수다. 이름 위젯은 <code>userName</code>만 고르고,
+            알림 위젯은 배열 전체가 아니라 길이만 고른다. 스토어는 모듈 객체이므로 버튼 핸들러도 웹소켓 핸들러도 같은{" "}
+            <code>dashboardStore.setState</code>를 부른다.
+          </p>
+          <CodeBlock title="use-sync-external-store/global-store/_components/store-dashboard.tsx" highlightLines={[6]}>{`
+// 모듈 최상위에 만든 스토어 (2단계에서 만든다)
+const dashboardStore = createStore(INITIAL_STATE);
+
+function NameWidget() {
+  // userName이 바뀔 때만 이 컴포넌트가 렌더된다
+  const userName = useStore(dashboardStore, (s) => s.userName);
+  // ...
+}
+
+function NoticeWidget() {
+  const noticeCount = useStore(dashboardStore, (s) => s.notices.length);
+  // ...
+}
+
+// React 밖 코드: 연결 코드 없이 스토어를 바로 호출한다
+function receiveFromOutside() {
+  dashboardStore.setState(ACTIONS.receiveNotice);
+}
+`}</CodeBlock>
+        </SubSection>
+
+        <SubSection title="2. 스토어: 상태와 구독자 목록을 가진 객체">
+          <p>
+            <code>Store</code> 타입은 함수 세 개를 가진다.
+          </p>
+          <ul className="list-disc pl-5">
+            <li>
+              <code>getState</code>: 지금 상태를 돌려준다.
+            </li>
+            <li>
+              <code>setState</code>: 상태를 바꾸고, 등록된 구독자 모두에게 알린다.
+            </li>
+            <li>
+              <code>subscribe(listener)</code>: &quot;바뀌면 나를 불러 달라&quot;고 함수(listener)를 등록한다. 등록을
+              취소하는 함수를 돌려준다. 이 등록이 구독이다.
+            </li>
+          </ul>
+          <CodeBlock title="use-sync-external-store/global-store/_components/store.ts" highlightLines={[17, 18]}>{`
+interface Store<T> {
+  getState: () => T;
+  setState: (update: Partial<T> | ((state: T) => Partial<T>)) => void;
+  subscribe: (listener: () => void) => () => void;
+}
+
 export function createStore<T extends object>(initialState: T): Store<T> {
   let state = initialState;
+  // 구독자(listener)를 모아 두는 Set
   const listeners = new Set<() => void>();
 
   return {
@@ -136,46 +289,55 @@ export function createStore<T extends object>(initialState: T): Store<T> {
   };
 }
 `}</CodeBlock>
-        <p>
-          React와 연결하는 쪽은 훅 하나다. <code>getSnapshot</code>을 <code>selector(store.getState())</code>로 만드는
-          것이 핵심이다. React는 리스너가 호출될 때마다 이 함수를 다시 불러 이전 결과와{" "}
-          <code>Object.is</code>로 비교하고, 달라졌을 때만 그 컴포넌트를 다시 렌더한다.{" "}
-          <Term description="서버 렌더링과 하이드레이션 중에 쓰는 스냅샷. 세 번째 인자로 넘기며, 클라이언트 컴포넌트도 서버에서 프리렌더되므로 필요하다.">
-            getServerSnapshot
-          </Term>
-          에도 같은 함수를 넘긴다. 초기 상태가 서버와 클라이언트에서 같기 때문이다.
-        </p>
-        <CodeBlock title="use-sync-external-store/global-store/_components/store.ts" highlightLines={[2]}>{`
+        </SubSection>
+
+        <SubSection title="3. 훅: 값이 달라진 위젯만 렌더한다">
+          <p>
+            <code>useStore</code>는 React 훅 <code>useSyncExternalStore</code>에 세 가지를 넘긴다. 구독하는 방법(
+            <code>subscribe</code>), 지금 값을 읽는 방법(<code>getSnapshot</code>), 서버 렌더에서 쓸 값이다. 스냅샷은 그
+            순간 selector가 고른 값이다.{" "}
+            <Term description="서버 렌더링과 하이드레이션 중에 쓰는 스냅샷. 세 번째 인자로 넘기며, 클라이언트 컴포넌트도 서버에서 프리렌더되므로 필요하다.">
+              getServerSnapshot
+            </Term>
+            에도 같은 함수를 넘긴다. 초기 상태가 서버와 클라이언트에서 같기 때문이다.
+          </p>
+          <CodeBlock title="use-sync-external-store/global-store/_components/store.ts" highlightLines={[2]}>{`
 export function useStore<T extends object, S>(store: Store<T>, selector: (state: T) => S): S {
   const getSnapshot = () => selector(store.getState());
   return useSyncExternalStore(store.subscribe, getSnapshot, getSnapshot);
 }
 `}</CodeBlock>
-        <StoreDiagram />
-        <p>
-          위젯은 자기가 쓰는 필드만 고른다. 알림 위젯은 배열 전체가 아니라 길이만 고른다. 스토어는 모듈 객체이므로 버튼
-          핸들러도, 웹소켓 핸들러도 같은 <code>dashboardStore.setState</code>를 호출한다.
-        </p>
-        <CodeBlock title="use-sync-external-store/global-store/_components/store-dashboard.tsx" highlightLines={[5, 11]}>{`
-const dashboardStore = createStore(INITIAL_STATE);
+          <p>이 훅 덕분에 +1을 누른 뒤 렌더가 줄어드는 이유는 다음 순서다.</p>
+          <ol className="list-decimal pl-5">
+            <li>
+              <code>setState</code>가 새 상태를 만들고 구독자 모두에게 알린다. 위젯 네 개가 모두 알림을 받는다.
+            </li>
+            <li>
+              React가 위젯마다 <code>getSnapshot</code>(selector를 다시 실행)을 불러 이전 값과 <code>Object.is</code>로
+              비교한다.
+            </li>
+            <li>이름 위젯은 &quot;민지&quot;→&quot;민지&quot;로 같다. 렌더하지 않는다. 테마와 알림 위젯도 같다.</li>
+            <li>카운터 위젯은 0→1로 다르다. 이 위젯만 렌더한다.</li>
+          </ol>
+          <p>
+            알림은 모두 받지만 렌더는 값이 달라진 위젯만 한다. Context와 달리 위젯이 어느 값을 보는지 알려 주었기
+            때문이다.
+          </p>
+          <StoreDiagram />
+        </SubSection>
 
-function NameWidget() {
-  // userName이 바뀔 때만 이 컴포넌트가 렌더된다
-  const userName = useStore(dashboardStore, (s) => s.userName);
-  // ...
-}
+        <SubSection title="4. 같은 +1을 눌러 비교한다">
+          <p>
+            위의 Context 데모와 같은 자리, 같은 모양이다. +1을 눌러 보자. 이번에는 카운터만 초록으로 바뀌고 나머지는
+            &quot;렌더 안 됨&quot;으로 남는다.
+          </p>
+          <StoreDashboard />
+          <p>
+            수신 시작을 눌러도 알림 위젯만 렌더된다. 이름 바꾸기와 테마 전환도 각자 자기 위젯만 렌더한다.
+          </p>
+        </SubSection>
 
-// React 밖 코드: 연결 코드 없이 스토어를 바로 호출한다
-function receiveFromOutside() {
-  dashboardStore.setState(ACTIONS.receiveNotice);
-}
-`}</CodeBlock>
-        <StoreDashboard />
-        <p>
-          카운터 +1을 눌러도 이름·테마·알림 위젯의 렌더 횟수는 그대로다. 수신 시작을 눌러도 알림 위젯만 렌더된다.
-        </p>
-
-        <SubSection title="selector가 새 객체를 돌려주면">
+        <SubSection title="5. selector가 새 객체를 돌려주면">
           <p>
             selector의 결과가 매번 새 객체나 배열이면 <code>getSnapshot</code>을 부를 때마다 다른 값이 나온다. React는
             스냅샷이 렌더 중에도, 직후에도 같아야 한다고 가정하므로 개발 모드에서 &quot;The result of getSnapshot
@@ -196,7 +358,8 @@ const userName = useStore(dashboardStore, (s) => s.userName); // [!code ++]
             <code>useSyncExternalStoreWithSelector</code>가 <code>isEqual</code> 인자로 이 방식을 제공한다. 아래는 그
             개념만 옮긴 예시다.
           </p>
-          <CodeBlock title="use-sync-external-store/global-store/_components/store.ts (개념 예시)" highlightLines={[7]}>{`
+          <CodeBlock title="use-sync-external-store/global-store/_components/store.ts (개념 예시)" highlightLines={[8]}>{`
+// shallowEqual(a, b): 두 객체의 필드를 한 단계만 === 로 비교한다 (직접 짜거나 라이브러리를 쓴다)
 function useStoreShallow<T extends object, S>(store: Store<T>, selector: (state: T) => S): S {
   const getSnapshot = useMemo(() => {
     let prev: { value: S } | null = null;
@@ -220,7 +383,7 @@ function useStoreShallow<T extends object, S>(store: Store<T>, selector: (state:
           </p>
         </SubSection>
 
-        <SubSection title="방식 비교">
+        <SubSection title="6. 방식 비교">
           <div className="overflow-x-auto">
             <table className="w-full min-w-[40rem] text-left text-sm">
               <thead className="border-b border-neutral-300 text-xs text-neutral-500 dark:border-neutral-700">

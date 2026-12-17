@@ -1,7 +1,8 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { buttonClass, DemoCard, StatGrid, TraceTimeline } from "../../_components/demo-ui";
+import { DemoButton } from "@/components/live-demo";
+import { DemoCard, Emph, ResultLine, StatGrid, TraceTimeline } from "../../_components/demo-ui";
 import type { TraceEntry } from "../../_components/flow-types";
 import { afterFrame, blockFor, createRecorder } from "../../_components/recorder";
 import { waitForPaint } from "./wait-for-paint";
@@ -77,21 +78,40 @@ export function ReportDemo({ variant }: { variant: ReportVariant }) {
 
   const status = loading ? "loading" : report ? "done" : "idle";
   return (
-    <DemoCard label={LABEL[variant]}>
+    <DemoCard
+      label={LABEL[variant]}
+      task="월 매출 집계를 눌러 보세요. 집계가 끝나기 전에 '집계 중...' 표시가 화면에 보이는지 보세요."
+    >
       <div className="flex items-center gap-3">
-        <button
-          type="button"
+        <DemoButton
+          variant="primary"
           data-run={variant}
           disabled={loading}
           onClick={(event) => handleClick(event.timeStamp)}
-          className={buttonClass}
         >
           월 매출 집계
-        </button>
-        <p ref={statusRef} data-status={status} className="text-sm">
+        </DemoButton>
+        <p ref={statusRef} data-status={status} className="min-w-28 text-sm font-medium">
           {loading ? "집계 중..." : (report ?? "대기")}
         </p>
       </div>
+      <ResultLine>
+        {!result ? (
+          <span className="text-neutral-600 dark:text-neutral-400">
+            집계를 시작하면 &apos;집계 중...&apos;이 화면에 얼마나 보였는지 여기에 나옵니다.
+          </span>
+        ) : result.loading < 1 ? (
+          <>
+            &apos;집계 중...&apos;이 <Emph tone="bad">한 번도 그려지지 않았습니다.</Emph> {Math.round(result.nextPaint)}ms 동안 화면이
+            멈춘 채 있다가 결과만 나타났습니다.
+          </>
+        ) : (
+          <>
+            클릭 {Math.round(result.nextPaint)}ms 만에 <Emph tone="good">&apos;집계 중...&apos;이 먼저 그려졌고</Emph>{" "}
+            {Math.round(result.loading)}ms 동안 보인 뒤 결과가 나타났습니다.
+          </>
+        )}
+      </ResultLine>
       <StatGrid
         stats={[
           {
@@ -100,11 +120,16 @@ export function ReportDemo({ variant }: { variant: ReportVariant }) {
             value: result && `${Math.round(result.nextPaint)}ms`,
             warn: (result?.nextPaint ?? 0) > 200,
           },
-          { metric: "loadingVisible", id: `loading-${variant}`, value: result && `${Math.round(result.loading)}ms` },
+          {
+            metric: "loadingVisible",
+            id: `loading-${variant}`,
+            value: result && `${Math.round(result.loading)}ms`,
+            warn: result !== null && result.loading < 1,
+          },
           { metric: "resultShown", id: `shown-${variant}`, value: result && `${Math.round(result.shown)}ms` },
         ]}
       />
-      <TraceTimeline entries={result?.trace ?? null} id={variant} />
+      <TraceTimeline entries={result?.trace ?? null} id={variant} rows={7} />
     </DemoCard>
   );
 }

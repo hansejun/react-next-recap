@@ -10,6 +10,7 @@ import {
   useState,
   useSyncExternalStore,
 } from "react";
+import { DemoButton, DemoResult, LiveDemo } from "@/components/live-demo";
 import { Term } from "@/components/term";
 import { createStore } from "./store";
 import { METRIC, VARIANT_LABEL, type TabVariant } from "./metrics";
@@ -61,6 +62,9 @@ const counters: Record<TabVariant, { fallbacks: number }> = {
   storeDeferred: { fallbacks: 0 },
 };
 
+// 탭을 눌렀는지 (이벤트 핸들러에서만 변경한다). 결과 표시가 읽는다.
+const clicked: Record<TabVariant, boolean> = { storeTransition: false, stateTransition: false, storeDeferred: false };
+
 // 변형마다 선택된 탭을 담는 외부 스토어
 const stores = {
   storeTransition: createStore<TabId>("beans"),
@@ -87,7 +91,7 @@ function PanelFallback({ variant }: { variant: TabVariant }) {
   useLayoutEffect(() => {
     counters[variant].fallbacks += 1;
   }, [variant]);
-  return <div className="flex h-[108px] items-center justify-center text-xs text-neutral-400">불러오는 중...</div>;
+  return <div className="flex h-[108px] items-center justify-center text-sm text-neutral-600 dark:text-neutral-400">불러오는 중...</div>;
 }
 
 function TabBar({
@@ -112,13 +116,17 @@ function TabBar({
             if (item.id === current) return;
             // 이번 전환에서 다시 보인 fallback만 세도록 비운다
             counters[variant].fallbacks = 0;
+            clicked[variant] = true;
             onSelect(item.id);
           }}
           className={`-mb-px border-b-2 px-3 py-1.5 text-sm ${
-            item.id === current ? "border-foreground font-semibold" : "border-transparent text-neutral-500"
+            item.id === current ? "border-foreground font-semibold" : "border-transparent text-neutral-600 dark:text-neutral-400"
           }`}
         >
           {item.label}
+          {item.id === "tools" && current === "beans" && (
+            <span className="ml-1.5 rounded bg-foreground px-1.5 py-0.5 text-xs text-background">눌러 보기</span>
+          )}
         </button>
       ))}
     </div>
@@ -177,21 +185,50 @@ const TABS_BY_VARIANT: Record<TabVariant, (props: { round: number }) => React.JS
 
 /** 측정 대상과 형제로 두어, 폴링 state가 측정 대상의 렌더에 영향을 주지 않게 한다. */
 function Stats({ variant }: { variant: TabVariant }) {
-  const [fallbacks, setFallbacks] = useState(0);
+  const [state, setState] = useState({ fallbacks: 0, clicked: false });
   useEffect(() => {
-    const id = setInterval(() => setFallbacks(counters[variant].fallbacks), 150);
+    const id = setInterval(
+      () =>
+        setState((prev) =>
+          prev.fallbacks === counters[variant].fallbacks && prev.clicked === clicked[variant]
+            ? prev
+            : { fallbacks: counters[variant].fallbacks, clicked: clicked[variant] },
+        ),
+      150,
+    );
     return () => clearInterval(id);
   }, [variant]);
 
+  const num = "mx-0.5 font-mono text-xl font-semibold tabular-nums";
   return (
-    <div className="border-t border-neutral-200 pt-2 dark:border-neutral-800">
-      <p className="text-xs text-neutral-500">
-        <Term description={METRIC.fallbacks.description}>{METRIC.fallbacks.name}</Term>
-      </p>
-      <p data-stat={`fallbacks-${variant}`} className="font-mono tabular-nums">
-        {fallbacks}회
-      </p>
-    </div>
+    <>
+      <DemoResult className="min-h-[5.5rem] max-sm:min-h-28">
+        {!state.clicked ? (
+          <span className="text-neutral-600 dark:text-neutral-400">
+            &quot;도구&quot; 탭을 눌러 보세요. 이전 내용이 남는지, &quot;불러오는 중...&quot;으로 바뀌는지 여기에 알려 줍니다.
+          </span>
+        ) : state.fallbacks > 0 ? (
+          <>
+            <span className="font-semibold text-rose-700 dark:text-rose-300">이전 내용이 사라지고 &quot;불러오는 중...&quot;이 나왔습니다.</span>{" "}
+            <span className="whitespace-nowrap">
+              fallback<span className={num}>{state.fallbacks}</span>회
+            </span>
+          </>
+        ) : (
+          <span className="font-semibold text-emerald-700 dark:text-emerald-300">
+            이전 내용이 유지된 채 새 내용을 기다렸습니다. fallback 0회
+          </span>
+        )}
+      </DemoResult>
+      <div className="border-t border-neutral-200 pt-3 dark:border-neutral-800">
+        <p className="text-xs text-neutral-600 dark:text-neutral-400">
+          <Term description={METRIC.fallbacks.description}>{METRIC.fallbacks.name}</Term>
+        </p>
+        <p data-stat={`fallbacks-${variant}`} className="font-mono text-sm tabular-nums">
+          {state.fallbacks}회
+        </p>
+      </div>
+    </>
   );
 }
 
@@ -205,27 +242,25 @@ export function SuspenseDemo({ variant }: { variant: TabVariant }) {
 
   const reset = () => {
     counters[variant].fallbacks = 0;
+    clicked[variant] = false;
     stores[variant].set("beans");
     setRound((r) => r + 1);
   };
 
   return (
-    <div className="space-y-3 rounded-md border border-neutral-200 p-3 dark:border-neutral-800">
-      <div className="flex items-center justify-between gap-2">
-        <p className="font-mono text-xs text-neutral-500">{VARIANT_LABEL[variant]}</p>
-        <button
-          type="button"
-          data-action={`reset-${variant}`}
-          onClick={reset}
-          className="text-xs text-neutral-500 underline underline-offset-2"
-        >
+    <LiveDemo
+      title={`탭 전환: ${VARIANT_LABEL[variant]}`}
+      task="'도구' 탭을 눌러 보세요. 이미 보이던 '원두' 내용이 남는지 보세요."
+      action={
+        <DemoButton variant="quiet" data-action={`reset-${variant}`} onClick={reset}>
           처음부터
-        </button>
-      </div>
+        </DemoButton>
+      }
+    >
       <div className="space-y-3">
         <Tabs key={round} round={round} />
       </div>
       <Stats variant={variant} />
-    </div>
+    </LiveDemo>
   );
 }

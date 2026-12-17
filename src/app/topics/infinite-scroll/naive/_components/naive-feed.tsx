@@ -2,8 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { fetchPostsByOffset } from "../../_components/api";
-import { DemoControls } from "../../_components/demo-controls";
-import { FeedMetrics } from "../../_components/feed-metrics";
+import { FeedDemoFrame } from "../../_components/demo-controls";
 import { feedStats, recordPosts, resetFeedStats } from "../../_components/feed-stats";
 import { PostCard, PostDetail } from "../../_components/post-card";
 import type { Post } from "../../_components/posts";
@@ -88,16 +87,8 @@ export function NaiveFeedDemo() {
   useState(resetFeedStats);
 
   return (
-    <div className="space-y-3">
-      <FeedMetrics />
-      <DemoControls />
-      <div className="h-[480px] overflow-hidden rounded-md border border-neutral-200 dark:border-neutral-800">
-        {openPost ? (
-          <PostDetail post={openPost} onBack={() => setOpenPost(null)} />
-        ) : (
-          <NaiveFeed onOpen={setOpenPost} />
-        )}
-      </div>
-    </div>
+    <FeedDemoFrame variant="naive">
+      {openPost ? <PostDetail post={openPost} onBack={() => setOpenPost(null)} /> : <NaiveFeed onOpen={setOpenPost} />}
+    </FeedDemoFrame>
   );
 }

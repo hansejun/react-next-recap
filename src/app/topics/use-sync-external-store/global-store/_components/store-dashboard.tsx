@@ -1,7 +1,8 @@
 "use client";
 
 import { ACTIONS, INITIAL_STATE } from "./dashboard-state";
-import { RenderStats, useRenderCount } from "./render-stats";
+import { LiveDemo } from "@/components/live-demo";
+import { markAction, RenderResult, ResetButton, useRenderCount } from "./render-stats";
 import { createStore, useStore } from "./store";
 import { ExternalToolbar } from "./toolbar";
 import { Widget, WidgetButton } from "./widget";
@@ -16,10 +17,17 @@ function receiveFromOutside() {
 
 function CounterWidget() {
   const count = useStore(dashboardStore, (s) => s.count);
-  useRenderCount("store", "counter");
+  useRenderCount("store", "counter", String(count));
   return (
-    <Widget title="카운터" value={String(count)}>
-      <WidgetButton action="inc-store" onClick={() => dashboardStore.setState(ACTIONS.increment)}>
+    <Widget variant="store" widget="counter" title="카운터" value={String(count)}>
+      <WidgetButton
+        primary
+        action="inc-store"
+        onClick={() => {
+          markAction("store", "+1을 눌렀습니다");
+          dashboardStore.setState(ACTIONS.increment);
+        }}
+      >
         +1
       </WidgetButton>
     </Widget>
@@ -28,10 +36,16 @@ function CounterWidget() {
 
 function NameWidget() {
   const userName = useStore(dashboardStore, (s) => s.userName);
-  useRenderCount("store", "name");
+  useRenderCount("store", "name", userName);
   return (
-    <Widget title="사용자 이름" value={userName}>
-      <WidgetButton action="rename-store" onClick={() => dashboardStore.setState(ACTIONS.rename)}>
+    <Widget variant="store" widget="name" title="사용자 이름" value={userName}>
+      <WidgetButton
+        action="rename-store"
+        onClick={() => {
+          markAction("store", "이름 바꾸기를 눌렀습니다");
+          dashboardStore.setState(ACTIONS.rename);
+        }}
+      >
         바꾸기
       </WidgetButton>
     </Widget>
@@ -40,10 +54,16 @@ function NameWidget() {
 
 function ThemeWidget() {
   const theme = useStore(dashboardStore, (s) => s.theme);
-  useRenderCount("store", "theme");
+  useRenderCount("store", "theme", theme);
   return (
-    <Widget title="테마" value={theme}>
-      <WidgetButton action="theme-store" onClick={() => dashboardStore.setState(ACTIONS.toggleTheme)}>
+    <Widget variant="store" widget="theme" title="테마" value={theme}>
+      <WidgetButton
+        action="theme-store"
+        onClick={() => {
+          markAction("store", "테마 전환을 눌렀습니다");
+          dashboardStore.setState(ACTIONS.toggleTheme);
+        }}
+      >
         전환
       </WidgetButton>
     </Widget>
@@ -52,21 +72,25 @@ function ThemeWidget() {
 
 function NoticeWidget() {
   const noticeCount = useStore(dashboardStore, (s) => s.notices.length);
-  useRenderCount("store", "notices");
-  return <Widget title="알림" value={`${noticeCount}건`} />;
+  useRenderCount("store", "notices", `${noticeCount}건`);
+  return <Widget variant="store" widget="notices" title="알림" value={`${noticeCount}건`} />;
 }
 
 export function StoreDashboard() {
   return (
-    <div className="space-y-3">
-      <RenderStats variant="store" />
-      <ExternalToolbar variant="store" onMessage={receiveFromOutside} />
-      <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+    <LiveDemo
+      title="스토어에서 필요한 값만 읽는 경우"
+      task="같은 +1을 눌러 비교해 보세요. 이번에는 값이 바뀌는 위젯만 렌더되는지 보세요."
+      action={<ResetButton variant="store" />}
+    >
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         <CounterWidget />
         <NameWidget />
         <ThemeWidget />
         <NoticeWidget />
       </div>
-    </div>
+      <RenderResult variant="store" />
+      <ExternalToolbar variant="store" onMessage={receiveFromOutside} />
+    </LiveDemo>
   );
 }

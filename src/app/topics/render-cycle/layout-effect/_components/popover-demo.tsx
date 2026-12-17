@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useLayoutEffect, useRef, useState, type RefObject } from "react";
-import { buttonClass, DemoCard, StatGrid, TraceTimeline } from "../../_components/demo-ui";
+import { DemoButton } from "@/components/live-demo";
+import { DemoCard, Emph, ResultLine, StatGrid, TraceTimeline } from "../../_components/demo-ui";
 import type { TraceEntry } from "../../_components/flow-types";
 import { afterFrame, afterPaint, createRecorder } from "../../_components/recorder";
 
@@ -100,24 +101,42 @@ export function PopoverDemo({ variant }: { variant: PopoverVariant }) {
   };
 
   return (
-    <DemoCard label={LABEL[variant]}>
+    <DemoCard
+      label={LABEL[variant]}
+      task="더보기를 눌러 보세요. 메뉴가 열리는 순간 처음부터 알맞은 위치에 그려지는지 보세요."
+    >
       <div
         ref={areaRef}
         className="flex h-36 items-end overflow-hidden rounded border border-dashed border-neutral-300 p-3 dark:border-neutral-700"
       >
         <div className="relative">
-          <button
-            type="button"
+          <DemoButton
+            variant={opened.total === 0 ? "primary" : "outline"}
             data-run={variant}
             aria-expanded={open}
             onClick={(event) => toggle(event.timeStamp)}
-            className={buttonClass}
           >
             더보기
-          </button>
+          </DemoButton>
           {open && <Popover areaRef={areaRef} />}
         </div>
       </div>
+      <ResultLine>
+        {opened.total === 0 ? (
+          <span className="text-neutral-600 dark:text-neutral-400">
+            버튼 아래에는 메뉴가 들어갈 자리가 없어 위쪽으로 열려야 합니다. 열어 보면 첫 프레임에 어디에 그려졌는지 여기에 나옵니다.
+          </span>
+        ) : opened.wrong > 0 ? (
+          <>
+            메뉴를 {opened.total}번 열었고 그중 <Emph tone="bad">{opened.wrong}번은 잘못된 위치(아래쪽)가 먼저 그려졌다가</Emph>{" "}
+            위쪽으로 옮겨졌습니다.
+          </>
+        ) : (
+          <>
+            메뉴를 {opened.total}번 열었고 <Emph tone="good">모두 처음부터 올바른 위치(위쪽)로 그려졌습니다.</Emph>
+          </>
+        )}
+      </ResultLine>
       <StatGrid
         stats={[
           {
@@ -125,11 +144,12 @@ export function PopoverDemo({ variant }: { variant: PopoverVariant }) {
             id: `wrong-${variant}`,
             value: opened.total ? `${opened.wrong} / ${opened.total}회` : null,
             warn: opened.wrong > 0,
+            tone: opened.total ? "good" : undefined,
           },
           { metric: "nextPaint", id: `paint-${variant}`, value: paint !== null ? `${paint.toFixed(1)}ms` : null },
         ]}
       />
-      <TraceTimeline entries={trace} id={variant} />
+      <TraceTimeline entries={trace} id={variant} rows={6} />
     </DemoCard>
   );
 }

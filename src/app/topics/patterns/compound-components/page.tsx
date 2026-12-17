@@ -200,7 +200,7 @@ function BadTabs({ children, panels }) {
 }
 `}</CodeBlock>
         <p>
-          아래 데모에서 <strong>트리거를 Badge로 감싸기</strong>를 켜고 탭을 클릭해 보자. 감싼{" "}
+          아래 데모에서 <strong>트리거를 Badge로 감싸기</strong>를 켜고 탭을 클릭해 보자. 탭 아래 결과 칸이 &quot;어긋남&quot;으로 바뀐다. 감싼{" "}
           <code>WithBadge</code>가 props를 받아 버리고 안쪽 트리거에 넘기지 않으므로 아무 탭도 동작하지 않는다.{" "}
           <strong>마지막 트리거를 Fragment로 묶기</strong>도 같은 식으로 마지막 탭이 죽는다. 또 리뷰 탭을 선택한 뒤{" "}
           <strong>맨 앞에 탭 추가</strong>를 누르면, 선택이 &quot;리뷰&quot;가 아니라 &quot;2번째 자리&quot;에 붙어 있어

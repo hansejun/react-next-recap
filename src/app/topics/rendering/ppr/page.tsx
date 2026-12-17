@@ -77,7 +77,12 @@ export default function RenderingPprPage() {
             22번은 실제 가격과 달랐다.
           </li>
         </ul>
-        <DemoFrame variants={["ssrStreaming", "isr"]} height={370} />
+        <DemoFrame
+          variants={["ssrStreaming", "isr"]}
+          result="both"
+          task="다시 불러오기를 눌러 두 페이지를 비교해 보세요. 리뷰가 얼마나 늦게 오는지, 가격이 실제와 맞는지 보세요."
+          height={370}
+        />
       </Section>
 
       <Section label="해결" title="조각마다 다른 방식을 쓴다">
@@ -135,7 +140,11 @@ export default function PprPage() {
           글의 스트리밍 SSR과 비교하면 1,500ms 뒤에 오던 리뷰 조각이 없다.
         </p>
         <StreamViewer variant="ppr" />
-        <DemoFrame variants={["ppr"]} />
+        <DemoFrame
+          variants={["ppr"]}
+          result="both"
+          task="다시 불러오기를 누르고, 리뷰가 처음부터 보이는지 가격만 따로 늦게 오는지 보세요."
+        />
         <Callout title="경계를 어디에 두느냐가 셸의 내용을 정한다">
           Suspense 경계 바깥에서 요청 시 데이터를 읽으면 셸에 담을 것이 없어져 빌드 오류가 난다. 반대로 경계를
           너무 크게 잡으면(페이지 전체를 하나의 Suspense로) 셸에는 스켈레톤만 남는다. 요청 시 데이터를 읽는

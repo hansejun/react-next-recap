@@ -20,7 +20,7 @@ export function SearchView({
   const mismatch = resultQuery !== "" && resultQuery !== query;
   return (
     <div className="space-y-2 rounded-md border border-neutral-200 p-3 dark:border-neutral-800">
-      <p className="text-xs text-neutral-500">{label}</p>
+      <p className="text-sm font-semibold">{label}</p>
       <input
         data-search={name}
         data-variant={variant}
@@ -29,15 +29,17 @@ export function SearchView({
         placeholder="상품 검색"
         className="w-full rounded border border-neutral-300 bg-transparent px-2 py-1 text-sm outline-none focus:border-neutral-500 dark:border-neutral-700"
       />
-      {resultQuery !== "" && (
-        <p
-          className={`text-xs ${mismatch ? "text-rose-600 dark:text-rose-400" : "text-neutral-500"}`}
-          data-result-query={name}
-        >
-          &quot;{resultQuery}&quot; 결과 {items.length}개{mismatch && " (입력과 다르다)"}
-        </p>
-      )}
-      <ul className="space-y-0.5 text-sm">
+      <p
+        className={`min-h-4 text-xs ${mismatch ? "font-semibold text-rose-700 dark:text-rose-300" : "text-neutral-600 dark:text-neutral-400"}`}
+        data-result-query={name}
+      >
+        {resultQuery !== "" && (
+          <>
+            &quot;{resultQuery}&quot; 결과 {items.length}개{mismatch && " (입력과 다르다)"}
+          </>
+        )}
+      </p>
+      <ul className="min-h-[4.5rem] space-y-0.5 text-sm">
         {items.slice(0, 3).map((item) => (
           <li key={item}>{item}</li>
         ))}

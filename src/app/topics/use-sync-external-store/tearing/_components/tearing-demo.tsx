@@ -10,15 +10,13 @@ import {
   useState,
   useSyncExternalStore,
 } from "react";
+import { DemoButton, DemoResult, LiveDemo } from "@/components/live-demo";
 import { counterStore, slowDown } from "./store";
 import { median, resultsStores, type Variant } from "./results";
 
 const CELL_COUNT = 40;
 const CELL_COST_MS = 4;
 const TRIAL_COUNT = 20;
-
-const button =
-  "rounded border border-neutral-300 px-2 py-1 text-xs hover:bg-neutral-100 disabled:opacity-40 dark:border-neutral-700 dark:hover:bg-neutral-900";
 
 function cellStyle(value: number) {
   return { backgroundColor: `hsl(${(value * 47) % 360} 70% 80%)`, color: "#1f2937" };
@@ -29,7 +27,7 @@ function BadCell() {
   slowDown(CELL_COST_MS);
   const value = counterStore.value;
   return (
-    <div data-v={value} style={cellStyle(value)} className="rounded px-1 py-1 text-center text-[11px] tabular-nums">
+    <div data-v={value} style={cellStyle(value)} className="rounded px-1 py-1 text-center text-xs tabular-nums">
       {value}
     </div>
   );
@@ -40,7 +38,7 @@ function GoodCell() {
   slowDown(CELL_COST_MS);
   const value = useSyncExternalStore(counterStore.subscribe, counterStore.getSnapshot);
   return (
-    <div data-v={value} style={cellStyle(value)} className="rounded px-1 py-1 text-center text-[11px] tabular-nums">
+    <div data-v={value} style={cellStyle(value)} className="rounded px-1 py-1 text-center text-xs tabular-nums">
       {value}
     </div>
   );
@@ -77,11 +75,11 @@ function Stats({ variant }: { variant: Variant }) {
     ["longTask", "최장 Long Task (중앙값)", r.trials ? `${median(r.longTasks).toFixed(0)}ms` : "-"],
   ];
   return (
-    <dl className="grid grid-cols-[1fr_auto] gap-x-4 gap-y-1 text-xs">
+    <dl className="grid grid-cols-[1fr_auto] gap-x-4 gap-y-1 text-sm">
       {rows.map(([id, label, text]) => (
         <div key={id} className="contents">
-          <dt className="text-neutral-500">{label}</dt>
-          <dd data-stat={`${id}-${variant}`} className="text-right font-medium tabular-nums">
+          <dt className="text-neutral-600 dark:text-neutral-400">{label}</dt>
+          <dd data-stat={`${id}-${variant}`} className="text-right font-mono font-semibold tabular-nums">
             {text}
           </dd>
         </div>
@@ -152,40 +150,83 @@ function Demo({ variant }: { variant: Variant }) {
     setRunning(false);
   }
 
+  const task =
+    variant === "bad"
+      ? "'1회 시도'를 눌러 보세요. 같은 화면의 칸 40개가 모두 같은 값을 보여야 하는데 그렇지 않습니다."
+      : "같은 '1회 시도'를 눌러 비교해 보세요. 이번에는 칸 40개가 모두 같은 값이어야 합니다.";
+
   return (
-    <div className="space-y-3 rounded-md border border-neutral-200 p-3 dark:border-neutral-800">
-      <div className="flex flex-wrap items-center gap-2">
-        <strong className="text-sm">{variant === "bad" ? "렌더 중 직접 읽기" : "useSyncExternalStore"}</strong>
-        <button type="button" data-action={`run-one-${variant}`} disabled={running} className={button} onClick={() => run(1)}>
-          1회 시도
-        </button>
-        <button type="button" data-action={`run-many-${variant}`} disabled={running} className={button} onClick={() => run(TRIAL_COUNT)}>
-          {TRIAL_COUNT}회 시도
-        </button>
-        <button type="button" data-action={`reset-${variant}`} disabled={running} className={button} onClick={() => resultsStores[variant].reset()}>
+    <LiveDemo
+      title={variant === "bad" ? "렌더 중 직접 읽기" : "useSyncExternalStore로 읽기"}
+      task={task}
+      action={
+        <DemoButton variant="quiet" data-action={`reset-${variant}`} disabled={running} onClick={() => resultsStores[variant].reset()}>
           초기화
-        </button>
+        </DemoButton>
+      }
+    >
+      <div className="flex flex-wrap gap-2">
+        <DemoButton variant="primary" data-action={`run-one-${variant}`} disabled={running} onClick={() => run(1)}>
+          1회 시도
+        </DemoButton>
+        <DemoButton data-action={`run-many-${variant}`} disabled={running} onClick={() => run(TRIAL_COUNT)}>
+          {TRIAL_COUNT}회 시도
+        </DemoButton>
       </div>
-      <div className="min-h-[7.5rem]">
+      <div className="min-h-[9rem]">
         {show ? (
           <Grid variant={variant} onCommit={handleCommit} />
         ) : (
-          <p className="py-10 text-center text-xs text-neutral-500">
-            {running ? "렌더 중..." : "시도를 누르면 칸 40개를 트랜지션으로 렌더한다"}
+          <p className="py-14 text-center text-sm text-neutral-600 dark:text-neutral-400">
+            {running ? "렌더 중..." : "시도를 누르면 칸 40개를 트랜지션으로 렌더합니다"}
           </p>
         )}
       </div>
-      <p className="text-xs text-neutral-500" data-stat={`lastDistinct-${variant}`}>
-        {lastDistinct === null ? "마지막 커밋: -" : `마지막 커밋의 서로 다른 값: ${lastDistinct}개`}
-      </p>
+      <TrialResult variant={variant} lastDistinct={lastDistinct} />
       <Stats variant={variant} />
-    </div>
+    </LiveDemo>
+  );
+}
+
+/** 방금 시도의 결과 한 줄. 칸 색이 섞였는지를 글로 알려 준다. */
+function TrialResult({ variant, lastDistinct }: { variant: Variant; lastDistinct: number | null }) {
+  const store = resultsStores[variant];
+  const r = useSyncExternalStore(store.subscribe, store.getSnapshot, store.getServerSnapshot);
+  const num = "mx-0.5 font-mono text-xl font-semibold tabular-nums";
+  const bad = "text-rose-700 dark:text-rose-300";
+  const good = "text-emerald-700 dark:text-emerald-300";
+  return (
+    <DemoResult className="min-h-[5.5rem] max-sm:min-h-28">
+      <span data-stat={`lastDistinct-${variant}`}>
+        {lastDistinct === null ? (
+          <span className="text-neutral-600 dark:text-neutral-400">시도하면 방금 커밋된 칸들이 같은 값이었는지 여기에 나옵니다.</span>
+        ) : lastDistinct > 1 ? (
+          <>
+            <span className="font-semibold">찢어졌습니다.</span> 같은 화면에 서로 다른 값이
+            <span className={`${num} ${bad}`}>{lastDistinct}</span>개 찍혔습니다.
+          </>
+        ) : (
+          <>
+            <span className="font-semibold">찢어지지 않았습니다.</span> 40칸이 모두 같은 값입니다.
+          </>
+        )}
+      </span>
+      {r.trials > 1 && (
+        <>
+          {" "}
+          <span className="whitespace-nowrap">
+            {r.trials}회 중 찢어진 커밋
+            <span className={`${num} ${r.torn > 0 ? bad : good}`}>{r.torn}</span>회
+          </span>
+        </>
+      )}
+    </DemoResult>
   );
 }
 
 export function TearingDemo({ variants }: { variants: Variant[] }) {
   return (
-    <div className="grid gap-3 md:grid-cols-2">
+    <div className={`grid gap-4 ${variants.length > 1 ? "md:grid-cols-2" : ""}`}>
       {variants.map((v) => (
         <Demo key={v} variant={v} />
       ))}

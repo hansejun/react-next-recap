@@ -10,7 +10,7 @@ import {
 } from "@/components/post";
 import { Term } from "@/components/term";
 import { TearingDemo } from "./_components/tearing-demo";
-import { TearingDiagram } from "./_components/tearing-diagram";
+import { TearingDiagram } from "../_components/tearing-diagram";
 import { CHANGE, MEASURED, METRIC } from "./_components/metrics";
 
 const KEYS = ["torn", "maxDistinct", "commitTime", "longTask"] as const;

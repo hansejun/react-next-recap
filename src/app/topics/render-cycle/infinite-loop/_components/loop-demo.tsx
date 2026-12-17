@@ -2,7 +2,8 @@
 
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { ErrorBoundary } from "react-error-boundary";
-import { buttonClass, DemoCard, StatGrid } from "../../_components/demo-ui";
+import { DemoButton, DemoResult, LiveDemo } from "@/components/live-demo";
+import { Emph, StatGrid } from "../../_components/demo-ui";
 
 export type LoopKind = "render" | "layout" | "effect";
 
@@ -28,9 +29,7 @@ function RenderLoop() {
   // eslint-disable-next-line react-hooks/set-state-in-render -- 무한 렌더를 일부러 만든다
   const handler = setOpen(true) as unknown as undefined;
   return (
-    <button type="button" onClick={handler} className={buttonClass}>
-      {open ? "열림" : "닫힘"}
-    </button>
+    <DemoButton onClick={handler}>{open ? "열림" : "닫힘"}</DemoButton>
   );
 }
 
@@ -70,7 +69,7 @@ const LOOPS: { kind: LoopKind; label: string; Component: () => React.ReactNode }
   { kind: "effect", label: "useEffect에서 setState", Component: EffectLoop },
 ];
 
-function LoopCard({ kind, label, Component }: (typeof LOOPS)[number]) {
+function LoopCard({ kind, label, Component, first }: (typeof LOOPS)[number] & { first: boolean }) {
   const [runId, setRunId] = useState(0); // 0이면 실행 전
   const [result, setResult] = useState<{ renders: number; frames: number } | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -96,11 +95,14 @@ function LoopCard({ kind, label, Component }: (typeof LOOPS)[number]) {
   };
 
   return (
-    <DemoCard label={label}>
-      <button type="button" data-run={kind} onClick={run} className={buttonClass}>
-        실행
-      </button>
-      <div className="min-h-10">
+    <div className="flex min-w-0 flex-col gap-3 rounded-md border border-neutral-200 p-4 leading-6 dark:border-neutral-800">
+      <p className="min-h-12 text-sm leading-6 font-semibold">{label}</p>
+      <div>
+        <DemoButton variant={first ? "primary" : "outline"} data-run={kind} onClick={run}>
+          실행
+        </DemoButton>
+      </div>
+      <div className="min-h-14">
         {runId > 0 && (
           <ErrorBoundary
             key={runId}
@@ -108,33 +110,58 @@ function LoopCard({ kind, label, Component }: (typeof LOOPS)[number]) {
               stats[kind].crashed = true;
               setError(caught instanceof Error ? caught.message : String(caught));
             }}
-            fallback={<p className="text-xs text-rose-600 dark:text-rose-400">React가 에러를 던져 중단</p>}
+            fallback={<p className="text-sm font-medium text-rose-700 dark:text-rose-300">React가 에러를 던져 중단</p>}
           >
             <Component />
           </ErrorBoundary>
         )}
       </div>
+      <DemoResult className="min-h-36 text-xs leading-6">
+        {!result ? (
+          <span className="text-neutral-600 dark:text-neutral-400">실행하면 1초 동안 일어난 일이 여기에 나옵니다.</span>
+        ) : kind === "effect" ? (
+          <>
+            에러 없이 <Emph tone="bad">1초 내내 렌더를 반복했습니다.</Emph> 프레임도 그려져서 화면이 살아 있는 것처럼 보입니다.
+          </>
+        ) : (
+          <>
+            React가 <Emph>에러를 던져 반복을 끊었습니다.</Emph> 렌더 {result.renders.toLocaleString("ko-KR")}회 만에 멈췄습니다.
+          </>
+        )}
+      </DemoResult>
       <StatGrid
+        stack
         stats={[
           { metric: "renders", id: `renders-${kind}`, value: result && result.renders.toLocaleString("ko-KR"), warn: true },
           { metric: "frames", id: `frames-${kind}`, value: result && result.frames.toLocaleString("ko-KR") },
         ]}
       />
-      {error && (
-        <p data-error={kind} className="text-[11px] leading-4 break-words text-neutral-500">
-          {error}
-        </p>
-      )}
-    </DemoCard>
+      <div className="min-h-12">
+        {error && (
+          <p
+            data-error={kind}
+            title={error}
+            className="line-clamp-3 text-[11px] leading-4 break-words text-neutral-600 dark:text-neutral-400"
+          >
+            {error}
+          </p>
+        )}
+      </div>
+    </div>
   );
 }
 
 export function LoopDemo() {
   return (
-    <div className="grid gap-4 sm:grid-cols-3">
-      {LOOPS.map((loop) => (
-        <LoopCard key={loop.kind} {...loop} />
-      ))}
-    </div>
+    <LiveDemo
+      title="무한 렌더가 되는 세 가지 고리"
+      task="'렌더 중 setState'의 실행을 눌러 보세요. 그다음 다른 두 칸도 눌러 어떤 고리는 에러로 끊기고 어떤 고리는 1초 내내 도는지 비교해 보세요."
+    >
+      <div className="grid gap-4 sm:grid-cols-3">
+        {LOOPS.map((loop, index) => (
+          <LoopCard key={loop.kind} {...loop} first={index === 0} />
+        ))}
+      </div>
+    </LiveDemo>
   );
 }

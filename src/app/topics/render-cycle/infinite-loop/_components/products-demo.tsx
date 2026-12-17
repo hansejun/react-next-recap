@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { buttonClass, DemoCard, StatGrid } from "../../_components/demo-ui";
+import { DemoButton } from "@/components/live-demo";
+import { DemoCard, Emph, ResultLine, StatGrid } from "../../_components/demo-ui";
 
 export type ProductsVariant = "object" | "primitive";
 
@@ -84,11 +85,32 @@ export function ProductsDemo({ variant }: { variant: ProductsVariant }) {
   };
 
   return (
-    <DemoCard label={LABEL[variant]}>
-      <button type="button" data-run={variant} onClick={run} className={buttonClass}>
-        상품 목록 열기
-      </button>
+    <DemoCard
+      label={LABEL[variant]}
+      task="상품 목록 열기를 눌러 보세요. 1초 동안 서버에 같은 요청이 몇 번 가는지 보세요."
+    >
+      <div>
+        <DemoButton variant="primary" data-run={variant} onClick={run}>
+          상품 목록 열기
+        </DemoButton>
+      </div>
       <div className="min-h-6">{runId > 0 && <Products key={runId} category="원두" />}</div>
+      <ResultLine>
+        {!result ? (
+          <span className="text-neutral-600 dark:text-neutral-400">
+            열고 1초가 지나면 그동안 서버 요청이 몇 번 갔는지 여기에 나옵니다.
+          </span>
+        ) : result.requests > 1 ? (
+          <>
+            목록은 같은데 1초 동안 <Emph tone="bad">서버에 {result.requests}번 요청했습니다.</Emph> 한 번이면 충분한 일이
+            끝나지 않고 반복됩니다.
+          </>
+        ) : (
+          <>
+            1초 동안 <Emph tone="good">서버에 {result.requests}번만 요청했고</Emph> 렌더도 {result.renders}회로 멈췄습니다.
+          </>
+        )}
+      </ResultLine>
       <StatGrid
         stats={[
           {
@@ -96,6 +118,7 @@ export function ProductsDemo({ variant }: { variant: ProductsVariant }) {
             id: `requests-${variant}`,
             value: result && `${result.requests}회`,
             warn: (result?.requests ?? 0) > 1,
+            tone: result ? "good" : undefined,
           },
           {
             metric: "renders",

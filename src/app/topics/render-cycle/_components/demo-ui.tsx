@@ -1,20 +1,46 @@
 import type { ReactNode } from "react";
+import { DEMO_TONE, DemoResult, LiveDemo, type DemoTone } from "@/components/live-demo";
 import { Term } from "@/components/term";
 import { LANE_BAR, LANES, type TraceEntry } from "./flow-types";
 import { METRIC } from "./metric-definitions";
 
 // 렌더링 사이클 주제의 데모들이 함께 쓰는 틀 (상호작용 없음, 클라이언트 컴포넌트 안에서 사용)
 
-export const buttonClass =
-  "rounded border border-neutral-300 px-2 py-1 text-xs hover:bg-neutral-100 disabled:opacity-50 dark:border-neutral-700 dark:hover:bg-neutral-900";
-
-export function DemoCard({ label, children }: { label: string; children: ReactNode }) {
+/**
+ * 데모 하나의 틀. 머리줄에 할 일(task)을 적고, 조작 영역과 결과를 순서대로 담는다.
+ * label은 코드로 쓴 변형 이름이다 (예: setTablePeriod(next)).
+ */
+export function DemoCard({
+  label,
+  task,
+  action,
+  children,
+}: {
+  label: string;
+  task: ReactNode;
+  action?: ReactNode;
+  children: ReactNode;
+}) {
   return (
-    <div className="min-w-0 space-y-3 rounded-md border border-neutral-200 p-4 leading-6 dark:border-neutral-800">
-      <p className="font-mono text-xs text-neutral-500">{label}</p>
+    <LiveDemo title={label} task={task} action={action}>
       {children}
-    </div>
+    </LiveDemo>
   );
+}
+
+/** 방금 조작의 결과를 한 문장으로 알린다. 조작 전에는 무엇을 하면 되는지 적는다. 높이는 두 줄로 고정한다. */
+export function ResultLine({ children }: { children: ReactNode }) {
+  return <DemoResult className="min-h-[4.5rem] sm:min-h-[3.5rem]">{children}</DemoResult>;
+}
+
+/** 결과 문장 안에서 값이나 판정을 강조한다. 색과 함께 글로도 좋고 나쁨을 적는다. */
+export function Emph({ tone = "neutral", children }: { tone?: DemoTone; children: ReactNode }) {
+  const color = {
+    neutral: "",
+    good: "text-emerald-700 dark:text-emerald-300",
+    bad: "text-rose-700 dark:text-rose-300",
+  }[tone];
+  return <strong className={`font-semibold ${color}`}>{children}</strong>;
 }
 
 export interface Stat {
@@ -23,34 +49,32 @@ export interface Stat {
   /** Playwright가 읽는 data-stat 값 */
   id: string;
   warn?: boolean;
+  /** 이 값이 좋은지 나쁜지. warn이면 bad로 본다 */
+  tone?: DemoTone;
 }
 
-/** 지표 이름(hover 시 설명)과 값을 나란히 보여 준다 */
-export function StatGrid({ stats }: { stats: Stat[] }) {
+/** 지표 이름(hover 시 설명)과 값을 칸마다 크게 보여 준다. 조작 전에는 "-"이고 높이는 변하지 않는다. */
+export function StatGrid({ stats, stack = false }: { stats: Stat[]; stack?: boolean }) {
   return (
-    <dl
-      className={`grid gap-2 border-t border-neutral-200 pt-3 dark:border-neutral-800 ${
-        stats.length >= 3 ? "grid-cols-3" : "grid-cols-2"
-      }`}
-    >
-      {stats.map((stat, index) => (
-        <div key={stat.metric}>
-          <dt className="text-xs text-neutral-500">
-            <Term
-              description={METRIC[stat.metric].description}
-              align={index > 0 && index === stats.length - 1 ? "end" : "start"}
-            >
-              {METRIC[stat.metric].name}
-            </Term>
-          </dt>
-          <dd
-            data-stat={stat.id}
-            className={`font-mono text-sm tabular-nums ${stat.warn ? "text-rose-600 dark:text-rose-400" : ""}`}
-          >
-            {stat.value ?? "-"}
-          </dd>
-        </div>
-      ))}
+    <dl className={`grid gap-2 ${stack ? "grid-cols-1" : stats.length >= 3 ? "grid-cols-3" : "grid-cols-2"}`}>
+      {stats.map((stat, index) => {
+        const tone: DemoTone = stat.warn ? "bad" : (stat.tone ?? "neutral");
+        return (
+          <div key={stat.metric} className={`rounded-md border px-3 py-2 ${DEMO_TONE[tone].card}`}>
+            <dt className="text-xs text-neutral-600 dark:text-neutral-400">
+              <Term
+                description={METRIC[stat.metric].description}
+                align={index > 0 && index === stats.length - 1 ? "end" : "start"}
+              >
+                {METRIC[stat.metric].name}
+              </Term>
+            </dt>
+            <dd data-stat={stat.id} className="font-mono text-lg font-semibold tabular-nums">
+              {stat.value ?? "-"}
+            </dd>
+          </div>
+        );
+      })}
     </dl>
   );
 }
@@ -58,11 +82,13 @@ export function StatGrid({ stats }: { stats: Stat[] }) {
 const ms = (value: number) => `${value.toFixed(1)}ms`;
 
 /** 방금 실행한 데모의 기록. 위는 시간 축, 아래는 일어난 순서다. */
-export function TraceTimeline({ entries, id }: { entries: TraceEntry[] | null; id: string }) {
+export function TraceTimeline({ entries, id, rows: expectedRows = 8 }: { entries: TraceEntry[] | null; id: string; rows?: number }) {
+  // 기록이 나타나도 데모 높이가 변하지 않게, 예상 줄 수만큼 자리를 미리 잡는다
+  const minHeight = 130 + expectedRows * 23;
   if (!entries || entries.length === 0) {
     return (
-      <p className="rounded bg-neutral-50 px-3 py-4 text-center text-xs text-neutral-500 dark:bg-neutral-900">
-        실행하면 클릭부터 화면까지의 실제 기록이 여기에 나타난다.
+      <p style={{ minHeight }} className="flex items-center justify-center rounded bg-neutral-50 px-3 py-4 text-center text-xs text-neutral-600 dark:bg-neutral-900 dark:text-neutral-400">
+        조작하면 클릭부터 화면까지 실제로 일어난 일의 기록이 여기에 나타난다.
       </p>
     );
   }
@@ -80,7 +106,8 @@ export function TraceTimeline({ entries, id }: { entries: TraceEntry[] | null; i
   }
 
   return (
-    <div data-trace={id} className="space-y-3 rounded bg-neutral-50 p-3 text-[11px] leading-5 dark:bg-neutral-900">
+    <div data-trace={id} style={{ minHeight }}
+      className="space-y-3 rounded bg-neutral-50 p-3 text-[11px] leading-5 dark:bg-neutral-900">
       <div className="space-y-1">
         {LANES.map((lane) => (
           <div key={lane.id} className="flex items-center gap-2">

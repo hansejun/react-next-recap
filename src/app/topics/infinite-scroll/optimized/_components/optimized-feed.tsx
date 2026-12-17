@@ -4,8 +4,7 @@ import { QueryClient, QueryClientProvider, useInfiniteQuery } from "@tanstack/re
 import { useVirtualizer } from "@tanstack/react-virtual";
 import { memo, useCallback, useEffect, useRef, useState } from "react";
 import { fetchPostsByCursor } from "../../_components/api";
-import { DemoControls } from "../../_components/demo-controls";
-import { FeedMetrics } from "../../_components/feed-metrics";
+import { FeedDemoFrame } from "../../_components/demo-controls";
 import { feedStats, recordPosts, resetFeedStats } from "../../_components/feed-stats";
 import { CardSkeletons, PostCard, PostDetail } from "../../_components/post-card";
 import { CARD_HEIGHT, PAGE_SIZE, type Post } from "../../_components/posts";
@@ -170,17 +169,13 @@ export function OptimizedFeedDemo() {
 
   return (
     <QueryClientProvider client={queryClient}>
-      <div className="space-y-3">
-        <FeedMetrics />
-        <DemoControls />
-        <div className="h-[480px] overflow-hidden rounded-md border border-neutral-200 dark:border-neutral-800">
-          {view.post ? (
-            <PostDetail post={view.post} onBack={() => setView((prev) => ({ ...prev, post: null }))} />
-          ) : (
-            <OptimizedFeed initialOffset={view.scrollOffset} onOpen={handleOpen} />
-          )}
-        </div>
-      </div>
+      <FeedDemoFrame variant="optimized">
+        {view.post ? (
+          <PostDetail post={view.post} onBack={() => setView((prev) => ({ ...prev, post: null }))} />
+        ) : (
+          <OptimizedFeed initialOffset={view.scrollOffset} onOpen={handleOpen} />
+        )}
+      </FeedDemoFrame>
     </QueryClientProvider>
   );
 }

@@ -1,6 +1,7 @@
 "use client";
 
 import { memo, useCallback, useEffect, useLayoutEffect, useState, type CSSProperties } from "react";
+import { DEMO_TONE, DemoResult, LiveDemo } from "@/components/live-demo";
 import { Term } from "@/components/term";
 import { METRIC, VARIANT_LABEL, type Variant } from "./metrics";
 
@@ -59,7 +60,7 @@ function Row({ product, variant, selected, style, onSelect }: RowProps) {
       }`}
     >
       <span>{product.name}</span>
-      <span className="font-mono text-neutral-500">{product.price.toLocaleString()}원</span>
+      <span className="font-mono text-neutral-600 dark:text-neutral-400">{product.price.toLocaleString()}원</span>
     </li>
   );
 }
@@ -97,8 +98,9 @@ function NoteField({ variant, value, onChange }: { variant: Variant; value: stri
         counters[variant].inputAt = e.timeStamp;
         onChange(e.target.value);
       }}
-      placeholder="메모 입력 (목록과 무관한 state)"
-      className="w-full rounded border border-neutral-300 bg-transparent px-2 py-1 text-sm outline-none focus:border-neutral-500 dark:border-neutral-700"
+      placeholder="여기에 글자를 입력 (목록과 무관한 메모)"
+      aria-label="메모 입력"
+      className="h-9 w-full rounded-md border-2 border-foreground bg-transparent px-2 text-sm outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground"
     />
   );
 }
@@ -230,36 +232,55 @@ function VariantStats({ variant }: { variant: Variant }) {
     return () => clearInterval(timer);
   }, [variant]);
 
+  const typed = values.processMs !== null;
   return (
-    <dl className="grid grid-cols-2 gap-2 border-t border-neutral-200 pt-2 dark:border-neutral-800">
-      <div>
-        <dt className="text-xs text-neutral-500">
-          <Term description={METRIC.rowRenders.description}>{METRIC.rowRenders.name}</Term>
-        </dt>
-        <dd
-          data-stat={`rowRenders-${variant}`}
-          className={`font-mono tabular-nums ${values.rowRenders > 0 ? "text-rose-600 dark:text-rose-400" : ""}`}
-        >
-          {values.rowRenders}
-        </dd>
-      </div>
-      <div>
-        <dt className="text-xs text-neutral-500">
-          <Term description={METRIC.processTime.description}>{METRIC.processTime.name}</Term>
-        </dt>
-        <dd data-stat={`processTime-${variant}`} className="font-mono tabular-nums">
-          {values.processMs === null ? "-" : `${values.processMs.toFixed(1)}ms`}
-        </dd>
-      </div>
-    </dl>
+    <div className="space-y-3">
+      <DemoResult className="min-h-[7rem]">
+        {!typed ? (
+          <p>입력란에 글자를 하나 입력하면, 그 한 글자 때문에 행이 몇 개 다시 렌더되는지 여기에 알려 줍니다.</p>
+        ) : values.rowRenders > 0 ? (
+          <p>
+            <span className={`mr-2 rounded px-1.5 py-0.5 text-xs font-semibold ${DEMO_TONE.bad.pill}`}>목록이 다시 렌더됨</span>
+            마지막 입력으로 행 {values.rowRenders.toLocaleString()}개가 다시 렌더됐고, 화면에 반영되기까지{" "}
+            {values.processMs?.toFixed(1)}ms가 걸렸습니다.
+          </p>
+        ) : (
+          <p>
+            <span className={`mr-2 rounded px-1.5 py-0.5 text-xs font-semibold ${DEMO_TONE.good.pill}`}>행은 그대로</span>
+            마지막 입력에 행이 하나도 다시 렌더되지 않았고, 화면에 반영되기까지 {values.processMs?.toFixed(1)}ms가 걸렸습니다.
+          </p>
+        )}
+      </DemoResult>
+      <dl className="grid grid-cols-2 gap-2">
+        <div>
+          <dt className="text-xs text-neutral-600 dark:text-neutral-400">
+            <Term description={METRIC.rowRenders.description}>{METRIC.rowRenders.name}</Term>
+          </dt>
+          <dd
+            data-stat={`rowRenders-${variant}`}
+            className={`font-mono text-base font-semibold tabular-nums ${values.rowRenders > 0 ? "text-rose-600 dark:text-rose-400" : ""}`}
+          >
+            {values.rowRenders}
+          </dd>
+        </div>
+        <div>
+          <dt className="text-xs text-neutral-600 dark:text-neutral-400">
+            <Term description={METRIC.processTime.description}>{METRIC.processTime.name}</Term>
+          </dt>
+          <dd data-stat={`processTime-${variant}`} className="font-mono text-base font-semibold tabular-nums">
+            {values.processMs === null ? "-" : `${values.processMs.toFixed(1)}ms`}
+          </dd>
+        </div>
+      </dl>
+    </div>
   );
 }
 
 function VariantPanel({ variant }: { variant: Variant }) {
   const List = LIST[variant];
   return (
-    <div className="space-y-3 rounded-md border border-neutral-200 p-3 dark:border-neutral-800">
-      <p className="font-mono text-xs text-neutral-500">{VARIANT_LABEL[variant]}</p>
+    <div className="space-y-3 rounded-md border border-neutral-300 p-3 dark:border-neutral-700">
+      <p className="text-sm font-semibold">{VARIANT_LABEL[variant]}</p>
       <List />
       <VariantStats variant={variant} />
     </div>
@@ -269,15 +290,15 @@ function VariantPanel({ variant }: { variant: Variant }) {
 /** 입력란에 글자를 입력해 보며 변형별로 행이 몇 번 다시 렌더되는지 비교한다 */
 export function MemoDemo({ variants }: { variants: Variant[] }) {
   return (
-    <div className="space-y-2">
+    <LiveDemo
+      title="글자 한 개가 목록에 미치는 영향"
+      task="입력란에 글자를 입력해 보세요. 메모는 목록과 상관없는데 행이 다시 렌더되는지 각 패널 아래에서 확인합니다. 행을 클릭하면 선택 표시가 바뀝니다."
+    >
       <div className="grid gap-3 sm:grid-cols-2">
         {variants.map((variant) => (
           <VariantPanel key={variant} variant={variant} />
         ))}
       </div>
-      <p className="text-xs text-neutral-500">
-        입력란에 글자를 입력해 보자. 행을 클릭하면 선택 상태가 바뀐다(선택된 행만 달라져야 한다).
-      </p>
-    </div>
+    </LiveDemo>
   );
 }

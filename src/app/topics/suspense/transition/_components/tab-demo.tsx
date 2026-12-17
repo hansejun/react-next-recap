@@ -1,8 +1,8 @@
 "use client";
 
 import { Suspense, use, useCallback, useEffect, useLayoutEffect, useRef, useState, useTransition } from "react";
-import { Term } from "@/components/term";
-import { METRIC } from "../../_components/metric-definitions";
+import { DemoButton, LiveDemo } from "@/components/live-demo";
+import { Emph, Hint, ResultLine, StatTiles } from "../../_components/demo-parts";
 import { fetchTab, TABS, type TabId } from "./tab-data";
 
 export type TabVariant = "plain" | "transition";
@@ -129,14 +129,16 @@ export function TabDemo({ variant }: { variant: TabVariant }) {
   }, []);
 
   return (
-    <div className="space-y-3 rounded-md border border-neutral-200 p-3 dark:border-neutral-800">
-      <div className="flex items-center justify-between gap-2">
-        <p className="font-mono text-xs text-neutral-500">{VARIANT_LABEL[variant]}</p>
-        <button type="button" onClick={reset} className="text-xs text-neutral-500 underline underline-offset-2">
+    <LiveDemo
+      title={VARIANT_LABEL[variant]}
+      task="'도구' 탭을 눌러 보세요. 보고 있던 원두 목록이 '불러오는 중...'으로 바뀌어 가려지는지 보세요."
+      action={
+        <DemoButton variant="quiet" onClick={reset}>
           처음부터
-        </button>
-      </div>
-      <div role="tablist" className="flex gap-1 border-b border-neutral-200 dark:border-neutral-800">
+        </DemoButton>
+      }
+    >
+      <div role="tablist" className="flex min-h-9 gap-1 border-b border-neutral-200 dark:border-neutral-800">
         {TABS.map((item) => (
           <button
             key={item.id}
@@ -145,46 +147,48 @@ export function TabDemo({ variant }: { variant: TabVariant }) {
             aria-selected={item.id === tab}
             data-tab={`${variant}-${item.id}`}
             onClick={(event) => handleSelect(item.id, event.timeStamp)}
-            className={`-mb-px border-b-2 px-3 py-1.5 text-sm ${
-              item.id === tab ? "border-foreground font-semibold" : "border-transparent text-neutral-500"
+            className={`-mb-px rounded-t px-3 py-1.5 text-sm focus-visible:outline-2 focus-visible:outline-foreground ${
+              item.id === tab
+                ? "border-b-2 border-foreground font-semibold"
+                : item.id === "tools" && !metrics
+                  ? "border-b-2 border-transparent bg-foreground font-medium text-background"
+                  : "border-b-2 border-transparent text-neutral-600 hover:bg-neutral-100 dark:text-neutral-400 dark:hover:bg-neutral-800"
             }`}
           >
             {item.label}
           </button>
         ))}
-        {isPending && <span className="ml-auto self-center text-xs text-neutral-500">불러오는 중...</span>}
+        <span className="ml-auto self-center text-sm text-neutral-600 dark:text-neutral-400">
+          {isPending ? "새 탭 받는 중..." : ""}
+        </span>
       </div>
       <div ref={panelRef} className={`transition-opacity ${isPending ? "opacity-50" : ""}`}>
         <Suspense fallback={<PanelFallback onMount={onFallback} />}>
           <TabPanel tab={tab} round={round} onShown={onShown} />
         </Suspense>
       </div>
-      <dl className="grid grid-cols-3 gap-2 border-t border-neutral-200 pt-2 dark:border-neutral-800">
-        <div>
-          <dt className="text-xs text-neutral-500">
-            <Term description={METRIC.hidden.description}>{METRIC.hidden.name}</Term>
-          </dt>
-          <dd data-hidden={variant} className="font-mono tabular-nums">
-            {metrics ? `${metrics.hidden}ms` : "-"}
-          </dd>
-        </div>
-        <div>
-          <dt className="text-xs text-neutral-500">
-            <Term description={METRIC.heightChange.description}>{METRIC.heightChange.name}</Term>
-          </dt>
-          <dd data-height={variant} className="font-mono tabular-nums">
-            {metrics ? `${metrics.heightChange}px` : "-"}
-          </dd>
-        </div>
-        <div>
-          <dt className="text-xs text-neutral-500">
-            <Term description={METRIC.tabShow.description}>{METRIC.tabShow.name}</Term>
-          </dt>
-          <dd data-show={variant} className="font-mono tabular-nums">
-            {metrics ? `${metrics.show}ms` : "-"}
-          </dd>
-        </div>
-      </dl>
-    </div>
+      <ResultLine>
+        {!metrics ? (
+          <Hint>탭을 누르면 보던 내용이 얼마나 가려졌는지, 탭 영역이 얼마나 출렁였는지 여기에 나옵니다.</Hint>
+        ) : metrics.hidden > 0 ? (
+          <>
+            보던 내용이 <Emph tone="bad">{metrics.hidden}ms 동안 &apos;불러오는 중...&apos;에 가려졌고</Emph> 탭 영역의 높이가{" "}
+            {metrics.heightChange}px 출렁였습니다.
+          </>
+        ) : (
+          <>
+            보던 내용이 <Emph tone="good">가려지지 않고 그대로 있다가</Emph> {metrics.show}ms 만에 새 탭으로 바뀌었습니다. 높이 변화는{" "}
+            {metrics.heightChange}px입니다.
+          </>
+        )}
+      </ResultLine>
+      <StatTiles
+        items={[
+          { metric: "hidden", value: metrics && `${metrics.hidden}ms`, attr: { "data-hidden": variant }, tone: metrics ? (metrics.hidden > 0 ? "bad" : "good") : undefined },
+          { metric: "heightChange", value: metrics && `${metrics.heightChange}px`, attr: { "data-height": variant }, tone: metrics ? (metrics.heightChange > 0 ? "bad" : "good") : undefined },
+          { metric: "tabShow", value: metrics && `${metrics.show}ms`, attr: { "data-show": variant } },
+        ]}
+      />
+    </LiveDemo>
   );
 }

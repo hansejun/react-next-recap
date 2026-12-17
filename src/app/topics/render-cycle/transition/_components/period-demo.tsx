@@ -1,7 +1,8 @@
 "use client";
 
 import { memo, useLayoutEffect, useRef, useState, useTransition } from "react";
-import { buttonClass, DemoCard, StatGrid, TraceTimeline } from "../../_components/demo-ui";
+import { DemoButton } from "@/components/live-demo";
+import { DemoCard, Emph, ResultLine, StatGrid, TraceTimeline } from "../../_components/demo-ui";
 import type { TraceEntry } from "../../_components/flow-types";
 import { afterPaint, createRecorder } from "../../_components/recorder";
 
@@ -97,25 +98,45 @@ export function PeriodDemo({ variant }: { variant: PeriodVariant }) {
   }, [tablePeriod, recorder]);
 
   return (
-    <DemoCard label={LABEL[variant]}>
-      <div className="flex items-center gap-2">
+    <DemoCard
+      label={LABEL[variant]}
+      task="30일 버튼을 눌러 보세요. 표가 다시 그려지는 동안 버튼이 곧바로 바뀌는지 보세요."
+    >
+      <div className="flex min-h-9 items-center gap-2">
         {PERIODS.map((period) => (
-          <button
+          <DemoButton
             key={period}
-            type="button"
+            variant={!result && period === 30 ? "primary" : "outline"}
             data-run={`${variant}-${period}`}
             aria-pressed={period === selected}
             onClick={(event) => handleSelect(period, event.timeStamp)}
-            className={`${buttonClass} aria-pressed:border-foreground aria-pressed:font-semibold`}
+            className="aria-pressed:border-foreground aria-pressed:bg-neutral-200 dark:aria-pressed:bg-neutral-700"
           >
             {period}일
-          </button>
+          </DemoButton>
         ))}
-        {isPending && <span className="text-xs text-neutral-500">갱신 중...</span>}
+        <span className="text-sm text-neutral-600 dark:text-neutral-400">{isPending ? "표 갱신 중..." : ""}</span>
       </div>
       <div className={`h-28 overflow-y-auto overscroll-contain text-xs ${isPending ? "opacity-50" : ""}`}>
         <SalesTable period={tablePeriod} variant={variant} />
       </div>
+      <ResultLine>
+        {!result ? (
+          <span className="text-neutral-600 dark:text-neutral-400">
+            기간 버튼을 누르면 클릭부터 화면이 바뀔 때까지 걸린 시간이 여기에 나옵니다.
+          </span>
+        ) : result.nextPaint > 200 ? (
+          <>
+            {selected}일을 눌렀더니 <Emph tone="bad">{Math.round(result.nextPaint)}ms 동안 화면이 멈췄고</Emph> 그 뒤에야 버튼과
+            표가 함께 바뀌었습니다.
+          </>
+        ) : (
+          <>
+            {selected}일을 누르자 <Emph tone="good">{Math.round(result.nextPaint)}ms 만에 버튼이 먼저 바뀌었고</Emph> 표는{" "}
+            {Math.round(result.shown)}ms 뒤에 완성됐습니다.
+          </>
+        )}
+      </ResultLine>
       <StatGrid
         stats={[
           {
@@ -133,7 +154,7 @@ export function PeriodDemo({ variant }: { variant: PeriodVariant }) {
           { metric: "resultShown", id: `shown-${variant}`, value: result && `${Math.round(result.shown)}ms` },
         ]}
       />
-      <TraceTimeline entries={result?.trace ?? null} id={variant} />
+      <TraceTimeline entries={result?.trace ?? null} id={variant} rows={5} />
     </DemoCard>
   );
 }

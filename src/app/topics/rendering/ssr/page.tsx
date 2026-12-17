@@ -31,7 +31,10 @@ export default function RenderingSsrPage() {
           직후에 시작되고, HTML에 실제 내용이 들어 있다. 아래 페이지는 가격(300ms)과 리뷰(1,500ms)를 모두 기다린 뒤
           한 번에 보낸다. &quot;다시 불러오기&quot;를 누르면 1.5초 동안 아무것도 없다가 전부 한꺼번에 나타난다.
         </p>
-        <DemoFrame variants={["ssrBlocking"]} />
+        <DemoFrame
+          variants={["ssrBlocking"]}
+          task="다시 불러오기를 누르고, 가격과 리뷰가 언제 한꺼번에 나타나는지 보세요."
+        />
         <CodeBlock title="demo/rendering/ssr-blocking/page.tsx">{`
 export default async function SsrBlockingPage() {
   await connection();
@@ -161,7 +164,10 @@ export default function SsrStreamingPage() {
           </li>
         </ul>
         <p>두 방식을 나란히 놓았다. 가격의 &quot;장바구니 담기&quot; 버튼을 리뷰가 오기 전에 눌러 보자.</p>
-        <DemoFrame variants={["ssrBlocking", "ssrStreaming"]} />
+        <DemoFrame
+          variants={["ssrBlocking", "ssrStreaming"]}
+          task="다시 불러오기를 누르고, 리뷰가 나타나기 전에 가격의 장바구니 담기 버튼을 눌러 보세요. 어느 쪽이 먼저 반응하는지 비교해 보세요."
+        />
       </Section>
 
       <Section label="성과" title="첫 화면 58%, 상호작용 가능 43% 단축">

@@ -90,6 +90,8 @@ export function ThemeCardEffect() {
 }
 `}</CodeBlock>
         <DemoFrame
+          task="한쪽에서 다크 테마 저장을 누르고 다시 불러오기를 눌러, 오류 건수와 테마 깜빡임 시간을 두 페이지에서 비교해 보세요."
+          interact
           items={[
             { path: "browser-only/bad", label: "렌더 중에 읽기" },
             { path: "browser-only/effect", label: "useEffect로 옮기기" },
@@ -221,6 +223,7 @@ export function ViewportGood() {
 }
 `}</CodeBlock>
           <DemoFrame
+            task="다시 불러오기를 누르고 두 페이지의 오류 건수를 비교해 보세요. 브라우저 너비와 온라인 여부를 읽는 방식이 다릅니다."
             items={[
               { path: "browser-only/viewport/bad", label: "렌더 중에 읽기" },
               { path: "browser-only/viewport/good", label: "useSyncExternalStore" },
@@ -268,6 +271,8 @@ export function ThemeCardBrowserOnly() {
 
         <SubSection title="테마 데모로 비교">
           <DemoFrame
+            task="한쪽에서 다크 테마 저장을 누르고 다시 불러오기를 눌러, 첫 화면부터 저장된 테마인지 fallback이 먼저 보이는지 비교해 보세요."
+            interact
             items={[
               { path: "browser-only/good", label: "인라인 스크립트" },
               { path: "browser-only/suspense", label: "use(browser()) + Suspense" },

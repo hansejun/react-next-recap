@@ -9,6 +9,7 @@ import {
   useState,
   useSyncExternalStore,
 } from "react";
+import { DemoResult, LiveDemo } from "@/components/live-demo";
 import { Term } from "@/components/term";
 import { createStore } from "./store";
 import { METRIC, VARIANT_LABEL, type InputVariant } from "./metrics";
@@ -82,7 +83,7 @@ const Results = memo(function Results({ variant, query }: { variant: InputVarian
         <li
           key={row.name}
           data-score={row.score}
-          className={`px-3 py-1 text-xs ${query && row.name.includes(query) ? "bg-sky-50 dark:bg-sky-950/40" : ""}`}
+          className={`px-3 py-1 text-sm ${query && row.name.includes(query) ? "bg-sky-50 dark:bg-sky-950/40" : ""}`}
         >
           {row.name}
         </li>
@@ -123,7 +124,8 @@ function SearchInput({
         onChange(event.target.value);
       }}
       placeholder="검색어 입력"
-      className="w-full rounded border border-neutral-300 bg-transparent px-2 py-1 text-sm outline-none focus:border-neutral-500 dark:border-neutral-700"
+      aria-label="검색어"
+      className="h-10 w-full rounded-md border-2 border-foreground bg-transparent px-3 text-sm outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground"
     />
   );
 }
@@ -212,36 +214,65 @@ function Stats({ variant }: { variant: InputVariant }) {
   }, [variant]);
 
   const format = (value: number | null) => (value === null ? "-" : `${value.toFixed(1)}ms`);
+  // 메인 스레드가 50ms 넘게 막히면(Long Task 기준) 입력란이 멈칫한 것으로 본다
+  const stalled = snapshot.inputMs !== null && snapshot.inputMs > 50;
+  const num = "mx-0.5 font-mono text-xl font-semibold tabular-nums";
 
   return (
-    <dl className="grid grid-cols-3 gap-2 border-t border-neutral-200 pt-2 dark:border-neutral-800">
-      <div>
-        <dt className="text-xs text-neutral-500">
-          <Term description={METRIC.inputDelay.description}>{METRIC.inputDelay.name}</Term>
-        </dt>
-        <dd data-stat={`inputDelay-${variant}`} className="font-mono tabular-nums">
-          {format(snapshot.inputMs)}
-        </dd>
-      </div>
-      <div>
-        <dt className="text-xs text-neutral-500">
-          <Term description={METRIC.listDelay.description}>{METRIC.listDelay.name}</Term>
-        </dt>
-        <dd data-stat={`listDelay-${variant}`} className="font-mono tabular-nums">
-          {format(snapshot.listMs)}
-        </dd>
-      </div>
-      <div>
-        <dt className="text-xs text-neutral-500">
-          <Term description={METRIC.longTask.description} align="end">
-            {METRIC.longTask.name}
-          </Term>
-        </dt>
-        <dd data-stat={`longTask-${variant}`} className="font-mono tabular-nums">
-          {snapshot.longestTask === 0 ? "-" : `${snapshot.longestTask.toFixed(1)}ms`}
-        </dd>
-      </div>
-    </dl>
+    <>
+      <DemoResult className="min-h-[5.5rem] max-sm:min-h-28">
+        {snapshot.inputMs === null ? (
+          <span className="text-neutral-600 dark:text-neutral-400">
+            위 입력란에 글자를 입력해 보세요. 입력란이 얼마나 멈췄는지 여기에 알려 줍니다.
+          </span>
+        ) : (
+          <>
+            <span className={stalled ? "font-semibold text-rose-700 dark:text-rose-300" : "font-semibold text-emerald-700 dark:text-emerald-300"}>
+              {stalled ? "입력란이 멈칫했습니다." : "입력란이 바로 따라왔습니다."}
+            </span>{" "}
+            <span className="whitespace-nowrap">
+              글자가 보이기까지<span className={num}>{snapshot.inputMs.toFixed(0)}</span>ms
+            </span>
+            {snapshot.listMs !== null && (
+              <>
+                {" · "}
+                <span className="whitespace-nowrap">
+                  목록 반영까지<span className={num}>{snapshot.listMs.toFixed(0)}</span>ms
+                </span>
+              </>
+            )}
+          </>
+        )}
+      </DemoResult>
+      <dl className="grid grid-cols-3 gap-2 border-t border-neutral-200 pt-3 dark:border-neutral-800">
+        <div>
+          <dt className="text-xs text-neutral-600 dark:text-neutral-400">
+            <Term description={METRIC.inputDelay.description}>{METRIC.inputDelay.name}</Term>
+          </dt>
+          <dd data-stat={`inputDelay-${variant}`} className="font-mono text-sm tabular-nums">
+            {format(snapshot.inputMs)}
+          </dd>
+        </div>
+        <div>
+          <dt className="text-xs text-neutral-600 dark:text-neutral-400">
+            <Term description={METRIC.listDelay.description}>{METRIC.listDelay.name}</Term>
+          </dt>
+          <dd data-stat={`listDelay-${variant}`} className="font-mono text-sm tabular-nums">
+            {format(snapshot.listMs)}
+          </dd>
+        </div>
+        <div>
+          <dt className="text-xs text-neutral-600 dark:text-neutral-400">
+            <Term description={METRIC.longTask.description} align="end">
+              {METRIC.longTask.name}
+            </Term>
+          </dt>
+          <dd data-stat={`longTask-${variant}`} className="font-mono text-sm tabular-nums">
+            {snapshot.longestTask === 0 ? "-" : `${snapshot.longestTask.toFixed(1)}ms`}
+          </dd>
+        </div>
+      </dl>
+    </>
   );
 }
 
@@ -258,12 +289,14 @@ export function InputDemo({ variant }: { variant: InputVariant }) {
   useEffect(() => () => stores[variant].set(""), [variant]);
 
   return (
-    <div className="space-y-3 rounded-md border border-neutral-200 p-3 dark:border-neutral-800">
-      <p className="font-mono text-xs text-neutral-500">{VARIANT_LABEL[variant]}</p>
+    <LiveDemo
+      title={VARIANT_LABEL[variant]}
+      task="검색창에 '상품 12'처럼 글자를 입력해 보세요. 글자가 바로 보이는지, 입력란이 멈칫하는지 보세요."
+    >
       <div className="space-y-3">
         <Search />
       </div>
       <Stats variant={variant} />
-    </div>
+    </LiveDemo>
   );
 }

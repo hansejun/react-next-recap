@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { buttonClass, DemoCard, StatGrid, TraceTimeline } from "../../_components/demo-ui";
+import { DemoButton } from "@/components/live-demo";
+import { DemoCard, Emph, ResultLine, StatGrid, TraceTimeline } from "../../_components/demo-ui";
 import type { TraceEntry } from "../../_components/flow-types";
 import { afterPaint, createRecorder } from "../../_components/recorder";
 
@@ -62,7 +63,15 @@ export function ChatDemo({ variant }: { variant: ChatVariant }) {
   }, [messages, recorder]);
 
   return (
-    <DemoCard label={LABEL[variant]}>
+    <DemoCard
+      label={LABEL[variant]}
+      task="메시지 보내기를 눌러 보세요. 새 메시지가 보이도록 목록이 맨 아래까지 내려가는지 보세요."
+      action={
+        <DemoButton variant="quiet" onClick={() => setMessages(INITIAL)}>
+          처음부터
+        </DemoButton>
+      }
+    >
       <ul ref={listRef} data-list={variant} className="h-32 space-y-2 overflow-y-auto overscroll-contain text-sm">
         {messages.map((message, index) => (
           <li key={index} className="w-fit rounded-lg bg-neutral-100 px-3 py-1.5 dark:bg-neutral-800">
@@ -70,21 +79,38 @@ export function ChatDemo({ variant }: { variant: ChatVariant }) {
           </li>
         ))}
       </ul>
-      <div className="flex gap-2">
-        <button type="button" data-run={variant} onClick={(event) => send(event.timeStamp)} className={buttonClass}>
+      <div>
+        <DemoButton
+          variant="primary"
+          data-run={variant}
+          onClick={(event) => send(event.timeStamp)}
+        >
           메시지 보내기
-        </button>
-        <button type="button" onClick={() => setMessages(INITIAL)} className={buttonClass}>
-          처음부터
-        </button>
+        </DemoButton>
       </div>
+      <ResultLine>
+        {!result ? (
+          <span className="text-neutral-600 dark:text-neutral-400">
+            메시지를 보내면 목록이 맨 아래에서 얼마나 떨어져 멈췄는지 여기에 나옵니다.
+          </span>
+        ) : result.gap > 1 ? (
+          <>
+            새 메시지 위에서 멈춰 맨 아래까지 <Emph tone="bad">{result.gap}px가 남았습니다.</Emph> 방금 보낸 메시지가 가려져
+            있습니다.
+          </>
+        ) : (
+          <>
+            목록이 맨 아래까지 내려가 <Emph tone="good">새 메시지가 보입니다.</Emph> (남은 거리 {result.gap}px)
+          </>
+        )}
+      </ResultLine>
       <StatGrid
         stats={[
-          { metric: "scrollGap", id: `gap-${variant}`, value: result && `${result.gap}px`, warn: (result?.gap ?? 0) > 1 },
+          { metric: "scrollGap", id: `gap-${variant}`, value: result && `${result.gap}px`, warn: (result?.gap ?? 0) > 1, tone: result ? "good" : undefined },
           { metric: "nextPaint", id: `paint-${variant}`, value: result && `${result.paint.toFixed(1)}ms` },
         ]}
       />
-      <TraceTimeline entries={result?.trace ?? null} id={variant} />
+      <TraceTimeline entries={result?.trace ?? null} id={variant} rows={9} />
     </DemoCard>
   );
 }

@@ -62,6 +62,7 @@ export default function BadPage() {
           keydown으로 세어 두고, 하이드레이션 뒤 입력창에 남은 글자 수와 비교한다(친 글자 중 남지 않은 글자).
         </p>
         <DemoFrame
+          task="다시 불러오기를 누르고 곧바로 아래 페이지의 입력창에 글자를 쳐 보세요. 하이드레이션이 끝나는 순간 입력창이 비는지 보세요."
           items={[{ path: "blast-radius/bad", label: "경계 없음" }]}
           extra={[
             { stat: "typed", name: "친 글자", description: "인라인 스크립트가 keydown으로 센, 지금까지 친 글자 수." },
@@ -171,6 +172,7 @@ export default function BoundaryPage() {
             범위뿐이다.
           </p>
           <DemoFrame
+            task="다시 불러오기를 누른 뒤, 두 페이지에서 서버 HTML이 버려진 영역(다시 그린 영역)이 어떻게 다른지 비교해 보세요."
             items={[
               { path: "blast-radius/bad", label: "경계 없음" },
               { path: "blast-radius/boundary", label: "불일치만 Suspense로 격리" },
@@ -207,6 +209,7 @@ export function SuppressedBadge() {
 }
 `}</CodeBlock>
           <DemoFrame
+            task="다시 불러오기를 누르고 두 페이지의 오류 건수와 화면의 글자를 비교해 보세요. 경고만 가렸는지, 불일치를 없앴는지가 다릅니다."
             items={[
               { path: "blast-radius/suppress", label: "suppressHydrationWarning" },
               { path: "blast-radius/fixed", label: "불일치 제거" },

@@ -1,8 +1,8 @@
 "use client";
 
 import { Suspense, use, useEffect, useLayoutEffect, useRef, useState } from "react";
-import { Term } from "@/components/term";
-import { METRIC } from "../../_components/metric-definitions";
+import { DemoButton, LiveDemo } from "@/components/live-demo";
+import { Emph, Hint, ResultLine, StatTiles } from "../../_components/demo-parts";
 import { initCount, initMapsSdk, loadMapsSdk, type MapsSdk } from "./maps-sdk";
 
 export type SdkVariant = "effect" | "suspense";
@@ -147,64 +147,60 @@ export function StoreLocatorDemo({ variant, preload = false }: { variant: SdkVar
 
   const props: Hooks = { ns, ...hooks };
 
+  const label = `${VARIANT_LABEL[variant]}${preload ? " + 마우스를 올리면 미리 초기화" : ""}`;
+  const task = preload
+    ? "'매장 찾기 열기'에 마우스를 1초쯤 올려 둔 뒤 눌러 보세요. 올려 둔 동안 SDK 준비가 미리 끝나는지 봅니다."
+    : "'매장 찾기 열기'를 눌러 보세요. 지도와 주소 검색이 어떻게 준비되는지, SDK가 몇 번 초기화되는지 봅니다.";
+
   return (
-    <div className="space-y-3 rounded-md border border-neutral-200 p-3 dark:border-neutral-800">
-      <p className="font-mono text-xs text-neutral-500">
-        {VARIANT_LABEL[variant]}
-        {preload && " + 마우스를 올리면 미리 초기화"}
-      </p>
-      <button
-        type="button"
-        data-action={`open-${id}`}
-        // 열기 직전에 초기화를 시작한다. Promise가 컴포넌트 밖에 있으므로 어디서든 먼저 시작할 수 있다.
-        onPointerEnter={preload ? () => loadMapsSdk(ns) : undefined}
-        onClick={toggle}
-        className="rounded border border-neutral-300 px-2 py-1 text-xs hover:bg-neutral-100 dark:border-neutral-700 dark:hover:bg-neutral-900"
-      >
-        {open ? "닫고 처음부터" : "매장 찾기 열기"}
-      </button>
-      {open && (
-        <div className="space-y-2">
-          {variant === "effect" ? (
-            <>
-              <EffectStoreMap {...props} />
-              <EffectAddressSearch {...props} />
-            </>
-          ) : (
-            // 지도와 주소 검색이 하나의 경계 안에서 함께 기다리고 함께 나타난다
-            <Suspense fallback={<Spinner label="지도와 주소 검색" onMount={hooks.onSpinner} />}>
-              <SuspenseStoreMap {...props} />
-              <SuspenseAddressSearch {...props} />
-            </Suspense>
-          )}
-        </div>
-      )}
-      <dl className="grid grid-cols-3 gap-2 border-t border-neutral-200 pt-2 dark:border-neutral-800">
-        <div>
-          <dt className="text-xs text-neutral-500">
-            <Term description={METRIC.initCalls.description}>{METRIC.initCalls.name}</Term>
-          </dt>
-          <dd data-init={id} className="font-mono tabular-nums">
-            {metrics ? `${metrics.initCalls}회` : "-"}
-          </dd>
-        </div>
-        <div>
-          <dt className="text-xs text-neutral-500">
-            <Term description={METRIC.spinners.description}>{METRIC.spinners.name}</Term>
-          </dt>
-          <dd data-spinners={id} className="font-mono tabular-nums">
-            {metrics ? `${metrics.spinners}개` : "-"}
-          </dd>
-        </div>
-        <div>
-          <dt className="text-xs text-neutral-500">
-            <Term description={METRIC.sdkReady.description}>{METRIC.sdkReady.name}</Term>
-          </dt>
-          <dd data-ready={id} className="font-mono tabular-nums">
-            {metrics ? `${metrics.ready}ms` : "-"}
-          </dd>
-        </div>
-      </dl>
-    </div>
+    <LiveDemo title={label} task={task}>
+      <div>
+        <DemoButton
+          variant={open ? "outline" : "primary"}
+          data-action={`open-${id}`}
+          // 열기 직전에 초기화를 시작한다. Promise가 컴포넌트 밖에 있으므로 어디서든 먼저 시작할 수 있다.
+          onPointerEnter={preload ? () => loadMapsSdk(ns) : undefined}
+          onClick={toggle}
+        >
+          {open ? "닫고 처음부터" : "매장 찾기 열기"}
+        </DemoButton>
+      </div>
+      <div className="min-h-[11.5rem] space-y-2">
+        {open && (
+          <>
+            {variant === "effect" ? (
+              <>
+                <EffectStoreMap {...props} />
+                <EffectAddressSearch {...props} />
+              </>
+            ) : (
+              // 지도와 주소 검색이 하나의 경계 안에서 함께 기다리고 함께 나타난다
+              <Suspense fallback={<Spinner label="지도와 주소 검색" onMount={hooks.onSpinner} />}>
+                <SuspenseStoreMap {...props} />
+                <SuspenseAddressSearch {...props} />
+              </Suspense>
+            )}
+          </>
+        )}
+      </div>
+      <ResultLine>
+        {!metrics ? (
+          <Hint>열면 SDK를 몇 번 초기화했는지, 로딩 표시가 몇 개 나타났는지 여기에 나옵니다.</Hint>
+        ) : (
+          <>
+            SDK를 <Emph tone={metrics.initCalls > 1 ? "bad" : "good"}>{metrics.initCalls}번 초기화</Emph>했고, 로딩 표시가{" "}
+            <Emph tone={metrics.spinners > 1 ? "bad" : "good"}>{metrics.spinners}개</Emph> 나타났습니다. 지도는 누르고{" "}
+            {metrics.ready}ms 뒤에 떴습니다.
+          </>
+        )}
+      </ResultLine>
+      <StatTiles
+        items={[
+          { metric: "initCalls", value: metrics && `${metrics.initCalls}회`, attr: { "data-init": id }, tone: metrics ? (metrics.initCalls > 1 ? "bad" : "good") : undefined },
+          { metric: "spinners", value: metrics && `${metrics.spinners}개`, attr: { "data-spinners": id }, tone: metrics ? (metrics.spinners > 1 ? "bad" : "good") : undefined },
+          { metric: "sdkReady", value: metrics && `${metrics.ready}ms`, attr: { "data-ready": id } },
+        ]}
+      />
+    </LiveDemo>
   );
 }

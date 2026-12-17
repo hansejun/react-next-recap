@@ -62,6 +62,7 @@ export function BadField(props: { label: string; hint: string }) {
           아래 데모는 이 상태를 그대로 보여 준다. 아래 &quot;다시 불러오기&quot;를 몇 번 눌러 보면 서버 번호가 계속 커진다.
         </p>
         <DemoFrame
+          task="다시 불러오기를 몇 번 눌러 보세요. 서버가 붙인 id 번호가 브라우저의 번호와 다르고, 누를수록 커지는지 보세요."
           items={[{ path: "unstable-id/bad", label: "개선 전 (모듈 카운터)" }]}
           extra={extra}
           height={520}
@@ -111,6 +112,7 @@ export function GoodField(props: { label: string; hint: string }) {
 }
 `}</CodeBlock>
         <DemoFrame
+          task="다시 불러오기를 누르고 각 필드 아래 DOM id와 React id가 같은지 두 페이지를 비교해 보세요."
           items={[
             { path: "unstable-id/bad", label: "개선 전 (모듈 카운터)" },
             { path: "unstable-id/good", label: "개선 후 (useId)" },

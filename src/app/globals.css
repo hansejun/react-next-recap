@@ -28,6 +28,36 @@ body {
   font-family: var(--font-geist-sans), system-ui, sans-serif;
 }
 
+/* 스크롤바: 트랙은 투명하게, 막대는 4px로 얇게. 반투명 회색이라 밝은 배경과 어두운 배경에 함께 쓴다 */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track,
+::-webkit-scrollbar-corner {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  /* 투명 테두리만큼 막대가 얇아 보이고, 잡을 수 있는 폭은 8px로 남는다 */
+  border: 2px solid transparent;
+  border-radius: 9999px;
+  background: rgb(115 115 115 / 0.35) padding-box;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background-color: rgb(115 115 115 / 0.65);
+}
+
+/* Firefox. Chrome은 아래 속성이 있으면 위 스타일을 무시하므로 나눠서 적용한다 */
+@supports not selector(::-webkit-scrollbar) {
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: rgb(115 115 115 / 0.35) transparent;
+  }
+}
+
 /* 코드 블록 (Shiki 출력) */
 .code-block pre {
   overflow-x: auto;
@@ -63,6 +93,101 @@ body {
   opacity: 0.7;
 }
 
+/* AI 답변의 Markdown (components/agent/agent-markdown.tsx) */
+.agent-markdown {
+  overflow-wrap: anywhere;
+
+  > * + * {
+    margin-top: 0.75rem;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-weight: 600;
+  }
+
+  > * + :is(h1, h2, h3, h4) {
+    margin-top: 1.25rem;
+  }
+
+  ul,
+  ol {
+    padding-left: 1.25rem;
+  }
+
+  ul {
+    list-style: disc;
+  }
+
+  ol {
+    list-style: decimal;
+  }
+
+  li + li,
+  li > * + *,
+  li > :is(ul, ol) {
+    margin-top: 0.25rem;
+  }
+
+  a {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+
+  blockquote {
+    border-left: 3px solid rgb(163 163 163 / 0.5);
+    padding-left: 0.75rem;
+  }
+
+  hr {
+    border-color: rgb(163 163 163 / 0.3);
+  }
+
+  code {
+    border-radius: 0.25rem;
+    background: rgb(163 163 163 / 0.2);
+    padding: 0.125rem 0.25rem;
+    font-family: var(--font-geist-mono), ui-monospace, monospace;
+    font-size: 12px;
+  }
+
+  pre {
+    overflow-x: auto;
+    border-radius: 0.375rem;
+    background: #24292e;
+    padding: 0.75rem 1rem;
+    color: #e1e4e8;
+    line-height: 1.25rem;
+    overflow-wrap: normal;
+  }
+
+  pre code {
+    background: none;
+    padding: 0;
+  }
+
+  table {
+    width: 100%;
+    font-size: 13px;
+    overflow-wrap: normal;
+  }
+
+  th,
+  td {
+    border-bottom: 1px solid rgb(163 163 163 / 0.3);
+    padding: 0.375rem 0.75rem 0.375rem 0;
+    text-align: left;
+    vertical-align: top;
+  }
+
+  th {
+    font-weight: 600;
+    white-space: nowrap;
+  }
+}
+
 /* 글 본문의 인라인 코드: 1px 테두리가 있는 작은 상자(Next.js 문서 스타일).
    코드 블록(pre)·.code-block·.agent-markdown은 제외한다.
    :where()로 특이도를 0으로 낮추고 components 레이어에 두어, 유틸리티 클래스로 따로 꾸민 code가 이기게 한다 */
@@ -87,5 +212,155 @@ body {
       --inline-code-bg: #1a1a1a;
       --inline-code-border: rgb(255 255 255 / 0.14);
     }
+  }
+}
+
+/* AI 대화의 A2UI 화면 (components/agent/a2ui-surface.tsx, a2ui-components.tsx).
+   컴포넌트는 Tailwind 클래스로 직접 그리고, 여기에는 글 굵기와 나타나는 모션만 둔다. */
+/* 색을 입힌 코드 상자(components/agent/highlighted-code.tsx) 안의 pre는 위의 일반 pre 모양을 쓰지 않는다 */
+.agent-markdown figure pre {
+  padding: 0.75rem 0;
+  border-radius: 0;
+  background: none;
+  color: inherit;
+  line-height: 1.375rem;
+}
+
+/* 답변 속 인라인 코드: 글 본문의 인라인 코드 상자(1px 테두리)와 같은 모양 */
+.agent-markdown :not(pre) > code {
+  padding: 2px 3px;
+  border: 1px solid rgb(0 0 0 / 0.08);
+  border-radius: 5px;
+  background: #f2f2f2;
+  font-size: 0.8125em;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+
+@media (prefers-color-scheme: dark) {
+  .agent-markdown :not(pre) > code {
+    border-color: rgb(255 255 255 / 0.14);
+    background: #1a1a1a;
+  }
+}
+
+.agent-a2ui {
+  animation: agent-a2ui-in 150ms ease-out;
+
+  .agent-markdown :is(h1, h2, h3, h4) {
+    font-size: 15px;
+    font-weight: 500;
+  }
+
+  .agent-markdown strong {
+    font-weight: 500;
+  }
+}
+
+@keyframes agent-a2ui-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .agent-a2ui {
+    animation: none;
+  }
+}
+
+/* 사이드바 여닫기 전환 (components/sidebar/sidebar-layout.tsx) */
+@media (min-width: 80rem) {
+  /* 넓은 화면: 바깥 틀의 폭이 줄면서 안쪽 패널이 왼쪽으로 밀려 나간다. 본문은 flex-1이라 함께 움직인다 */
+  .sidebar-rail {
+    width: 18rem;
+    visibility: visible;
+    transition:
+      width 0.22s cubic-bezier(0.2, 0, 0, 1),
+      visibility 0s;
+  }
+  .sidebar-panel {
+    transform: none;
+    transition: transform 0.22s cubic-bezier(0.2, 0, 0, 1);
+  }
+  /* 닫힐 때는 전환이 끝난 뒤 숨겨 Tab 포커스와 화면 낭독기에서 뺀다. 열 때는 바로 보인다 */
+  [data-sidebar="collapsed"] .sidebar-rail {
+    width: 0;
+    visibility: hidden;
+    transition:
+      width 0.22s cubic-bezier(0.2, 0, 0, 1),
+      visibility 0s 0.22s;
+  }
+  [data-sidebar="collapsed"] .sidebar-panel {
+    transform: translateX(-100%);
+  }
+}
+
+/* 좁은 화면 서랍: 왼쪽에서 밀려 들어오고, 닫을 때도 display·overlay를 늦춰 애니메이션을 보여 준다 */
+.sidebar-drawer {
+  transform: translateX(-100%);
+  transition:
+    transform 0.22s cubic-bezier(0.2, 0, 0, 1),
+    overlay 0.22s allow-discrete,
+    display 0.22s allow-discrete;
+}
+.sidebar-drawer[open] {
+  transform: none;
+}
+.sidebar-drawer::backdrop {
+  background-color: transparent;
+  transition:
+    background-color 0.22s ease-out,
+    overlay 0.22s allow-discrete,
+    display 0.22s allow-discrete;
+}
+.sidebar-drawer[open]::backdrop {
+  background-color: rgb(0 0 0 / 0.4);
+}
+@starting-style {
+  .sidebar-drawer[open] {
+    transform: translateX(-100%);
+  }
+  .sidebar-drawer[open]::backdrop {
+    background-color: transparent;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sidebar-rail,
+  .sidebar-panel,
+  .sidebar-drawer,
+  .sidebar-drawer::backdrop {
+    transition: none !important;
+  }
+}
+
+/* Term 툴팁: position: fixed는 스크롤 영역(scrollWidth)에 잡히지 않아 숨겨져 있을 때 가로 넘침을 만들지 않는다.
+   앵커(용어)의 위쪽·왼쪽에 맞추고, 뷰포트를 벗어나면 좌우·상하로 뒤집어 화면 안에 둔다. */
+.term-tooltip {
+  position: fixed;
+  bottom: anchor(top);
+  left: anchor(left);
+  margin-bottom: 0.5rem;
+  max-width: calc(100vw - 1rem);
+  position-try-fallbacks: flip-inline, flip-block, flip-block flip-inline;
+}
+.term-tooltip[data-align="end"] {
+  left: auto;
+  right: anchor(right);
+}
+/* anchor positioning을 지원하지 않는 브라우저: 용어(.group) 기준 absolute로 띄운다. */
+@supports not (anchor-name: --a) {
+  .group {
+    position: relative;
+  }
+  .term-tooltip {
+    position: absolute;
+    bottom: 100%;
+    left: 0;
+  }
+  .term-tooltip[data-align="end"] {
+    left: auto;
+    right: 0;
   }
 }

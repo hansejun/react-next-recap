@@ -2,8 +2,8 @@
 
 import { Suspense, use, useEffect, useLayoutEffect, useRef, useState, useTransition } from "react";
 import { browser } from "react-dom";
-import { Term } from "@/components/term";
-import { METRIC } from "../../_components/metric-definitions";
+import { DemoButton, LiveDemo } from "@/components/live-demo";
+import { Emph, Hint, ResultLine, StatTiles } from "../../_components/demo-parts";
 import { loadImage } from "./image-resource";
 
 export type GalleryVariant = "plain" | "suspense" | "preload";
@@ -102,8 +102,15 @@ export function PhotoGallery({ variant }: { variant: GalleryVariant }) {
   }, [index]);
 
   return (
-    <div className="space-y-3 rounded-md border border-neutral-200 p-3 dark:border-neutral-800">
-      <p className="font-mono text-xs text-neutral-500">{VARIANT_LABEL[variant]}</p>
+    <LiveDemo
+      title={VARIANT_LABEL[variant]}
+      task="'다음 사진 →'을 눌러 보세요. 캡션이 바뀌는 순간 사진도 함께 바뀌는지 보세요."
+      action={
+        <DemoButton variant="quiet" onClick={reset}>
+          처음부터
+        </DemoButton>
+      }
+    >
       <div
         className={`relative aspect-video overflow-hidden rounded bg-neutral-100 transition-opacity dark:bg-neutral-900 ${
           isPending ? "opacity-60" : ""
@@ -119,44 +126,40 @@ export function PhotoGallery({ variant }: { variant: GalleryVariant }) {
           <img key={src} ref={imgRef} src={src} alt={photo.title} className="h-full w-full object-cover" />
         )}
       </div>
-      <div data-caption={variant}>
-        <p className="text-sm font-semibold">
-          {photo.id}. {photo.title}
-        </p>
-        <p className="text-xs text-neutral-500">{photo.text}</p>
-      </div>
-      <div className="flex items-center gap-2">
-        <button
-          type="button"
-          data-action={`next-${variant}`}
-          onClick={next}
-          className="rounded border border-neutral-300 px-2 py-1 text-xs hover:bg-neutral-100 dark:border-neutral-700 dark:hover:bg-neutral-900"
-        >
-          다음 사진 →
-        </button>
-        <button type="button" onClick={reset} className="text-xs text-neutral-500 underline underline-offset-2">
-          처음부터
-        </button>
-        {isPending && <span className="text-xs text-neutral-500">다음 사진 받는 중...</span>}
-      </div>
-      <dl className="grid grid-cols-2 gap-2 border-t border-neutral-200 pt-2 dark:border-neutral-800">
-        <div>
-          <dt className="text-xs text-neutral-500">
-            <Term description={METRIC.mismatch.description}>{METRIC.mismatch.name}</Term>
-          </dt>
-          <dd data-mismatch={variant} className="font-mono tabular-nums">
-            {metrics ? `${metrics.mismatch}ms` : "-"}
-          </dd>
+      <div className="flex items-start justify-between gap-3">
+        <div data-caption={variant}>
+          <p className="text-sm font-semibold">
+            {photo.id}. {photo.title}
+          </p>
+          <p className="text-xs text-neutral-600 dark:text-neutral-400">{photo.text}</p>
         </div>
-        <div>
-          <dt className="text-xs text-neutral-500">
-            <Term description={METRIC.photoShow.description}>{METRIC.photoShow.name}</Term>
-          </dt>
-          <dd data-show={variant} className="font-mono tabular-nums">
-            {metrics ? `${metrics.show}ms` : "-"}
-          </dd>
+        <div className="flex shrink-0 items-center gap-2">
+          <span className="text-sm text-neutral-600 dark:text-neutral-400">{isPending ? "받는 중..." : ""}</span>
+          <DemoButton variant={metrics ? "outline" : "primary"} data-action={`next-${variant}`} onClick={next}>
+            다음 사진 →
+          </DemoButton>
         </div>
-      </dl>
-    </div>
+      </div>
+      <ResultLine narrow={variant !== "plain"}>
+        {!metrics ? (
+          <Hint>버튼을 누르면 캡션과 사진이 어긋난 시간이 여기에 나옵니다.</Hint>
+        ) : metrics.mismatch >= 30 ? (
+          <>
+            캡션은 &apos;{photo.id}. {photo.title}&apos;로 먼저 바뀌었는데 사진은{" "}
+            <Emph tone="bad">{metrics.mismatch}ms 뒤에야 나타났습니다.</Emph> 그동안 설명과 사진이 맞지 않았습니다.
+          </>
+        ) : (
+          <>
+            캡션과 사진이 <Emph tone="good">함께 바뀌었습니다.</Emph> 버튼을 누르고 {metrics.show}ms 만에 새 사진이 보였습니다.
+          </>
+        )}
+      </ResultLine>
+      <StatTiles
+        items={[
+          { metric: "mismatch", value: metrics && `${metrics.mismatch}ms`, attr: { "data-mismatch": variant }, tone: metrics ? (metrics.mismatch >= 30 ? "bad" : "good") : undefined },
+          { metric: "photoShow", value: metrics && `${metrics.show}ms`, attr: { "data-show": variant } },
+        ]}
+      />
+    </LiveDemo>
   );
 }

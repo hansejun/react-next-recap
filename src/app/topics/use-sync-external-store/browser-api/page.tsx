@@ -6,6 +6,7 @@ import {
   PostFooter,
   PostHeader,
   Section,
+  SubSection,
   type Metric,
 } from "@/components/post";
 import { Term } from "@/components/term";
@@ -107,7 +108,7 @@ export function useMediaLazyInit(media: MediaLike) {
           아래 시뮬레이터는 같은 값을 읽는 컴포넌트 {5}개를 세 방식으로 마운트한다. 브라우저 API는 값 변경 시점을
           정확히 제어하려고 직접 만든 가짜 객체다. &quot;마운트&quot;는 실제 값이 데스크톱인 상태로 마운트한다.
           &quot;마운트 직후 변경&quot;은 모바일로 렌더한 커밋의 layout 단계에서 값이 데스크톱으로 바뀐다(소비자의
-          effect가 실행되기 전이다). 두 버튼을 눌러 표를 비교해 보자.
+          effect가 실행되기 전이다). 두 버튼을 눌러 세 카드를 비교해 보자. 카드마다 화면이 맞는지 글로 알려 준다.
         </p>
         <ScenarioDemo />
         <ul className="list-disc space-y-1 pl-5">
@@ -140,39 +141,12 @@ export function useMediaLazyInit(media: MediaLike) {
           호출해 렌더 때 읽은 값과 비교하고, 달라졌으면 다시 렌더한다. 그래서 틈새의 변경을 놓치지 않는다. 첫
           렌더에서도 가정한 값이 아니라 <code>getSnapshot</code>이 읽은 실제 값을 쓴다.
         </p>
-        <p>
-          구독 리스너를 컴포넌트마다 만들지 않도록, 브라우저 API 하나당 스토어 하나를 컴포넌트 밖에 두고 구독자
-          집합을 관리한다. 첫 구독자가 생길 때만 브라우저 API에 리스너를 등록하고, 마지막 구독자가 사라지면
-          해제한다.
-        </p>
-        <CodeBlock title="use-sync-external-store/browser-api/_components/media-store.ts">{`
-export function createMediaStore(getMedia: () => MediaLike) {
-  const callbacks = new Set<() => void>();
-  // ...
-  function subscribe(callback: () => void) {
-    // 첫 구독자일 때만 브라우저 API에 등록한다
-    if (callbacks.size === 0) read().addEventListener("change", notify); // [!code highlight]
-    callbacks.add(callback);
-    return () => {
-      callbacks.delete(callback);
-      if (callbacks.size === 0) read().removeEventListener("change", notify);
-    };
-  }
-  // 원시값을 돌려주므로 값이 같으면 같은 스냅샷이다
-  const getSnapshot = () => read().matches; // [!code highlight]
-  return { subscribe, getSnapshot };
-}
-
-export function useMediaQuery(query: string, serverValue = false) {
-  const store = getMediaStore(query); // query별로 캐시한 스토어
-  return useSyncExternalStore(store.subscribe, store.getSnapshot, () => serverValue); // [!code highlight]
-}
-`}</CodeBlock>
-        <p>
-          온라인 상태처럼 이벤트가 <code>window</code>에 있는 경우는 더 짧다. <code>subscribe</code>는 컴포넌트
-          밖에 선언한다. 안에 선언하면 렌더마다 새 함수가 되어 React가 매번 구독을 해제하고 다시 한다.
-        </p>
-        <CodeBlock title="use-sync-external-store/browser-api/_components/media-store.ts">{`
+        <SubSection title="온라인 상태: 가장 단순한 형태">
+          <p>
+            세 인자가 각각 구독, 현재 값, 서버 값이다. <code>subscribe</code>는 컴포넌트 밖에 선언한다. 안에 선언하면
+            렌더마다 새 함수가 되어 React가 매번 구독을 해제하고 다시 한다.
+          </p>
+          <CodeBlock title="use-sync-external-store/browser-api/_components/media-store.ts">{`
 // 컴포넌트 밖에 선언해 참조가 바뀌지 않는다
 function subscribeOnline(callback: () => void) {
   window.addEventListener("online", callback);
@@ -185,38 +159,134 @@ function subscribeOnline(callback: () => void) {
 
 export function useOnlineStatus() {
   return useSyncExternalStore(
+    // 1. 구독: 변경이 생기면 callback을 부른다
     subscribeOnline,
+    // 2. 현재 값: 렌더 중과 변경 알림 때 읽는다
     () => navigator.onLine,
-    // 서버는 온라인이라고 가정한다
+    // 3. 서버 값: 서버는 온라인이라고 가정한다
     () => true, // [!code highlight]
   );
 }
 `}</CodeBlock>
+        </SubSection>
 
-        <p>
-          앞의 시뮬레이터에서 세 번째 열이 바로 이 방식이다. &quot;마운트&quot;에서는 잘못된 커밋이 없고,
-          &quot;마운트 직후 변경&quot;에서는 첫 렌더 뒤 구독 직후 재확인으로 값이 바뀐 것을 알아내 한 번 더 렌더해
-          맞춘다. 리스너는 소비자 수와 상관없이 1개다.
-        </p>
+        <SubSection title="미디어 쿼리: 쓰는 쪽부터 보기">
+          <p>컴포넌트가 쿼리를 넘기면 true나 false를 받는다. 이 값으로 데스크톱과 모바일 레이아웃을 고른다.</p>
+          <CodeBlock title="사용 예">{`
+function Layout() {
+  const isDesktop = useMediaQuery("(min-width: 768px)");
+  return isDesktop ? <DesktopLayout /> : <MobileLayout />;
+}
+`}</CodeBlock>
+          <p>미디어 쿼리는 앞의 형태를 그대로 쓰기에 부족한 점이 두 가지 있다.</p>
+          <ul className="list-disc space-y-1 pl-5">
+            <li>
+              쿼리마다 <code>matchMedia</code> 객체가 따로 있어, 구독 함수 하나를 컴포넌트 밖에 선언해 두고 함께 쓸 수 없다.
+            </li>
+            <li>
+              앞의 형태는 컴포넌트마다 리스너를 등록한다. 반응형 레이아웃처럼 같은 쿼리를 여러 곳에서 쓰면 리스너도 그만큼
+              늘어난다.
+            </li>
+          </ul>
+          <p>그래서 쿼리마다 스토어 하나를 두고 모든 컴포넌트가 공유한다.</p>
+        </SubSection>
 
-        <p>
-          <strong>실제 브라우저에서 확인한다.</strong> 이번에는 진짜 <code>matchMedia</code>다. 왼쪽 방식은
-          <code>useState(false)</code> + effect, 오른쪽은 위의 <code>useMediaQuery</code>다. 아래 표시는 커밋된
-          값의 순서다. 처음 로딩에서는 두 방식 모두 서버 HTML과 같은 값으로 시작한다. 하이드레이션은 서버가
-          그린 값과 맞아야 하기 때문이다. 아래 버튼으로 <strong>클라이언트에서 다시 마운트</strong>하면 서버
-          렌더가 없으므로 차이가 드러난다.
-        </p>
-        <RealMediaDemo />
-        <Callout title="서버 렌더가 있으면 첫 값은 서버가 정한다">
-          <code>getServerSnapshot</code>은 서버에서 무엇을 가정할지 정하는 자리다. 서버 HTML을 보존하는
-          하이드레이션 중에는 <code>getSnapshot</code>이 아니라 이 값으로 먼저 렌더하고, 클라이언트 값이 다르면
-          그 뒤에 다시 렌더한다. 따라서 서버 렌더되는 화면에서 &quot;첫 화면이 실제 값&quot;이라는 이점은 없다.
-          클라이언트에서만 마운트되는 컴포넌트에서 얻는 이점이다. 서버와 클라이언트 값이 다를 때 일어나는 일은{" "}
-          <Link href="/topics/hydration/browser-only" className="underline underline-offset-4">
-            09.2 브라우저 전용 값
-          </Link>
-          에서 다룬다.
-        </Callout>
+        <SubSection title="스토어: 리스너 하나를 여럿이 나눠 쓰기">
+          <p>
+            <code>MediaLike</code>는 <code>matchMedia</code>가 돌려주는 객체 중 쓰는 부분(<code>matches</code>와{" "}
+            <code>addEventListener</code>, <code>removeEventListener</code>)만 적은 타입이다. 첫 구독자가 생길 때만
+            브라우저 API에 리스너를 등록하고, 마지막 구독자가 사라지면 해제한다.
+          </p>
+          <CodeBlock title="use-sync-external-store/browser-api/_components/media-store.ts">{`
+export function createMediaStore(getMedia: () => MediaLike) {
+  const callbacks = new Set<() => void>();
+  let media: MediaLike | undefined;
+  // 실제 객체는 클라이언트에서 처음 필요할 때만 만든다 (서버에는 window가 없다)
+  const read = () => (media ??= getMedia());
+  const notify = () => callbacks.forEach((callback) => callback());
+
+  // 컴포넌트 밖에 한 번만 만들어 참조가 바뀌지 않는다
+  function subscribe(callback: () => void) {
+    // 첫 구독자일 때만 브라우저 API에 리스너를 등록한다
+    if (callbacks.size === 0) read().addEventListener("change", notify); // [!code highlight]
+    callbacks.add(callback);
+    return () => {
+      callbacks.delete(callback);
+      if (callbacks.size === 0) read().removeEventListener("change", notify);
+    };
+  }
+  // 원시값(boolean)을 돌려주므로 값이 같으면 항상 같은 스냅샷이다
+  const getSnapshot = () => read().matches; // [!code highlight]
+
+  return { subscribe, getSnapshot };
+}
+`}</CodeBlock>
+          <ul className="list-disc space-y-1 pl-5">
+            <li><code>read</code>: 브라우저 객체를 처음 필요할 때 한 번만 만들어 돌려준다.</li>
+            <li><code>notify</code>: 구독자 모두에게 변경을 알린다. 브라우저에는 이 함수 하나만 등록한다.</li>
+            <li><code>subscribe</code>: 구독자를 추가하고, 구독 해제 함수를 돌려준다.</li>
+            <li><code>getSnapshot</code>: 지금 쿼리가 맞는지(<code>matches</code>)를 읽는다.</li>
+          </ul>
+        </SubSection>
+
+        <SubSection title="훅: 쿼리로 스토어를 찾아 연결하기">
+          <p>
+            <code>stores</code>는 쿼리 문자열마다 스토어를 하나씩 보관한다. <code>getMediaStore</code>는 없으면 만들고
+            있으면 그대로 돌려주므로, 같은 쿼리를 쓰는 컴포넌트는 같은 스토어를 공유한다. <code>useMediaQuery</code>의
+            세 번째 인자가 서버 값이다. 서버에는 <code>window</code>가 없으니 <code>serverValue</code>를 그대로 쓴다.
+          </p>
+          <CodeBlock title="use-sync-external-store/browser-api/_components/media-store.ts">{`
+const stores = new Map<string, ReturnType<typeof createMediaStore>>();
+
+function getMediaStore(query: string) {
+  let store = stores.get(query);
+  if (!store) {
+    store = createMediaStore(() => window.matchMedia(query));
+    stores.set(query, store);
+  }
+  return store;
+}
+
+export function useMediaQuery(query: string, serverValue = false) {
+  const store = getMediaStore(query);
+  return useSyncExternalStore(store.subscribe, store.getSnapshot, () => serverValue); // [!code highlight]
+}
+`}</CodeBlock>
+          <p>창 너비가 768px을 넘으면 다음 순서로 진행된다.</p>
+          <ol className="list-decimal space-y-1 pl-5">
+            <li>브라우저가 <code>change</code> 이벤트를 보낸다.</li>
+            <li><code>notify</code>가 모든 구독자(React)에게 알린다.</li>
+            <li>React가 <code>getSnapshot</code>으로 새 값을 읽어 이전 값과 비교한다.</li>
+            <li>달라졌으면 그 컴포넌트만 다시 렌더한다.</li>
+          </ol>
+        </SubSection>
+
+        <SubSection title="실제 브라우저에서 확인하기">
+          <p>
+            앞의 시뮬레이터에서 세 번째 열이 바로 이 방식이다. &quot;마운트&quot;에서는 잘못된 커밋이 없고,
+            &quot;마운트 직후 변경&quot;에서는 첫 렌더 뒤 구독 직후 재확인으로 값이 바뀐 것을 알아내 한 번 더 렌더해
+            맞춘다. 리스너는 소비자 수와 상관없이 1개다.
+          </p>
+
+          <p>
+            이번에는 진짜 <code>matchMedia</code>다. 왼쪽 방식은{" "}
+            <code>useState(false)</code> + effect, 오른쪽은 앞에서 만든 <code>useMediaQuery</code>다. 아래 표시는 커밋된
+            값의 순서다. 처음 로딩에서는 두 방식 모두 서버 HTML과 같은 값으로 시작한다. 하이드레이션은 서버가
+            그린 값과 맞아야 하기 때문이다. 아래 버튼으로 <strong>클라이언트에서 다시 마운트</strong>하면 서버
+            렌더가 없으므로 차이가 드러난다.
+          </p>
+          <RealMediaDemo />
+          <Callout title="서버 렌더가 있으면 첫 값은 서버가 정한다">
+            <code>getServerSnapshot</code>은 서버에서 무엇을 가정할지 정하는 자리다. 서버 HTML을 보존하는
+            하이드레이션 중에는 <code>getSnapshot</code>이 아니라 이 값으로 먼저 렌더하고, 클라이언트 값이 다르면
+            그 뒤에 다시 렌더한다. 따라서 서버 렌더되는 화면에서 &quot;첫 화면이 실제 값&quot;이라는 이점은 없다.
+            클라이언트에서만 마운트되는 컴포넌트에서 얻는 이점이다. 서버와 클라이언트 값이 다를 때 일어나는 일은{" "}
+            <Link href="/topics/hydration/browser-only" className="underline underline-offset-4">
+              09.2 브라우저 전용 값
+            </Link>
+            에서 다룬다.
+          </Callout>
+        </SubSection>
       </Section>
 
       <Section label="성과" title="잘못된 커밋 0회, 놓친 변경 0개, 리스너 1개">

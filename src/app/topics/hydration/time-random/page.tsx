@@ -39,7 +39,12 @@ export function PostedAtBad({ iso }: { iso: string }) {
   );
 }
 `}</CodeBlock>
-        <DemoFrame items={[{ path: "time-random/bad", label: "개선 전" }]} extra={WRONG_EXTRA} height={230} />
+        <DemoFrame
+          items={[{ path: "time-random/bad", label: "개선 전" }]}
+          task="다시 불러오기를 누르고, 화면의 시각이 하이드레이션 전후로 어떻게 바뀌는지 보세요."
+          extra={WRONG_EXTRA}
+          height={230}
+        />
         <p>
           서버 HTML에는 &quot;Jun 15, 2026, 6:00 PM&quot;이 들어 있다. 하이드레이션 때 브라우저가 계산한 값은
           &quot;2026. 6. 16. 오전 3:00&quot;이라 텍스트가 어긋나고, React는 불일치를 복구하려고 페이지 전체를 클라이언트에서
@@ -88,6 +93,7 @@ export default function Page() {
 }
 `}</CodeBlock>
           <DemoFrame
+            task="다시 불러오기를 누르고 배너가 처음부터 보이는지, 불러오는 중이 먼저 보이는지 두 페이지를 비교해 보세요."
             items={[
               { path: "time-random/random-bad", label: "클라이언트에서 뽑기" },
               { path: "time-random/random-good", label: "서버에서 한 번 뽑기" },
@@ -213,6 +219,7 @@ export function PostedAtBrowser({ iso }: { iso: string }) {
             방법 2·3의 데모다. 왼쪽부터 개선 전, 1번(prop + 명시적 옵션), 3번(인라인 스크립트), 2번(<code>use(browser())</code>)이다.
           </p>
           <DemoFrame
+            task="다시 불러오기를 누르고 네 페이지의 오류 건수와 화면의 시각을 비교해 보세요."
             items={[
               { path: "time-random/bad", label: "개선 전" },
               { path: "time-random/good-prop", label: "1. prop + 옵션" },

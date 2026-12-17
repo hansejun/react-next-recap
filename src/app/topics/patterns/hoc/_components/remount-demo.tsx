@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useId, useState, type ComponentType } from "react";
+import { useEffect, useId, useRef, useState, type ComponentType } from "react";
+import { DEMO_TONE, DemoButton, DemoResult, LiveDemo } from "@/components/live-demo";
 import { Term } from "@/components/term";
 import { METRIC } from "./metrics";
 
@@ -29,8 +30,9 @@ function TextInput({ variant }: { variant: Variant }) {
       data-input={variant}
       value={text}
       onChange={(e) => setText(e.target.value)}
-      placeholder="글자를 입력해 보자"
-      className="w-full rounded border border-neutral-300 bg-transparent px-2 py-1 text-sm outline-none dark:border-neutral-700"
+      placeholder="여기에 글자를 입력"
+      aria-label="입력창"
+      className="h-9 w-full rounded-md border border-neutral-400 bg-transparent px-2 text-sm outline-none focus-visible:outline-2 focus-visible:outline-foreground dark:border-neutral-600"
     />
   );
 }
@@ -77,50 +79,87 @@ function Box({
   children: React.ReactNode;
 }) {
   return (
-    <div className="space-y-2 rounded-md border border-neutral-200 p-3 dark:border-neutral-800">
-      <p className="font-mono text-xs text-neutral-500">{label}</p>
+    <div className="space-y-3 rounded-md border border-neutral-300 p-3 dark:border-neutral-700">
+      <p className="text-sm font-semibold">{label}</p>
       {children}
-      <div className="flex items-center gap-2 text-xs">
-        <button
-          type="button"
-          data-action={`bump-${variant}`}
-          onClick={onBump}
-          className="rounded border border-neutral-300 px-2 py-1 hover:bg-neutral-100 dark:border-neutral-700 dark:hover:bg-neutral-900"
-        >
-          관련 없는 버튼 ({count})
-        </button>
-      </div>
-      <Readout variant={variant} counterId={counterId} />
+      <DemoButton
+        variant={count === 0 ? "primary" : "outline"}
+        data-action={`bump-${variant}`}
+        onClick={onBump}
+      >
+        관련 없는 버튼 ({count})
+      </DemoButton>
+      <Readout variant={variant} counterId={counterId} bumps={count} />
     </div>
   );
 }
 
 /** 지표 읽기 전용 컴포넌트. 폴링 state를 이 안에 가둔다. */
-function Readout({ variant, counterId }: { variant: Variant; counterId: string }) {
+function Readout({ variant, counterId, bumps }: { variant: Variant; counterId: string; bumps: number }) {
   const [value, setValue] = useState(0);
+  // 폴링이 지표를 읽은 시점의 버튼 클릭 수. 클릭 직후 폴링 전의 값으로 결과를 단정하지 않기 위해 둔다.
+  const [readAt, setReadAt] = useState(0);
+  // 버튼을 누르기 전 값을 기준으로, 누른 뒤에 늘어난 마운트만 센다. 개발 모드(Strict Mode)는 첫 마운트를 두 번 세기 때문이다.
+  const [extra, setExtra] = useState(0);
+  const baseRef = useRef(0);
+  const bumpsRef = useRef(bumps);
   useEffect(() => {
-    const timer = setInterval(() => setValue(Math.max(0, (mounts[counterId] ?? 0) - 1)), 200);
+    bumpsRef.current = bumps;
+  });
+  useEffect(() => {
+    const timer = setInterval(() => {
+      const next = Math.max(0, (mounts[counterId] ?? 0) - 1);
+      if (bumpsRef.current === 0) baseRef.current = next;
+      setValue(next);
+      setExtra(next - baseRef.current);
+      setReadAt(bumpsRef.current);
+    }, 200);
     return () => clearInterval(timer);
   }, [counterId]);
+
+  const settled = bumps === 0 || readAt === bumps;
   return (
-    <p className="text-xs text-neutral-500">
-      <Term description={METRIC.remounts.description}>{METRIC.remounts.name}</Term>:{" "}
-      <span
-        data-stat={`remounts-${variant}`}
-        className={`font-mono tabular-nums ${value > 0 ? "text-rose-600 dark:text-rose-400" : "text-emerald-600 dark:text-emerald-400"}`}
-      >
-        {value}
-      </span>
-    </p>
+    <DemoResult className="min-h-[6.25rem]">
+      {bumps === 0 ? (
+        <p>입력창에 글자를 치고 &quot;관련 없는 버튼&quot;을 눌러 보세요. 입력값이 남는지 여기에 알려 줍니다.</p>
+      ) : !settled ? (
+        <p>확인하는 중입니다…</p>
+      ) : extra > 0 ? (
+        <p>
+          <span className={`mr-2 rounded px-1.5 py-0.5 text-xs font-semibold ${DEMO_TONE.bad.pill}`}>입력값이 사라짐</span>
+          관련 없는 버튼인데 입력창이 새로 마운트됐습니다.
+        </p>
+      ) : (
+        <p>
+          <span className={`mr-2 rounded px-1.5 py-0.5 text-xs font-semibold ${DEMO_TONE.good.pill}`}>입력값이 그대로</span>
+          입력창이 다시 마운트되지 않았습니다.
+        </p>
+      )}
+      <p className="mt-1 text-xs text-neutral-600 dark:text-neutral-400">
+        <Term description={METRIC.remounts.description}>{METRIC.remounts.name}</Term>:{" "}
+        <span
+          data-stat={`remounts-${variant}`}
+          className={`font-mono font-semibold tabular-nums ${extra > 0 ? "text-rose-600 dark:text-rose-400" : "text-emerald-700 dark:text-emerald-400"}`}
+        >
+          {value}
+        </span>
+      </p>
+    </DemoResult>
   );
 }
 
 /** 입력창에 글자를 치고 부모의 관련 없는 버튼을 눌러 입력값이 사라지는지 비교한다 */
 export function RemountDemo({ variants }: { variants: Variant[] }) {
+  const both = variants.length > 1;
   return (
-    <div className={`grid gap-3 ${variants.length > 1 ? "sm:grid-cols-2" : ""}`}>
-      {variants.includes("bad") && <BadPanel />}
-      {variants.includes("good") && <GoodPanel />}
-    </div>
+    <LiveDemo
+      title={both ? "HOC를 만드는 위치 비교" : "렌더 중에 HOC를 만들면"}
+      task="입력창에 글자를 치고, 입력창과 관련 없는 버튼을 눌러 보세요. 입력한 글자가 남는지 보세요."
+    >
+      <div className={`grid gap-3 ${both ? "sm:grid-cols-2" : ""}`}>
+        {variants.includes("bad") && <BadPanel />}
+        {variants.includes("good") && <GoodPanel />}
+      </div>
+    </LiveDemo>
   );
 }

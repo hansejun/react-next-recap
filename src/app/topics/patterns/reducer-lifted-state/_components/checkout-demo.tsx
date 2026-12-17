@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useLayoutEffect, useReducer, useRef, useState } from "react";
+import { DEMO_TONE, DemoButton, DemoResult, LiveDemo } from "@/components/live-demo";
 import { Term } from "@/components/term";
 import { checkoutReducer, type CheckoutState } from "./cart-reducer";
 import { METRIC } from "./metrics";
@@ -33,9 +34,6 @@ interface ViewProps {
   onReset: () => void;
 }
 
-const buttonClass =
-  "rounded border border-neutral-300 px-2 py-1 text-xs hover:bg-neutral-100 disabled:opacity-40 dark:border-neutral-700 dark:hover:bg-neutral-900";
-
 /** 두 방식이 같은 화면 코드를 쓴다. 표시 요소(data-flag)를 DOM에서 세어 불가능한 상태를 감지한다 */
 function CheckoutView({ variant, loading, error, receipt, onPay, onReset }: ViewProps) {
   const rootRef = useRef<HTMLDivElement>(null);
@@ -46,41 +44,66 @@ function CheckoutView({ variant, loading, error, receipt, onPay, onReset }: View
     }
   });
 
+  const idle = !loading && !error && !receipt;
   return (
-    <div ref={rootRef} data-checkout-view={variant} className="space-y-2">
+    <div ref={rootRef} data-checkout-view={variant} className="space-y-3">
       <div className="flex items-center gap-2">
-        <button
-          type="button"
+        <DemoButton
+          variant="primary"
           data-action={`pay-${variant}`}
           disabled={loading || receipt !== null}
           onClick={onPay}
-          className={buttonClass}
         >
           {error ? "다시 시도" : "결제하기"}
-        </button>
+        </DemoButton>
         {receipt && (
-          <button type="button" onClick={onReset} className={buttonClass}>
-            처음부터
-          </button>
+          <DemoButton onClick={onReset}>처음부터</DemoButton>
         )}
       </div>
-      <div className="min-h-12 space-y-1 text-xs">
+      <div className="min-h-12 space-y-1 text-sm">
         {loading && (
-          <p data-flag="loading" className="text-neutral-500">
+          <p data-flag="loading" className="text-neutral-700 dark:text-neutral-300">
             결제 처리 중...
           </p>
         )}
         {error && (
-          <p data-flag="error" className="text-rose-600 dark:text-rose-400">
+          <p data-flag="error" className="text-rose-700 dark:text-rose-300">
             {error}
           </p>
         )}
         {receipt && (
-          <p data-flag="data" className="text-emerald-600 dark:text-emerald-400">
+          <p data-flag="data" className="text-emerald-700 dark:text-emerald-300">
             결제 완료 ({receipt})
           </p>
         )}
       </div>
+      <DemoResult className="min-h-[5.25rem]">
+        {idle ? (
+          <p>
+            결제하기를 누르면 첫 시도는 실패합니다. 그다음 <strong>다시 시도</strong>를 눌러, 화면에 동시에 뜨면 안 되는 표시가 같이 뜨는지
+            보세요.
+          </p>
+        ) : loading && error ? (
+          <p>
+            <span className={`mr-2 rounded px-1.5 py-0.5 text-xs font-semibold ${DEMO_TONE.bad.pill}`}>있을 수 없는 상태</span>
+            결제 처리 중인데 이전 오류도 함께 보입니다.
+          </p>
+        ) : receipt && error ? (
+          <p>
+            <span className={`mr-2 rounded px-1.5 py-0.5 text-xs font-semibold ${DEMO_TONE.bad.pill}`}>있을 수 없는 상태</span>
+            결제가 끝났는데 이전 오류가 그대로 남아 있습니다.
+          </p>
+        ) : loading ? (
+          <p>결제 처리 중입니다. 화면에는 이 표시 하나만 보입니다.</p>
+        ) : error ? (
+          <p>첫 시도가 실패했습니다. 다시 시도를 눌러 보세요.</p>
+        ) : (
+          <p>
+            <span className={`mr-2 rounded px-1.5 py-0.5 text-xs font-semibold ${DEMO_TONE.good.pill}`}>정상</span>
+            결제가 완료됐고, 화면에는 완료 표시 하나만 보입니다.
+          </p>
+        )}
+      </DemoResult>
     </div>
   );
 }
@@ -160,13 +183,13 @@ function VariantStats({ variant }: { variant: Variant }) {
   }, [variant]);
 
   return (
-    <dl className="border-t border-neutral-200 pt-2 dark:border-neutral-800">
-      <dt className="text-xs text-neutral-500">
+    <dl>
+      <dt className="text-xs text-neutral-600 dark:text-neutral-400">
         <Term description={METRIC.impossibleRenders.description}>{METRIC.impossibleRenders.name}</Term>
       </dt>
       <dd
         data-stat={`impossible-${variant}`}
-        className={`font-mono tabular-nums ${impossible > 0 ? "text-rose-600 dark:text-rose-400" : ""}`}
+        className={`font-mono text-base font-semibold tabular-nums ${impossible > 0 ? "text-rose-600 dark:text-rose-400" : ""}`}
       >
         {impossible}
       </dd>
@@ -176,8 +199,8 @@ function VariantStats({ variant }: { variant: Variant }) {
 
 function VariantPanel({ variant }: { variant: Variant }) {
   return (
-    <div className="space-y-3 rounded-md border border-neutral-200 p-3 dark:border-neutral-800">
-      <p className="font-mono text-xs text-neutral-500">{VARIANT_LABEL[variant]}</p>
+    <div className="space-y-3 rounded-md border border-neutral-300 p-3 dark:border-neutral-700">
+      <p className="text-sm font-semibold">{VARIANT_LABEL[variant]}</p>
       {variant === "bad" ? <BadCheckout /> : <GoodCheckout />}
       <VariantStats variant={variant} />
     </div>
@@ -187,10 +210,19 @@ function VariantPanel({ variant }: { variant: Variant }) {
 /** 결제 실패 → 재시도 흐름에서 상태 표현 방식을 비교한다 */
 export function CheckoutDemo({ variants }: { variants: Variant[] }) {
   return (
-    <div className={`grid gap-3 ${variants.length > 1 ? "sm:grid-cols-2" : ""}`}>
-      {variants.map((variant) => (
-        <VariantPanel key={variant} variant={variant} />
-      ))}
-    </div>
+    <LiveDemo
+      title="결제 실패 후 재시도"
+      task={
+        <>
+          <strong>결제하기</strong>를 누르고, 실패하면 <strong>다시 시도</strong>를 눌러 보세요.
+        </>
+      }
+    >
+      <div className={`grid gap-3 ${variants.length > 1 ? "sm:grid-cols-2" : ""}`}>
+        {variants.map((variant) => (
+          <VariantPanel key={variant} variant={variant} />
+        ))}
+      </div>
+    </LiveDemo>
   );
 }

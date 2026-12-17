@@ -1,8 +1,8 @@
 "use client";
 
 import { Suspense, useEffectEvent, useLayoutEffect, useRef, useState } from "react";
-import { Term } from "@/components/term";
-import { METRIC } from "../../_components/metric-definitions";
+import { DemoButton, LiveDemo } from "@/components/live-demo";
+import { Emph, Hint, ResultLine, StatTiles } from "../../_components/demo-parts";
 
 export type StyleVariant = "plain" | "precedence";
 
@@ -97,41 +97,41 @@ export function CouponDemo({ variant }: { variant: StyleVariant }) {
     setMetrics({ unstyled, open: Math.round(performance.now() - clickedAt.current) });
 
   return (
-    <div className="space-y-3 rounded-md border border-neutral-200 p-3 dark:border-neutral-800">
-      <p className="font-mono text-xs text-neutral-500">{VARIANT_LABEL[variant]}</p>
-      <button
-        type="button"
-        data-action={`coupon-${variant}`}
-        onClick={toggle}
-        className="rounded border border-neutral-300 px-2 py-1 text-xs hover:bg-neutral-100 dark:border-neutral-700 dark:hover:bg-neutral-900"
-      >
-        {open ? "닫고 처음부터" : "쿠폰 위젯 열기"}
-      </button>
-      <div className="min-h-[68px]">
+    <LiveDemo
+      title={VARIANT_LABEL[variant]}
+      task="'쿠폰 위젯 열기'를 눌러 보세요. 위젯이 처음부터 꾸며진 모습으로 나타나는지, 스타일 없는 모습이 먼저 보이는지 보세요."
+    >
+      <div>
+        <DemoButton variant={open ? "outline" : "primary"} data-action={`coupon-${variant}`} onClick={toggle}>
+          {open ? "닫고 처음부터" : "쿠폰 위젯 열기"}
+        </DemoButton>
+      </div>
+      <div className="min-h-[90px]">
         {open && (
           <Suspense fallback={<WidgetFallback />}>
             <CouponWidget href={href} variant={variant} onStyled={onStyled} />
           </Suspense>
         )}
       </div>
-      <dl className="grid grid-cols-2 gap-2 border-t border-neutral-200 pt-2 dark:border-neutral-800">
-        <div>
-          <dt className="text-xs text-neutral-500">
-            <Term description={METRIC.unstyled.description}>{METRIC.unstyled.name}</Term>
-          </dt>
-          <dd data-unstyled={variant} className="font-mono tabular-nums">
-            {metrics ? `${metrics.unstyled}ms` : "-"}
-          </dd>
-        </div>
-        <div>
-          <dt className="text-xs text-neutral-500">
-            <Term description={METRIC.widgetOpen.description}>{METRIC.widgetOpen.name}</Term>
-          </dt>
-          <dd data-open={variant} className="font-mono tabular-nums">
-            {metrics ? `${metrics.open}ms` : "-"}
-          </dd>
-        </div>
-      </dl>
-    </div>
+      <ResultLine>
+        {!metrics ? (
+          <Hint>위젯을 열면 스타일 없이 보인 시간이 여기에 나옵니다.</Hint>
+        ) : metrics.unstyled >= 100 ? (
+          <>
+            스타일이 없는 날것의 위젯이 <Emph tone="bad">{metrics.unstyled}ms 동안 먼저 보인 뒤</Emph> 모양이 바뀌었습니다.
+          </>
+        ) : (
+          <>
+            위젯이 <Emph tone="good">처음부터 스타일이 적용된 모습으로</Emph> 나타났습니다. 버튼을 누르고 {metrics.open}ms 뒤에 보였습니다.
+          </>
+        )}
+      </ResultLine>
+      <StatTiles
+        items={[
+          { metric: "unstyled", value: metrics && `${metrics.unstyled}ms`, attr: { "data-unstyled": variant }, tone: metrics ? (metrics.unstyled >= 100 ? "bad" : "good") : undefined },
+          { metric: "widgetOpen", value: metrics && `${metrics.open}ms`, attr: { "data-open": variant } },
+        ]}
+      />
+    </LiveDemo>
   );
 }

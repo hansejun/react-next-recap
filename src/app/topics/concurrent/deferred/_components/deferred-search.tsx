@@ -1,6 +1,7 @@
 "use client";
 
 import { useDeferredValue, useState } from "react";
+import { LiveDemo } from "@/components/live-demo";
 import { HeavyList } from "../../_components/heavy-list";
 import { InputMetrics } from "../../_components/input-metrics";
 
@@ -13,15 +14,18 @@ export function DeferredSearch() {
   const isStale = query !== deferredQuery;
 
   return (
-    <div className="space-y-4">
-      <InputMetrics />
+    <LiveDemo
+      title="useDeferredValue 사용"
+      task="같은 'abcdef'를 빠르게 타이핑해 보세요. 이번에는 글자가 바로 따라오고 목록이 조금 뒤에 바뀝니다."
+    >
       <input
         value={query}
         onChange={(e) => setQuery(e.target.value)}
         placeholder="빠르게 타이핑해 보세요"
-        className="w-full rounded-md border border-neutral-300 bg-transparent px-3 py-2 outline-none focus:border-neutral-500 dark:border-neutral-700"
+        aria-label="검색어"
+        className="h-10 w-full rounded-md border-2 border-foreground bg-transparent px-3 text-sm outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground"
       />
-      <dl className="grid grid-cols-2 gap-2 font-mono text-xs text-neutral-500">
+      <dl className="grid gap-2 font-mono text-sm sm:grid-cols-2 text-neutral-600 dark:text-neutral-400">
         <div>
           query: <span className="text-foreground">&quot;{query}&quot;</span>
         </div>
@@ -30,13 +34,14 @@ export function DeferredSearch() {
         </div>
       </dl>
       <div
-        className={`rounded-md border border-neutral-200 transition-opacity dark:border-neutral-800 ${
+        className={`h-64 overflow-y-auto rounded-md border border-neutral-300 transition-opacity dark:border-neutral-700 ${
           isStale ? "opacity-50" : ""
         }`}
       >
         {/* HeavyList는 memo 되어 있어 긴급 렌더링에서는 이전 deferredQuery로 건너뛴다 */}
         <HeavyList query={deferredQuery} />
       </div>
-    </div>
+      <InputMetrics />
+    </LiveDemo>
   );
 }

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useLayoutEffect, useState } from "react";
+import { DEMO_TONE, DemoButton, DemoResult, LiveDemo } from "@/components/live-demo";
 import { Term } from "@/components/term";
 import { getTotal, useCart } from "./cart-reducer";
 import { METRIC } from "./metrics";
@@ -40,9 +41,6 @@ function useCommitTracker(variant: Variant) {
   });
 }
 
-const stepButton =
-  "rounded border border-neutral-300 px-2 py-0.5 text-xs hover:bg-neutral-100 disabled:opacity-40 dark:border-neutral-700 dark:hover:bg-neutral-900";
-
 /** 수량 +/- 버튼. 첫 클릭부터 지표를 센다 */
 function QuantityStepper({ variant, qty, onChange }: { variant: Variant; qty: number; onChange: (next: number) => void }) {
   const change = (next: number) => {
@@ -52,15 +50,21 @@ function QuantityStepper({ variant, qty, onChange }: { variant: Variant; qty: nu
   };
   return (
     <div className="flex items-center gap-2 text-sm">
-      <button type="button" disabled={qty <= 1} onClick={() => change(qty - 1)} className={stepButton}>
+      <DemoButton disabled={qty <= 1} onClick={() => change(qty - 1)} aria-label="수량 줄이기" className="w-9 justify-center px-0">
         −
-      </button>
-      <span data-qty-view={`picker-${variant}`} className="w-6 text-center font-mono tabular-nums">
+      </DemoButton>
+      <span data-qty-view={`picker-${variant}`} className="w-8 text-center font-mono text-base font-semibold tabular-nums">
         {qty}
       </span>
-      <button type="button" data-action={`qty-plus-${variant}`} onClick={() => change(qty + 1)} className={stepButton}>
+      <DemoButton
+        variant="primary"
+        data-action={`qty-plus-${variant}`}
+        onClick={() => change(qty + 1)}
+        aria-label="수량 늘리기"
+        className="w-9 justify-center px-0"
+      >
         +
-      </button>
+      </DemoButton>
     </div>
   );
 }
@@ -69,7 +73,7 @@ function SummaryView({ variant, qty }: { variant: Variant; qty: number }) {
   useCommitTracker(variant);
   return (
     <p className="text-sm">
-      주문 요약: <span data-qty-view={`summary-${variant}`}>{qty}</span>개 · {(qty * PRICE).toLocaleString()}원
+      <span className="font-semibold">주문 요약(사이드바)</span>: <span data-qty-view={`summary-${variant}`}>{qty}</span>개 · {(qty * PRICE).toLocaleString()}원
     </p>
   );
 }
@@ -98,6 +102,7 @@ function BadCart() {
   const [summaryQty, setSummaryQty] = useState(1);
   return (
     <div className="space-y-2">
+      <p className="text-xs text-neutral-600 dark:text-neutral-400">수량 선택기(상품 목록)</p>
       <BadPicker onChange={setSummaryQty} />
       <BadSummary qty={summaryQty} />
     </div>
@@ -115,9 +120,10 @@ function GoodCart() {
   const item = state.items[0];
   return (
     <div className="space-y-2">
+      <p className="text-xs text-neutral-600 dark:text-neutral-400">수량 선택기(상품 목록)</p>
       <GoodPicker qty={item.quantity} onChange={(next) => setQuantity(item.id, next)} />
       <SummaryView variant="good" qty={item.quantity} />
-      <p className="text-xs text-neutral-500">합계 {getTotal(state).toLocaleString()}원</p>
+      <p className="text-xs text-neutral-600 dark:text-neutral-400">합계 {getTotal(state).toLocaleString()}원</p>
     </div>
   );
 }
@@ -136,45 +142,62 @@ function VariantStats({ variant }: { variant: Variant }) {
 
   const perClick = values.clicks > 0 ? (values.commits / values.clicks).toFixed(1) : "-";
 
+  const broken = values.mismatched > 0 || values.commits > values.clicks;
   return (
-    <dl className="grid grid-cols-3 gap-2 border-t border-neutral-200 pt-2 dark:border-neutral-800">
-      <div>
-        <dt className="text-xs text-neutral-500">
-          클릭 수 / 커밋 수
-        </dt>
-        <dd className="font-mono tabular-nums">
-          <span data-stat={`clicks-${variant}`}>{values.clicks}</span> /{" "}
-          <span data-stat={`commits-${variant}`}>{values.commits}</span>
-        </dd>
-      </div>
-      <div>
-        <dt className="text-xs text-neutral-500">
-          <Term description={METRIC.commitsPerClick.description}>{METRIC.commitsPerClick.name}</Term>
-        </dt>
-        <dd data-stat={`per-click-${variant}`} className="font-mono tabular-nums">
-          {perClick}
-        </dd>
-      </div>
-      <div>
-        <dt className="text-xs text-neutral-500">
-          <Term description={METRIC.mismatchedCommits.description}>{METRIC.mismatchedCommits.name}</Term>
-        </dt>
-        <dd
-          data-stat={`mismatched-${variant}`}
-          className={`font-mono tabular-nums ${values.mismatched > 0 ? "text-rose-600 dark:text-rose-400" : ""}`}
-        >
-          {values.mismatched}
-        </dd>
-      </div>
-    </dl>
+    <div className="space-y-3">
+      <DemoResult className="min-h-[6.5rem]">
+        {values.clicks === 0 ? (
+          <p>+를 눌러 보세요. 클릭 한 번에 화면이 몇 번 갱신되는지, 두 영역의 수량이 어긋나는지 여기에 알려 줍니다.</p>
+        ) : broken ? (
+          <p>
+            <span className={`mr-2 rounded px-1.5 py-0.5 text-xs font-semibold ${DEMO_TONE.bad.pill}`}>여러 번 갱신됨</span>
+            클릭 {values.clicks}번에 커밋이 {values.commits}번 일어났고, 그중 {values.mismatched}번은 선택기와 요약의 수량이 서로
+            달랐습니다.
+          </p>
+        ) : (
+          <p>
+            <span className={`mr-2 rounded px-1.5 py-0.5 text-xs font-semibold ${DEMO_TONE.good.pill}`}>한 번에 갱신됨</span>
+            클릭 {values.clicks}번에 커밋 {values.commits}번이고, 두 영역의 수량이 어긋난 순간이 없었습니다.
+          </p>
+        )}
+      </DemoResult>
+      <dl className="grid grid-cols-3 gap-2">
+        <div>
+          <dt className="text-xs text-neutral-600 dark:text-neutral-400">클릭 수 / 커밋 수</dt>
+          <dd className="font-mono text-base font-semibold tabular-nums">
+            <span data-stat={`clicks-${variant}`}>{values.clicks}</span> /{" "}
+            <span data-stat={`commits-${variant}`}>{values.commits}</span>
+          </dd>
+        </div>
+        <div>
+          <dt className="text-xs text-neutral-600 dark:text-neutral-400">
+            <Term description={METRIC.commitsPerClick.description}>{METRIC.commitsPerClick.name}</Term>
+          </dt>
+          <dd data-stat={`per-click-${variant}`} className="font-mono text-base font-semibold tabular-nums">
+            {perClick}
+          </dd>
+        </div>
+        <div>
+          <dt className="text-xs text-neutral-600 dark:text-neutral-400">
+            <Term description={METRIC.mismatchedCommits.description}>{METRIC.mismatchedCommits.name}</Term>
+          </dt>
+          <dd
+            data-stat={`mismatched-${variant}`}
+            className={`font-mono text-base font-semibold tabular-nums ${values.mismatched > 0 ? "text-rose-600 dark:text-rose-400" : ""}`}
+          >
+            {values.mismatched}
+          </dd>
+        </div>
+      </dl>
+    </div>
   );
 }
 
 function VariantPanel({ variant }: { variant: Variant }) {
   return (
-    <div className="space-y-3 rounded-md border border-neutral-200 p-3 dark:border-neutral-800">
-      <p className="font-mono text-xs text-neutral-500">{VARIANT_LABEL[variant]}</p>
-      <p className="text-xs text-neutral-500">원두 1kg · 12,000원</p>
+    <div className="space-y-3 rounded-md border border-neutral-300 p-3 dark:border-neutral-700">
+      <p className="text-sm font-semibold">{VARIANT_LABEL[variant]}</p>
+      <p className="text-xs text-neutral-600 dark:text-neutral-400">원두 1kg · 12,000원</p>
       {variant === "bad" ? <BadCart /> : <GoodCart />}
       <VariantStats variant={variant} />
     </div>
@@ -184,10 +207,15 @@ function VariantPanel({ variant }: { variant: Variant }) {
 /** 수량 선택기와 주문 요약이 같은 수량을 보여 주는 방식을 비교한다 */
 export function CartSyncDemo({ variants }: { variants: Variant[] }) {
   return (
-    <div className={`grid gap-3 ${variants.length > 1 ? "sm:grid-cols-2" : ""}`}>
-      {variants.map((variant) => (
-        <VariantPanel key={variant} variant={variant} />
-      ))}
-    </div>
+    <LiveDemo
+      title="수량 선택기와 주문 요약"
+      task="+를 눌러 수량을 올려 보세요. 클릭 한 번에 화면이 몇 번 갱신되는지, 선택기와 요약의 수량이 어긋나는지 아래 결과 칸에 표시됩니다."
+    >
+      <div className={`grid gap-3 ${variants.length > 1 ? "sm:grid-cols-2" : ""}`}>
+        {variants.map((variant) => (
+          <VariantPanel key={variant} variant={variant} />
+        ))}
+      </div>
+    </LiveDemo>
   );
 }

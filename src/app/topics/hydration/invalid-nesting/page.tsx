@@ -61,7 +61,12 @@ export default function InvalidNestingPage() {
           ). 이 경우 대조 대상 DOM이 파서 때문에 이미 다른 모양이다. 아래가 이 카드다. &quot;구조가 달라진
           요소&quot;는 하이드레이션 전에 인라인 스크립트가 센 값이다.
         </p>
-        <DemoFrame items={[{ path: "invalid-nesting/bad", label: "개선 전" }]} extra={EXTRA} height={230} />
+        <DemoFrame
+          items={[{ path: "invalid-nesting/bad", label: "개선 전" }]}
+          task="다시 불러오기를 누르고 오류 건수와 구조가 달라진 요소의 수를 보세요."
+          extra={EXTRA}
+          height={230}
+        />
         <p>사용자와 개발자가 겪는 증상은 다음과 같다.</p>
         <ul className="list-disc space-y-1 pl-5">
           <li>
@@ -155,6 +160,7 @@ export default function InvalidNestingPage() {
           <code>{"<tr>"}</code>을 둔 표, 오른쪽은 <code>{"<ul>"}</code> 안에 <code>{"<div>"}</code>를 둔 목록이다.
         </p>
         <DemoFrame
+          task="다시 불러오기를 누르고 두 페이지의 오류 건수와 구조가 달라진 요소의 수를 보세요."
           items={[
             { path: "invalid-nesting/table-bad", label: "tbody 생략" },
             { path: "invalid-nesting/list-div", label: "ul 안의 div" },
@@ -198,6 +204,7 @@ export default function InvalidNestingPage() {
 </section>
 `}</CodeBlock>
         <DemoFrame
+          task="다시 불러오기를 누르고 개선 전과 후의 오류 건수, 구조가 달라진 요소의 수를 비교해 보세요."
           items={[
             { path: "invalid-nesting/bad", label: "개선 전" },
             { path: "invalid-nesting/good", label: "개선 후" },

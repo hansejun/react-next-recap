@@ -9,7 +9,7 @@ import {
   type Metric,
 } from "@/components/post";
 import { MEASURED, METRIC } from "./_components/metrics";
-import { LiveDemo } from "./_components/live-demo";
+import { ScenarioDemo } from "./_components/live-demo";
 import { PreviewGallery } from "./_components/preview-gallery";
 import { StructureDiagram } from "./_components/structure-diagram";
 
@@ -66,7 +66,7 @@ export default function PresentationalContainerPage() {
         <p>
           팀원 목록 컴포넌트 하나가 조회, 로딩·에러 state, 필터 state, 마크업을 모두 가진다. 동작에는 문제가
           없다. 그런데 이 컴포넌트의 &quot;에러 화면&quot;이나 &quot;빈 목록 화면&quot;을 디자인 확인용으로
-          띄우려면 네트워크를 그 상태로 만드는 수밖에 없다. 아래 갤러리의 첫 탭에서 상태 하나를 볼 때마다 실제
+          띄우려면 네트워크를 그 상태로 만드는 수밖에 없다. 아래 갤러리에서 실패 같은 상태를 하나 볼 때마다 실제
           (가짜) 호출이 일어나는 것을 확인해 보자.
         </p>
         <CodeBlock title="presentational-container/_components/bad-team-list.tsx">{`
@@ -134,7 +134,7 @@ return <TeamMemberList status={status} members={members} filter={filter} onFilte
           갤러리의 두 번째 탭이 이 구조다. 네 상태가 호출 없이 한꺼번에 렌더된다. 아래는 훅과 화면을 이어 붙인
           실제 동작이다. 서버 응답을 바꿔도 화면 컴포넌트는 그대로다.
         </p>
-        <LiveDemo />
+        <ScenarioDemo />
         <p>
           <strong>RSC 버전</strong>은 Container 역할을 서버 컴포넌트가 한다. 데이터는 서버에서 받아 넘기고, 필터
           같은 상호작용만 클라이언트 컴포넌트가 가진다.

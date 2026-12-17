@@ -22,7 +22,7 @@ export default function RenderingCsrPage() {
           눌러 보자. 로컬에서는 JS가 거의 즉시 내려오므로, 개발자 도구의 Network 탭에서 속도를 Slow 4G로 제한하면
           빈 화면이 뚜렷하게 보인다.
         </p>
-        <DemoFrame variants={["csr"]} />
+        <DemoFrame variants={["csr"]} task="다시 불러오기를 누르고, 내용이 나타나기까지 화면이 얼마나 비어 있는지 보세요." />
         <p>브라우저에서는 다음 순서로 일이 일어난다.</p>
         <ol className="list-decimal space-y-1 pl-5">
           <li>
@@ -106,7 +106,10 @@ export function ClientProduct() {
           <li>effect가 실행되어 데이터를 요청하고, 응답이 오면 스켈레톤을 실제 내용으로 바꾼다.</li>
         </ol>
         <p>두 방식을 나란히 놓았다.</p>
-        <DemoFrame variants={["csr", "csrShell"]} />
+        <DemoFrame
+          variants={["csr", "csrShell"]}
+          task="다시 불러오기를 눌러 두 페이지를 비교해 보세요. 빈 화면을 본 시간이 어느 쪽이 짧은지 보세요."
+        />
         <Callout title="서버와 브라우저의 첫 렌더 결과가 같아야 한다">
           하이드레이션은 서버가 만든 HTML과 브라우저의 첫 렌더 결과가 같다고 가정한다. 초기 렌더에서{" "}
           <code>window</code>, <code>localStorage</code>, 현재 시각처럼 브라우저에만 있는 값을 읽으면 둘이 달라져

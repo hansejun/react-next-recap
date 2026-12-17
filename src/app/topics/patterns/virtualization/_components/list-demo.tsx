@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef, useState, type CSSProperties } from "react";
+import { DEMO_TONE, DemoButton, DemoResult, LiveDemo } from "@/components/live-demo";
 import { Term } from "@/components/term";
 import { METRIC, type Mode } from "./metrics";
 import { useListMetrics, type ListValues } from "./use-list-metrics";
@@ -22,7 +23,7 @@ function LogRow({ index, style }: { index: number; style?: CSSProperties }) {
       style={style}
       className="flex h-8 items-center gap-3 border-b border-neutral-100 px-3 text-xs dark:border-neutral-900"
     >
-      <span className="w-14 font-mono text-neutral-400">#{index + 1}</span>
+      <span className="w-14 font-mono text-neutral-500">#{index + 1}</span>
       <span className="flex-1 truncate">request handled in {(index % 97) + 3}ms</span>
       <span
         className={`rounded px-1.5 font-mono text-[10px] ${
@@ -44,7 +45,7 @@ function AllRows({ count, scrollRef }: { count: number; scrollRef: React.RefObje
       ref={scrollRef}
       data-scroll="all"
       style={{ height: VIEWPORT_HEIGHT }}
-      className="overflow-y-auto rounded border border-neutral-200 dark:border-neutral-800"
+      className="overflow-y-auto rounded border border-neutral-300 dark:border-neutral-700"
     >
       {Array.from({ length: count }, (_, i) => (
         <LogRow key={i} index={i} />
@@ -68,7 +69,7 @@ function VirtualRows({ count, scrollRef }: { count: number; scrollRef: React.Ref
         ref={scrollRef}
         data-scroll="virtual"
         style={{ height: VIEWPORT_HEIGHT }}
-        className="min-w-0 flex-1 overflow-y-auto rounded border border-neutral-200 dark:border-neutral-800"
+        className="min-w-0 flex-1 overflow-y-auto rounded border border-neutral-300 dark:border-neutral-700"
       >
         {/* 전체 높이를 가진 빈 공간. 스크롤바 길이를 만든다 */}
         <div style={{ height: totalHeight, position: "relative" }}>
@@ -128,13 +129,13 @@ function Minimap({
       </div>
       <dl className="space-y-1 font-mono text-[11px] leading-4">
         <div>
-          <dt className="text-sky-600 dark:text-sky-400">보이는 행</dt>
+          <dt className="text-sky-700 dark:text-sky-400">보이는 행</dt>
           <dd data-stat="range-visible">
             #{first + 1}–#{last}
           </dd>
         </div>
         <div>
-          <dt className="text-emerald-600 dark:text-emerald-400">DOM에 있는 행</dt>
+          <dt className="text-emerald-700 dark:text-emerald-400">DOM에 있는 행</dt>
           <dd data-stat="range-rendered">
             #{start + 1}–#{end} ({end - start}개)
           </dd>
@@ -160,12 +161,12 @@ function Stat({
 }) {
   return (
     <div>
-      <dt className="text-xs text-neutral-500">
+      <dt className="text-xs text-neutral-600 dark:text-neutral-400">
         <Term description={metric.description} align={align}>
           {metric.name}
         </Term>
       </dt>
-      <dd data-stat={`${id}-${mode}`} className="font-mono tabular-nums">
+      <dd data-stat={`${id}-${mode}`} className="font-mono text-base font-semibold tabular-nums">
         {value}
       </dd>
     </div>
@@ -174,7 +175,7 @@ function Stat({
 
 function MetricsPanel({ mode, values }: { mode: Mode; values: ListValues }) {
   return (
-    <dl className="grid grid-cols-2 gap-3 border-t border-neutral-200 pt-3 sm:grid-cols-5 dark:border-neutral-800">
+    <dl className="grid grid-cols-2 gap-3 sm:grid-cols-5">
       <Stat mode={mode} id="domRows" metric={METRIC.domRows} value={String(values.rows)} />
       <Stat mode={mode} id="domNodes" metric={METRIC.domNodes} value={String(values.nodes)} />
       <Stat
@@ -195,16 +196,58 @@ function MetricsPanel({ mode, values }: { mode: Mode; values: ListValues }) {
   );
 }
 
+function ListResult({ mode, count, touched, values }: { mode: Mode; count: number; touched: boolean; values: ListValues }) {
+  const big = count >= 10000;
+  return (
+    <DemoResult className="min-h-[6rem]">
+      {!touched ? (
+        <p>
+          지금은 {count.toLocaleString()}행입니다. 행 수를 <strong>10,000</strong>으로 바꾸면 DOM과 렌더 시간이 어떻게 달라지는지 여기에
+          알려 줍니다.
+        </p>
+      ) : (
+        <p>
+          <span
+            className={`mr-2 rounded px-1.5 py-0.5 text-xs font-semibold ${
+              mode === "all" ? (big ? DEMO_TONE.bad.pill : DEMO_TONE.neutral.pill) : DEMO_TONE.good.pill
+            }`}
+          >
+            {mode === "all" ? "행 수에 비례" : "행 수와 무관"}
+          </span>
+          {count.toLocaleString()}행 중 DOM에 만든 행은 {values.rows.toLocaleString()}개, DOM 노드는 {values.nodes.toLocaleString()}개입니다.
+          {" "}행 수를 바꾼 순간 가장 길게 메인 스레드를 막은 시간은 {values.longTaskMax.toFixed(0)}ms입니다.
+        </p>
+      )}
+    </DemoResult>
+  );
+}
+
 /** 행 수를 바꿔 가며 전부 렌더(all)와 가상화(virtual)의 비용을 비교하는 데모 */
 export function ListDemo({ mode }: { mode: Mode }) {
   const [count, setCount] = useState(COUNTS[0]);
+  const [touched, setTouched] = useState(false);
   const scrollRef = useRef<HTMLDivElement>(null);
   const { values, begin, reset } = useListMetrics(scrollRef, count);
 
   return (
-    <div className="space-y-3 rounded-md border border-neutral-200 p-3 dark:border-neutral-800">
-      <div className="flex flex-wrap items-center gap-2 text-xs">
-        <label className="flex items-center gap-2 text-neutral-500">
+    <LiveDemo
+      title={mode === "all" ? "모든 행을 DOM에 렌더" : "보이는 행 + overscan만 렌더"}
+      task={
+        <>
+          <strong>행 수</strong>를 10,000으로 바꾸고 목록을 스크롤해 보세요.{" "}
+          {mode === "all"
+            ? "바꾸는 순간 DOM이 얼마나 늘고 메인 스레드가 얼마나 막히는지 결과 칸에서 확인합니다."
+            : "DOM의 행이 몇 개인지 미니맵과 결과 칸에서 확인합니다."}
+        </>
+      }
+      action={
+        <DemoButton variant="quiet" data-action={`reset-${mode}`} onClick={reset}>
+          Long Task 초기화
+        </DemoButton>
+      }
+    >
+      <div className="flex flex-wrap items-center gap-2">
+        <label className="flex items-center gap-2 text-sm font-medium">
           행 수
           <select
             data-action={`count-${mode}`}
@@ -214,8 +257,9 @@ export function ListDemo({ mode }: { mode: Mode }) {
               begin(e.timeStamp);
               if (scrollRef.current) scrollRef.current.scrollTop = 0;
               setCount(Number(e.target.value));
+              setTouched(true);
             }}
-            className="rounded border border-neutral-300 bg-transparent px-2 py-1 text-foreground dark:border-neutral-700"
+            className="h-9 rounded-md border-2 border-foreground bg-background px-2 text-sm text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground"
           >
             {COUNTS.map((n) => (
               <option key={n} value={n}>
@@ -224,24 +268,14 @@ export function ListDemo({ mode }: { mode: Mode }) {
             ))}
           </select>
         </label>
-        <button
-          type="button"
-          data-action={`reset-${mode}`}
-          onClick={reset}
-          className="rounded border border-neutral-300 px-2 py-1 text-xs hover:bg-neutral-100 dark:border-neutral-700 dark:hover:bg-neutral-900"
-        >
-          Long Task 초기화
-        </button>
-        <span className="text-neutral-500">
-          {mode === "all" ? "모든 행을 DOM에 렌더" : "보이는 행 + overscan만 렌더"}
-        </span>
       </div>
       {mode === "all" ? (
         <AllRows count={count} scrollRef={scrollRef} />
       ) : (
         <VirtualRows count={count} scrollRef={scrollRef} />
       )}
+      <ListResult mode={mode} count={count} touched={touched} values={values} />
       <MetricsPanel mode={mode} values={values} />
-    </div>
+    </LiveDemo>
   );
 }

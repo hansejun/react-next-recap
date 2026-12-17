@@ -1,7 +1,11 @@
 import Link from "next/link";
-import { Callout, CodeBlock, PostHeader, Section } from "@/components/post";
+import { Callout, CodeBlock, PostHeader, Section, SubSection } from "@/components/post";
 import { Term } from "@/components/term";
 import { StoreFlowDiagram } from "./_components/store-flow-diagram";
+import { TearingDiagram } from "./_components/tearing-diagram";
+import { MEASURED } from "./tearing/_components/metrics";
+
+const TEARING_LINK = "/topics/use-sync-external-store/tearing";
 
 const thead = "border-b border-neutral-300 text-xs text-neutral-500 dark:border-neutral-700";
 const tbody = "divide-y divide-neutral-200 dark:divide-neutral-800";
@@ -98,12 +102,14 @@ export default function UseSyncExternalStoreOverviewPage() {
             <Term description="한 번의 렌더 결과 안에서 같은 출처의 값이 컴포넌트마다 다르게 보이는 현상. 화면이 '찢어진' 것처럼 보인다고 해서 붙은 이름이다.">
               tearing
             </Term>
-            이라고 한다.
+            이라고 한다.{" "}
+            <Link href={TEARING_LINK} className="underline underline-offset-4">
+              10.2
+            </Link>
           </li>
         </ul>
         <p>
-          React state는 React가 직접 관리하므로 이런 일이 없다. 외부 값에도 같은 보장을 주려고 React 18에 추가된 것이
-          이 훅이다. 원래는 상태 관리 라이브러리를 위한 저수준 API지만, 브라우저 API를 구독할 때도 그대로 쓸 수 있다.
+          외부 값에도 React state와 같은 보장을 주려고 React 18에 추가된 것이 이 훅이다. 원래는 상태 관리 라이브러리를 위한 저수준 API지만, 브라우저 API를 구독할 때도 그대로 쓸 수 있다.
         </p>
       </Section>
 
@@ -130,6 +136,45 @@ export function useOnlineStatus() {
   );
 }
 `}</CodeBlock>
+      </Section>
+
+      <Section title="tearing: 한 화면에 서로 다른 값이 섞이는 문제">
+        <p>
+          tearing은 이 훅 때문에 생기는 문제가 아니다. 동시성 렌더 중에 외부 값을 직접 읽거나{" "}
+          <code>useState</code>와 <code>useEffect</code>로 구독할 때 생기고, 이 훅이 막아 준다.
+        </p>
+        <SubSection title="왜 생기나">
+          <p>
+            동시성 렌더는 작업 사이사이에 브라우저에 양보한다. 그 사이에 타이머나 이벤트가 스토어를 바꾸면, 이미 그린
+            컴포넌트는 옛 값을, 아직 그리지 않은 컴포넌트는 새 값을 읽는다. 한 번의 렌더 결과 안에 두 값이 섞인다.
+          </p>
+        </SubSection>
+        <TearingDiagram />
+        <SubSection title="어떻게 막나">
+          <p>
+            훅은 렌더 중에 읽은 스냅샷을 기록해 두고, 커밋하기 직전에 현재 <code>getSnapshot()</code>과 다시 비교한다.
+            하나라도 다르면 그 렌더를 버리고 양보 없이 처음부터 다시 렌더한다. 양보가 없으니 그동안 스토어가 바뀔 수
+            없다.
+          </p>
+        </SubSection>
+        <SubSection title="대가">
+          <p>
+            다시 하는 렌더는 메인 스레드를 막는다. 10.2의 측정에서 찢어진 커밋은 {MEASURED.bad.torn}에서{" "}
+            {MEASURED.good.torn}로 사라졌지만, 커밋까지 걸린 시간은 {MEASURED.bad.commitTime}에서{" "}
+            {MEASURED.good.commitTime}로 늘었다.
+          </p>
+        </SubSection>
+        <p>
+          직접 재현해 보는 데모는{" "}
+          <Link href={TEARING_LINK} className="underline underline-offset-4">
+            10.2 동시성 렌더와 tearing
+          </Link>
+          에, 트랜지션과 함께 쓸 때의 한계는{" "}
+          <Link href="/topics/use-sync-external-store/transition-limit" className="underline underline-offset-4">
+            10.6
+          </Link>
+          에 있다.
+        </p>
       </Section>
 
       <Section title="핵심 개념: 세 함수의 계약">

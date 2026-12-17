@@ -6,7 +6,7 @@ function Tree({ title, tone, children }: { title: string; tone: "info" | "bad"; 
       ? "border-rose-300 bg-rose-50 dark:border-rose-900 dark:bg-rose-950/30"
       : "border-sky-300 bg-sky-50 dark:border-sky-900 dark:bg-sky-950/30";
   return (
-    <div className={`rounded-md border p-3 ${color}`}>
+    <div className={`min-w-0 rounded-md border p-3 ${color}`}>
       <p className="mb-2 text-xs font-semibold">{title}</p>
       <pre className="overflow-x-auto font-mono text-xs leading-5">{children}</pre>
     </div>
@@ -16,7 +16,7 @@ function Tree({ title, tone, children }: { title: string; tone: "info" | "bad"; 
 export function ParserDiagram() {
   return (
     <figure className="space-y-2">
-      <div className="grid gap-3 md:grid-cols-[1fr_auto_1fr_auto_1fr] md:items-center">
+      <div className="grid gap-3 md:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)_auto_minmax(0,1fr)] md:items-center">
         <Tree title="1. React가 기대하는 트리 (JSX)" tone="info">
           {`a#card
   h2

@@ -2,6 +2,7 @@
 
 import { useEffect, useEffectEvent, useState, type ReactNode } from "react";
 import { ErrorBoundary, getErrorMessage, type FallbackProps } from "react-error-boundary";
+import { DEMO_TONE, DemoButton } from "@/components/live-demo";
 import { dashboardStats, reportError } from "./dashboard-stats";
 
 interface Recommendation {
@@ -21,13 +22,11 @@ async function fetchRecommendations(broken: boolean): Promise<Recommendation[]> 
 }
 
 const widgetClass = "rounded-md border border-neutral-200 p-3 dark:border-neutral-800";
-const buttonClass =
-  "rounded border border-neutral-300 px-2 py-0.5 text-xs hover:bg-neutral-100 dark:border-neutral-700 dark:hover:bg-neutral-900";
 
 function Widget({ title, action, children }: { title: string; action?: ReactNode; children: ReactNode }) {
   return (
     <section data-widget className={widgetClass}>
-      <div className="mb-2 flex items-center justify-between">
+      <div className="mb-2 flex min-h-9 items-center justify-between gap-2">
         <h4 className="text-sm font-semibold text-foreground">{title}</h4>
         {action}
       </div>
@@ -40,7 +39,7 @@ function Profile() {
   return (
     <Widget title="프로필">
       <p className="text-sm">김리액트</p>
-      <p className="text-xs text-neutral-500">프론트엔드 개발자 · 가입 3년 차</p>
+      <p className="text-xs text-neutral-600 dark:text-neutral-400">프론트엔드 개발자 · 가입 3년 차</p>
     </Widget>
   );
 }
@@ -86,13 +85,14 @@ function Recommendations({ broken }: { broken: boolean }) {
     <Widget
       title="추천 글"
       action={
-        <button type="button" data-action="refresh" onClick={load} className={buttonClass}>
+        // 처음 눌러 볼 버튼: 깨진 응답을 켠 뒤 눌러 에러를 일으킨다
+        <DemoButton variant="primary" data-action="refresh" onClick={load}>
           새로고침
-        </button>
+        </DemoButton>
       }
     >
       {items === null ? (
-        <p className="text-sm text-neutral-500">불러오는 중...</p>
+        <p className="text-sm text-neutral-600 dark:text-neutral-400">불러오는 중...</p>
       ) : (
         <ul className="space-y-1 text-sm">
           {items.map((item) => (
@@ -100,7 +100,7 @@ function Recommendations({ broken }: { broken: boolean }) {
               {item.title}{" "}
               {/* tags가 null이면 여기서 TypeError가 난다 (렌더링 중 에러) */}
               {item.tags.map((tag) => (
-                <span key={tag} className="mr-1 text-xs text-neutral-500">
+                <span key={tag} className="mr-1 text-xs text-neutral-600 dark:text-neutral-400">
                   #{tag}
                 </span>
               ))}
@@ -115,12 +115,15 @@ function Recommendations({ broken }: { broken: boolean }) {
 /** 에러가 난 위젯 자리에 대신 보여 줄 UI */
 function WidgetFallback({ error, resetErrorBoundary }: FallbackProps) {
   return (
-    <section role="alert" data-fallback className={`${widgetClass} border-amber-300 dark:border-amber-800`}>
-      <h4 className="text-sm font-semibold text-foreground">추천 글을 표시하지 못했습니다</h4>
-      <p className="mt-1 break-all font-mono text-xs text-neutral-500">{getErrorMessage(error)}</p>
-      <button type="button" data-action="retry" onClick={resetErrorBoundary} className={`${buttonClass} mt-2`}>
+    <section role="alert" data-fallback className={`rounded-md border p-3 ${DEMO_TONE.bad.card}`}>
+      <h4 className="text-sm font-semibold text-foreground">
+        <span className={`mr-2 rounded px-2 py-0.5 text-xs leading-5 font-medium ${DEMO_TONE.bad.pill}`}>폴백</span>
+        추천 글을 표시하지 못했습니다
+      </h4>
+      <p className="mt-1 break-all font-mono text-xs text-neutral-600 dark:text-neutral-400">{getErrorMessage(error)}</p>
+      <DemoButton data-action="retry" onClick={resetErrorBoundary} className="mt-2">
         다시 시도
-      </button>
+      </DemoButton>
     </section>
   );
 }

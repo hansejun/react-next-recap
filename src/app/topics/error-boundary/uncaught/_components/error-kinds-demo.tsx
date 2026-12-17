@@ -2,6 +2,7 @@
 
 import { useEffect, useState, useTransition, type ReactNode } from "react";
 import { ErrorBoundary, getErrorMessage, useErrorBoundary, type FallbackProps } from "react-error-boundary";
+import { DEMO_TONE, DemoButton, DemoResult, LiveDemo, type DemoTone } from "@/components/live-demo";
 
 type Kind = "render" | "event" | "async";
 type Result = "idle" | "caught" | "missed";
@@ -12,14 +13,19 @@ const KINDS: { kind: Kind; label: string }[] = [
   { kind: "async", label: "비동기 에러" },
 ];
 
-const RESULT_LABEL: Record<Result, string> = {
-  idle: "아직 실행 안 함",
-  caught: "에러 바운더리가 잡음 → 폴백 표시",
-  missed: "바운더리 통과 → 화면 변화 없음 (전역 이벤트로만 감지)",
+// 유형별 상태 표시: 색과 함께 글로도 구분한다
+const RESULT_VIEW: Record<Result, { tone: DemoTone; label: string }> = {
+  idle: { tone: "neutral", label: "아직 실행 안 함" },
+  caught: { tone: "good", label: "잡힘 · 폴백 표시" },
+  missed: { tone: "bad", label: "통과 · 화면 그대로" },
 };
 
-const buttonClass =
-  "rounded border border-neutral-300 px-2 py-1 text-xs hover:bg-neutral-100 disabled:opacity-50 dark:border-neutral-700 dark:hover:bg-neutral-900";
+// 방금 조작의 결과 한 문장 (조작 전에는 무엇을 하면 되는지 알려 준다)
+const RESULT_SENTENCE: Record<Result, string> = {
+  idle: "",
+  caught: "에러 바운더리가 잡아서 폴백이 떴습니다.",
+  missed: "에러는 났지만 바운더리를 그냥 통과해 화면이 그대로입니다. 전역 이벤트로만 감지됩니다.",
+};
 
 // 에러 메시지 앞에 유형을 붙여 두어 어디서 잡혔는지 추적한다
 const createError = (kind: Kind) => new Error(`${kind}: ${KINDS.find((k) => k.kind === kind)?.label}`);
@@ -45,31 +51,27 @@ function UnhandledTriggers() {
   return (
     <div className="flex flex-wrap gap-2">
       {broken && <BrokenView />}
-      <button type="button" data-kind="render" onClick={() => setBroken(true)} className={buttonClass}>
+      <DemoButton variant="primary" data-kind="render" onClick={() => setBroken(true)}>
         렌더링 중 에러
-      </button>
-      <button
-        type="button"
+      </DemoButton>
+      <DemoButton
         data-kind="event"
         onClick={() => {
           // 이벤트 핸들러는 렌더링이 아니므로 에러 바운더리가 모른다
           throw createError("event");
         }}
-        className={buttonClass}
       >
         이벤트 핸들러 에러
-      </button>
-      <button
-        type="button"
+      </DemoButton>
+      <DemoButton
         data-kind="async"
         onClick={async () => {
           // await 뒤의 에러는 React의 호출 스택 밖에서 발생한다
           await saveToServer();
         }}
-        className={buttonClass}
       >
         비동기 에러
-      </button>
+      </DemoButton>
     </div>
   );
 }
@@ -83,11 +85,10 @@ function HandledTriggers() {
   return (
     <div className="flex flex-wrap gap-2">
       {broken && <BrokenView />}
-      <button type="button" data-kind="render" onClick={() => setBroken(true)} className={buttonClass}>
+      <DemoButton variant="primary" data-kind="render" onClick={() => setBroken(true)}>
         렌더링 중 에러
-      </button>
-      <button
-        type="button"
+      </DemoButton>
+      <DemoButton
         data-kind="event"
         onClick={() => {
           try {
@@ -97,12 +98,10 @@ function HandledTriggers() {
             showBoundary(error);
           }
         }}
-        className={buttonClass}
       >
         이벤트 핸들러 에러
-      </button>
-      <button
-        type="button"
+      </DemoButton>
+      <DemoButton
         data-kind="async"
         disabled={isPending}
         onClick={() => {
@@ -111,10 +110,9 @@ function HandledTriggers() {
             await saveToServer();
           });
         }}
-        className={buttonClass}
       >
         {isPending ? "저장 중..." : "비동기 에러"}
-      </button>
+      </DemoButton>
     </div>
   );
 }
@@ -122,10 +120,10 @@ function HandledTriggers() {
 function Fallback({ error, resetErrorBoundary }: FallbackProps) {
   return (
     <div role="alert" data-fallback className="flex flex-wrap items-center gap-3 text-sm">
-      <span className="text-amber-700 dark:text-amber-400">폴백 UI: {getErrorMessage(error)}</span>
-      <button type="button" data-action="reset" onClick={resetErrorBoundary} className={buttonClass}>
+      <span className="text-neutral-800 dark:text-neutral-200">폴백 UI: {getErrorMessage(error)}</span>
+      <DemoButton data-action="reset" onClick={resetErrorBoundary}>
         되돌리기
-      </button>
+      </DemoButton>
     </div>
   );
 }
@@ -136,10 +134,16 @@ function Fallback({ error, resetErrorBoundary }: FallbackProps) {
  */
 export function ErrorKindsDemo({ handled }: { handled: boolean }) {
   const [results, setResults] = useState<Record<Kind, Result>>({ render: "idle", event: "idle", async: "idle" });
+  // 가장 최근에 일어난 일: 결과 문장에 쓴다
+  const [last, setLast] = useState<{ kind: Kind; result: Result } | null>(null);
+  // key를 바꿔 에러 바운더리를 처음 상태로 되돌린다
+  const [resetKey, setResetKey] = useState(0);
 
   const record = (error: unknown, result: Result) => {
     const kind = kindOf(error);
-    if (kind) setResults((prev) => ({ ...prev, [kind]: result }));
+    if (!kind) return;
+    setResults((prev) => ({ ...prev, [kind]: result }));
+    setLast({ kind, result });
   };
 
   // 에러 바운더리를 통과한 에러는 전역 이벤트로만 관찰할 수 있다
@@ -154,33 +158,54 @@ export function ErrorKindsDemo({ handled }: { handled: boolean }) {
     };
   }, []);
 
+  const lastLabel = last ? KINDS.find((k) => k.kind === last.kind)?.label : null;
+
   return (
-    <div className="space-y-3 rounded-md border border-neutral-200 p-4 dark:border-neutral-800">
-      <div className="flex min-h-8 items-center">
-        <ErrorBoundary FallbackComponent={Fallback} onError={(error) => record(error, "caught")}>
+    <LiveDemo
+      title={handled ? "showBoundary와 트랜지션으로 넘긴 경우" : "에러를 그냥 던진 경우"}
+      task="세 버튼을 위에서부터 하나씩 눌러, 어느 에러를 에러 바운더리가 잡는지 보세요. 폴백이 뜨면 되돌리기를 누르고 다음 버튼을 누릅니다."
+      action={
+        <DemoButton
+          variant="quiet"
+          onClick={() => {
+            setResults({ render: "idle", event: "idle", async: "idle" });
+            setLast(null);
+            setResetKey((key) => key + 1);
+          }}
+        >
+          처음으로
+        </DemoButton>
+      }
+    >
+      <div className="flex min-h-[5.5rem] items-center sm:min-h-9">
+        <ErrorBoundary
+          key={resetKey}
+          FallbackComponent={Fallback}
+          onError={(error) => record(error, "caught")}
+        >
           {handled ? <HandledTriggers /> : <UnhandledTriggers />}
         </ErrorBoundary>
       </div>
-      <dl className="space-y-1 border-t border-neutral-200 pt-3 text-xs dark:border-neutral-800">
+      {/* 유형별 결과는 버튼 바로 아래에 모아 둔다 */}
+      <dl className="space-y-2">
         {KINDS.map(({ kind, label }) => (
-          <div key={kind} className="flex gap-2">
-            <dt className="w-32 shrink-0 text-neutral-500">{label}</dt>
+          <div key={kind} className="flex items-center gap-3 text-sm">
+            <dt className="w-36 shrink-0 sm:w-40 text-neutral-700 dark:text-neutral-300">{label}</dt>
             <dd
               data-result={kind}
               data-value={results[kind]}
-              className={
-                results[kind] === "caught"
-                  ? "text-emerald-700 dark:text-emerald-400"
-                  : results[kind] === "missed"
-                    ? "text-rose-600 dark:text-rose-400"
-                    : "text-neutral-400"
-              }
+              className={`whitespace-nowrap rounded px-2 py-0.5 text-xs leading-5 font-medium ${DEMO_TONE[RESULT_VIEW[results[kind]].tone].pill}`}
             >
-              {RESULT_LABEL[results[kind]]}
+              {RESULT_VIEW[results[kind]].label}
             </dd>
           </div>
         ))}
       </dl>
-    </div>
+      <DemoResult className="min-h-[7rem] sm:min-h-[3.5rem]">
+        {last && lastLabel
+          ? `${lastLabel}: ${RESULT_SENTENCE[last.result]}`
+          : "버튼을 눌러 보세요. 어떤 에러를 바운더리가 잡았는지 여기에 한 문장으로 알려 줍니다."}
+      </DemoResult>
+    </LiveDemo>
   );
 }

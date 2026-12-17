@@ -98,8 +98,8 @@ export function HeaderSearchBad() {
           </li>
         </ul>
         <p>
-          헤더 검색창에 <code>coffee grinder</code>를 빠르게 입력해 보자. 입력을 끝내고 잠시 뒤 결과 문구의 검색어가
-          입력창과 달라져 있다.
+          아래 데모의 헤더 검색창에 <code>coffee grinder</code>를 빠르게 입력해 보자. 입력을 끝내고 잠시 뒤 결과 문구의 검색어가
+          입력창과 달라져 있고, 데모 아래 결과 칸에 빨간 표시가 뜬다.
         </p>
         <SearchLab variant="bad" />
       </Section>
