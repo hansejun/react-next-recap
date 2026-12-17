@@ -118,6 +118,18 @@ React 밖에서 바뀌는 값을 안전하게 구독하는 훅: 동작 원리, �
 | 10.5 | getSnapshot과 subscribe의 함정 | 매번 새 객체를 돌려주는 getSnapshot, 렌더마다 바뀌는 subscribe, 직접 변경한 스토어가 만드는 버그 | `/topics/use-sync-external-store/snapshot-pitfalls` |
 | 10.6 | 트랜지션과 함께 쓸 때의 한계 | 외부 스토어 업데이트는 startTransition으로 감싸도 긴급 렌더가 되는 이유와 React state를 써야 하는 경우 | `/topics/use-sync-external-store/transition-limit` |
 
+#### 11. 렌더링 사이클
+
+클릭에서 페인트까지, 이벤트 루프·React·브라우저 렌더링을 하나의 흐름으로 이어 보는 다섯 가지 실무 상황 — [`/topics/render-cycle`](src/app/topics/render-cycle/page.tsx)
+
+| 번호 | 글 | 내용 | 경로 |
+| --- | --- | --- | --- |
+| 11.1 | 상태 변경 한 번의 여정 | 메시지를 보내고 바로 스크롤하면 덜 내려가는 문제로, 클릭에서 마이크로태스크·렌더·커밋·페인트까지 이어지는 흐름 따라가기 | `/topics/render-cycle/state-update` |
+| 11.2 | 보이지 않는 로딩 표시 | 무거운 작업 앞의 setLoading(true)가 그려지지 않는 이유와 페인트가 끝날 때까지 양보하는 방법 | `/topics/render-cycle/loading-paint` |
+| 11.3 | startTransition의 흐름 | 무거운 표 렌더를 약 5ms 조각으로 나눠 태스크 사이에 입력과 프레임이 끼어들게 하기 | `/topics/render-cycle/transition` |
+| 11.4 | useLayoutEffect의 흐름 | 크기를 재고 다시 배치하는 팝오버에서 두 렌더 사이의 페인트를 없애 깜빡임 막기 | `/topics/render-cycle/layout-effect` |
+| 11.5 | 무한 렌더링의 고리 | 렌더 중·useLayoutEffect·useEffect의 setState가 만드는 고리가 어디서 닫히고 왜 증상이 다른지 비교 | `/topics/render-cycle/infinite-loop` |
+
 ### JavaScript
 
 #### 07. 제너레이터

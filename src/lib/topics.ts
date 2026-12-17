@@ -363,6 +363,39 @@ export const topics: Topic[] = [
       },
     ],
   },
+  {
+    slug: "render-cycle",
+    title: "렌더링 사이클",
+    description: "클릭에서 페인트까지, 이벤트 루프·React·브라우저 렌더링을 하나의 흐름으로 이어 보는 다섯 가지 실무 상황",
+    category: "react-next",
+    pages: [
+      {
+        slug: "state-update",
+        title: "상태 변경 한 번의 여정",
+        description: "메시지를 보내고 바로 스크롤하면 덜 내려가는 문제로, 클릭에서 마이크로태스크·렌더·커밋·페인트까지 이어지는 흐름 따라가기",
+      },
+      {
+        slug: "loading-paint",
+        title: "보이지 않는 로딩 표시",
+        description: "무거운 작업 앞의 setLoading(true)가 그려지지 않는 이유와 페인트가 끝날 때까지 양보하는 방법",
+      },
+      {
+        slug: "transition",
+        title: "startTransition의 흐름",
+        description: "무거운 표 렌더를 약 5ms 조각으로 나눠 태스크 사이에 입력과 프레임이 끼어들게 하기",
+      },
+      {
+        slug: "layout-effect",
+        title: "useLayoutEffect의 흐름",
+        description: "크기를 재고 다시 배치하는 팝오버에서 두 렌더 사이의 페인트를 없애 깜빡임 막기",
+      },
+      {
+        slug: "infinite-loop",
+        title: "무한 렌더링의 고리",
+        description: "렌더 중·useLayoutEffect·useEffect의 setState가 만드는 고리가 어디서 닫히고 왜 증상이 다른지 비교",
+      },
+    ],
+  },
 ];
 
 // 번호는 그룹과 상관없이 배열 순서로 매긴다. 글 본문이 이 번호(예: 07.1)로 서로를 가리키므로 그룹을 바꿔도 변하지 않는다.
