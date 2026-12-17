@@ -7,6 +7,7 @@ import type { NavGroup } from "./sidebar-nav";
 const navGroups: NavGroup[] = topicGroups.map((group) => ({
   id: group.id,
   label: group.label,
+  href: group.href,
   topics: group.topics.map((topic) => ({
     href: `/topics/${topic.slug}`,
     title: topic.title,
