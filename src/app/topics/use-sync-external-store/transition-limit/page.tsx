@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Callout, CodeBlock, MetricTable, PostFooter, PostHeader, Section, type Metric } from "@/components/post";
+import { Callout, CodeBlock, MetricTable, PostFooter, PostHeader, Section, type Metric, SubSection } from "@/components/post";
 import { Term } from "@/components/term";
 import { InputDemo } from "./_components/input-demo";
 import { MEASURED, METRIC, VARIANT_LABEL } from "./_components/metrics";
@@ -142,20 +142,21 @@ function forceStoreRerender(fiber) {
           렌더 안에서 다시 그려진다. 입력란은 이 렌더가 끝날 때까지 이전 글자로 멈춰 있다.
         </p>
 
-        <h3 className="pt-2 text-base font-semibold">Suspense도 마찬가지다</h3>
-        <p>
-          같은 일이 Suspense에서도 일어난다. 선택된 탭을 스토어에 두고, 패널이 <code>use(fetchTab(tab))</code>로 읽는다.
-          탭을 바꾸는 코드를 <code>startTransition</code>으로 감쌌지만,{" "}
-          <Link href="/topics/suspense/transition" className="underline underline-offset-4">
-            06.4
-          </Link>
-          에서 본 &quot;이전 화면 유지&quot;가 일어나지 않는다. &quot;도구&quot; 탭을 눌러 보자.
-        </p>
-        <SuspenseDemo variant="storeTransition" />
-        <p>
-          긴급 렌더에서 suspend한 컴포넌트는 이미 화면에 있던 경계라도 내용을 숨기고 fallback을 보여 준다. 트랜지션이었다면
-          이전 화면이 남았을 것이다.
-        </p>
+        <SubSection title="Suspense도 마찬가지다">
+          <p>
+            같은 일이 Suspense에서도 일어난다. 선택된 탭을 스토어에 두고, 패널이 <code>use(fetchTab(tab))</code>로 읽는다.
+            탭을 바꾸는 코드를 <code>startTransition</code>으로 감쌌지만,{" "}
+            <Link href="/topics/suspense/transition" className="underline underline-offset-4">
+              06.4
+            </Link>
+            에서 본 &quot;이전 화면 유지&quot;가 일어나지 않는다. &quot;도구&quot; 탭을 눌러 보자.
+          </p>
+          <SuspenseDemo variant="storeTransition" />
+          <p>
+            긴급 렌더에서 suspend한 컴포넌트는 이미 화면에 있던 경계라도 내용을 숨기고 fallback을 보여 준다. 트랜지션이었다면
+            이전 화면이 남았을 것이다.
+          </p>
+        </SubSection>
       </Section>
 
       <Section label="해결" title="우선순위가 필요한 상태는 React가 소유하게 한다">
@@ -164,12 +165,12 @@ function forceStoreRerender(fiber) {
           유지하되 읽은 값을 늦춰서 쓴다.
         </p>
 
-        <h3 className="pt-2 text-base font-semibold">1. 상태를 React state로 옮긴다</h3>
-        <p>
-          검색어, 탭, 필터처럼 화면의 우선순위를 다뤄야 하는 UI 상태는 <code>useState</code>(또는 URL +{" "}
-          <code>useTransition</code>)에 둔다. 같은 코드에서 스토어만 state로 바꿨다.
-        </p>
-        <CodeBlock title="use-sync-external-store/transition-limit/_components/input-demo.tsx">{`
+        <SubSection title="1. 상태를 React state로 옮긴다">
+          <p>
+            검색어, 탭, 필터처럼 화면의 우선순위를 다뤄야 하는 UI 상태는 <code>useState</code>(또는 URL +{" "}
+            <code>useTransition</code>)에 둔다. 같은 코드에서 스토어만 state로 바꿨다.
+          </p>
+          <CodeBlock title="use-sync-external-store/transition-limit/_components/input-demo.tsx">{`
 function StateTransitionSearch() {
   const [draft, setDraft] = useState("");
   const [query, setQuery] = useState("");
@@ -188,21 +189,22 @@ function StateTransitionSearch() {
   );
 }
 `}</CodeBlock>
-        <InputDemo variant="stateTransition" />
-        <SuspenseDemo variant="stateTransition" />
-        <p>
-          입력은 긴급 렌더에서 즉시 커밋되고, 목록은 트랜지션 렌더에서 나중에 따라온다. 탭은 이전 화면을 유지한 채 새
-          내용을 기다린다.
-        </p>
+          <InputDemo variant="stateTransition" />
+          <SuspenseDemo variant="stateTransition" />
+          <p>
+            입력은 긴급 렌더에서 즉시 커밋되고, 목록은 트랜지션 렌더에서 나중에 따라온다. 탭은 이전 화면을 유지한 채 새
+            내용을 기다린다.
+          </p>
+        </SubSection>
 
-        <h3 className="pt-2 text-base font-semibold">2. 스토어를 유지하고 읽은 값을 useDeferredValue로 늦춘다</h3>
-        <p>
-          스토어를 꼭 써야 한다면(서드파티 라이브러리가 쥐고 있다든지) 스토어 값을 무거운 트리에 바로 내리지 않는다.{" "}
-          <code>useDeferredValue</code>가 돌려주는 사본은 첫 렌더에서는 이전 값을 유지하고, 새 값으로 다시 렌더하는 일은
-          낮은 우선순위 렌더로 따로 예약한다. 스토어를 읽는 컴포넌트의 렌더 자체는 여전히 동기이지만, 그 안에서 값이 바뀌지
-          않은 무거운 자식은 <code>memo</code>가 건너뛴다.
-        </p>
-        <CodeBlock title="use-sync-external-store/transition-limit/_components/input-demo.tsx">{`
+        <SubSection title="2. 스토어를 유지하고 읽은 값을 useDeferredValue로 늦춘다">
+          <p>
+            스토어를 꼭 써야 한다면(서드파티 라이브러리가 쥐고 있다든지) 스토어 값을 무거운 트리에 바로 내리지 않는다.{" "}
+            <code>useDeferredValue</code>가 돌려주는 사본은 첫 렌더에서는 이전 값을 유지하고, 새 값으로 다시 렌더하는 일은
+            낮은 우선순위 렌더로 따로 예약한다. 스토어를 읽는 컴포넌트의 렌더 자체는 여전히 동기이지만, 그 안에서 값이 바뀌지
+            않은 무거운 자식은 <code>memo</code>가 건너뛴다.
+          </p>
+          <CodeBlock title="use-sync-external-store/transition-limit/_components/input-demo.tsx">{`
 function DeferredResults() {
   const query = useSyncExternalStore(store.subscribe, store.get, store.get);
   // 긴급 렌더에서는 이전 값, 이어서 낮은 우선순위로 새 값
@@ -211,8 +213,8 @@ function DeferredResults() {
   return <Results query={deferredQuery} />; // [!code highlight]
 }
 `}</CodeBlock>
-        <InputDemo variant="storeDeferred" />
-        <CodeBlock title="use-sync-external-store/transition-limit/_components/suspense-demo.tsx">{`
+          <InputDemo variant="storeDeferred" />
+          <CodeBlock title="use-sync-external-store/transition-limit/_components/suspense-demo.tsx">{`
 function StoreDeferredTabs() {
   const tab = useSyncExternalStore(store.subscribe, store.get, store.get);
   const deferredTab = useDeferredValue(tab); // [!code highlight]
@@ -226,35 +228,37 @@ function StoreDeferredTabs() {
   );
 }
 `}</CodeBlock>
-        <SuspenseDemo variant="storeDeferred" />
-        <p>
-          탭 강조는 스토어 값으로 즉시 바뀌고, 패널은 지연된 값을 읽기 때문에 새 데이터를 기다리는 동안 이전 내용이 남는다.
-          지연된 렌더가 suspend하는 것은 트랜지션과 같은 방식으로 처리되어 이미 보이는 경계를 fallback으로 바꾸지 않는다.
-          다만 이것은 &quot;스토어 업데이트를 트랜지션으로 만든다&quot;가 아니라 &quot;스토어 값을 읽는 쪽에서 우선순위를
-          나눈다&quot;이다. 스토어를 구독한 컴포넌트는 여전히 동기 렌더된다.
-        </p>
+          <SuspenseDemo variant="storeDeferred" />
+          <p>
+            탭 강조는 스토어 값으로 즉시 바뀌고, 패널은 지연된 값을 읽기 때문에 새 데이터를 기다리는 동안 이전 내용이 남는다.
+            지연된 렌더가 suspend하는 것은 트랜지션과 같은 방식으로 처리되어 이미 보이는 경계를 fallback으로 바꾸지 않는다.
+            다만 이것은 &quot;스토어 업데이트를 트랜지션으로 만든다&quot;가 아니라 &quot;스토어 값을 읽는 쪽에서 우선순위를
+            나눈다&quot;이다. 스토어를 구독한 컴포넌트는 여전히 동기 렌더된다.
+          </p>
+        </SubSection>
 
-        <h3 className="pt-2 text-base font-semibold">언제 useSyncExternalStore를 쓰지 말아야 하나</h3>
-        <div className="overflow-x-auto">
-          <table className="w-full text-left text-sm">
-            <thead className={thead}>
-              <tr>
-                <th className="py-2 pr-4 font-medium">상태의 종류</th>
-                <th className="py-2 pr-4 font-medium">예</th>
-                <th className="py-2 font-medium">어디에 둘까</th>
-              </tr>
-            </thead>
-            <tbody className={tbody}>
-              {WHERE.map((row) => (
-                <tr key={row.kind}>
-                  <td className="py-3 pr-4 align-top font-medium">{row.kind}</td>
-                  <td className="py-3 pr-4 align-top">{row.examples}</td>
-                  <td className="py-3 align-top">{row.where}</td>
+        <SubSection title="언제 useSyncExternalStore를 쓰지 말아야 하나">
+          <div className="overflow-x-auto">
+            <table className="w-full text-left text-sm">
+              <thead className={thead}>
+                <tr>
+                  <th className="py-2 pr-4 font-medium">상태의 종류</th>
+                  <th className="py-2 pr-4 font-medium">예</th>
+                  <th className="py-2 font-medium">어디에 둘까</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+              </thead>
+              <tbody className={tbody}>
+                {WHERE.map((row) => (
+                  <tr key={row.kind}>
+                    <td className="py-3 pr-4 align-top font-medium">{row.kind}</td>
+                    <td className="py-3 pr-4 align-top">{row.examples}</td>
+                    <td className="py-3 align-top">{row.where}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </SubSection>
       </Section>
 
       <Section label="성과" title="입력은 다시 즉시 반응하고, 이전 화면이 유지된다">

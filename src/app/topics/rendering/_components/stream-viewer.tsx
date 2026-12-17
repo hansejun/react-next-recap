@@ -83,7 +83,7 @@ export function StreamViewer({ variant }: { variant: VariantKey }) {
               <span className="min-w-0">
                 {chunk.notes.length > 0 ? chunk.notes.join(" · ") : <span className="text-neutral-400">스크립트·마무리</span>}
                 {chunk.excerpt && (
-                  <code className="mt-1 block truncate font-mono text-[11px] text-neutral-500">{chunk.excerpt}</code>
+                  <code className="mt-1 block truncate border-0 bg-transparent p-0 font-mono text-[11px] text-neutral-500">{chunk.excerpt}</code>
                 )}
               </span>
             </li>

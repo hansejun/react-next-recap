@@ -10,7 +10,7 @@ export const buttonClass =
 export function DemoCard({ label, children }: { label: string; children: ReactNode }) {
   return (
     <div className="space-y-3 rounded-md border border-neutral-200 p-3 dark:border-neutral-800">
-      <p className="font-mono text-xs text-neutral-500">{label}</p>
+      <p className="font-mono text-xs text-neutral-500 [overflow-wrap:anywhere]">{label}</p>
       {children}
     </div>
   );

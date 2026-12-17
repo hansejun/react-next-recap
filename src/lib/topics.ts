@@ -157,7 +157,7 @@ export const topics: Topic[] = [
       {
         slug: "streaming-hydration",
         title: "스트리밍 SSR과 선택적 하이드레이션",
-        description: "무거운 댓글 목록을 경계로 감싸 버튼을 먼저 하이드레이션하고, 하이드레이션 전 클릭을 재생하기",
+        description: "무거운 댓글 목록을 경계로 감싸 버튼을 먼저 하이드레이션하고, 클릭이 사라지는 구간 줄이기",
       },
       {
         slug: "resource-loading",

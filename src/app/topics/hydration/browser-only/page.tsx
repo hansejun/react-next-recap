@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Callout, CodeBlock, MetricTable, PostFooter, PostHeader, Section, type Metric } from "@/components/post";
+import { Callout, CodeBlock, MetricTable, PostFooter, PostHeader, Section, type Metric, SubSection } from "@/components/post";
 import { Term } from "@/components/term";
 import { METRIC as SHARED } from "../_components/metric-definitions";
 import { DemoFrame } from "../_components/demo-frame";
@@ -159,15 +159,15 @@ export function ThemeCardEffect() {
           </table>
         </div>
 
-        <h3 className="pt-2 text-base font-semibold text-foreground">1. 첫 페인트 전에 DOM을 먼저 바꾼다</h3>
-        <p>
-          테마는 첫 페인트에서 이미 맞아야 한다. 카드 요소 뒤에 인라인 스크립트를 두면 HTML을 파싱하는 동안 동기로
-          실행되어 <code>data-theme</code>을 먼저 바꾼다. 그러면 React가 하이드레이션할 때 서버가 쓴 값(<code>light</code>)과
-          DOM의 값(<code>dark</code>)이 다르다. 이 속성은 <code>suppressHydrationWarning</code>으로 &quot;DOM을 그대로
-          두라&quot;고 알린다. React 상태도 스크립트와 같은 출처를 읽는 lazy 초기화로 시작해야, 이후 클릭이 DOM과 어긋나지
-          않는다.
-        </p>
-        <CodeBlock title="demo/hydration/browser-only/_components/theme-script.tsx" highlightLines={[5]}>{`
+        <SubSection title="1. 첫 페인트 전에 DOM을 먼저 바꾼다">
+          <p>
+            테마는 첫 페인트에서 이미 맞아야 한다. 카드 요소 뒤에 인라인 스크립트를 두면 HTML을 파싱하는 동안 동기로
+            실행되어 <code>data-theme</code>을 먼저 바꾼다. 그러면 React가 하이드레이션할 때 서버가 쓴 값(<code>light</code>)과
+            DOM의 값(<code>dark</code>)이 다르다. 이 속성은 <code>suppressHydrationWarning</code>으로 &quot;DOM을 그대로
+            두라&quot;고 알린다. React 상태도 스크립트와 같은 출처를 읽는 lazy 초기화로 시작해야, 이후 클릭이 DOM과 어긋나지
+            않는다.
+          </p>
+          <CodeBlock title="demo/hydration/browser-only/_components/theme-script.tsx" highlightLines={[5]}>{`
 // 카드 요소 뒤에 놓여 HTML 파싱 중 실행된다
 const SCRIPT = \`(function(){try{
   var t = localStorage.getItem("demo-theme");
@@ -175,7 +175,7 @@ const SCRIPT = \`(function(){try{
   if (t && c) c.setAttribute("data-theme", t);
 }catch(e){}})()\`;
 `}</CodeBlock>
-        <CodeBlock title="demo/hydration/browser-only/_components/theme-cards.tsx">{`
+          <CodeBlock title="demo/hydration/browser-only/_components/theme-cards.tsx">{`
 export function ThemeCardGood() {
   // 스크립트와 같은 출처(localStorage)를 읽어 DOM과 상태를 맞춘다
   const [theme, setTheme] = useState<Theme>(() =>
@@ -195,20 +195,21 @@ export function ThemeCardGood() {
   );
 }
 `}</CodeBlock>
-        <Callout title="suppressHydrationWarning은 한 단계만, 그리고 숨길 뿐이다">
-          이 속성은 <strong>그 요소의 속성과 바로 아래 텍스트</strong> 불일치만 받아들인다. 자식 컴포넌트의 불일치는
-          가려 주지 않는다. 그래서 라벨은 텍스트를 바꾸는 대신 CSS 선택자로 고르게 했다. 또 서버와 브라우저가 왜 다른지
-          고쳐 주는 것이 아니라 경고를 끄는 것이므로, 스크립트가 만든 값을 신뢰할 수 있는 곳에만 쓴다. 불일치로
-          React가 서버 HTML을 버리면 스크립트가 고친 값도 함께 사라진다(스크립트는 다시 실행되지 않는다).
-        </Callout>
+          <Callout title="suppressHydrationWarning은 한 단계만, 그리고 숨길 뿐이다">
+            이 속성은 <strong>그 요소의 속성과 바로 아래 텍스트</strong> 불일치만 받아들인다. 자식 컴포넌트의 불일치는
+            가려 주지 않는다. 그래서 라벨은 텍스트를 바꾸는 대신 CSS 선택자로 고르게 했다. 또 서버와 브라우저가 왜 다른지
+            고쳐 주는 것이 아니라 경고를 끄는 것이므로, 스크립트가 만든 값을 신뢰할 수 있는 곳에만 쓴다. 불일치로
+            React가 서버 HTML을 버리면 스크립트가 고친 값도 함께 사라진다(스크립트는 다시 실행되지 않는다).
+          </Callout>
+        </SubSection>
 
-        <h3 className="pt-2 text-base font-semibold text-foreground">2. 변하는 값은 useSyncExternalStore</h3>
-        <p>
-          <code>window.innerWidth</code>나 <code>navigator.onLine</code>은 한 번 읽고 끝나는 값이 아니라 계속 바뀌는 외부
-          저장소다. <code>useSyncExternalStore</code>의 세 번째 인자(<code>getServerSnapshot</code>)가 서버 렌더와 하이드레이션
-          중에 쓰는 값이다. 하이드레이션은 이 값으로 시작하므로 오류가 없고, 곧바로 실제 값으로 갱신된다.
-        </p>
-        <CodeBlock title="demo/hydration/browser-only/_components/viewport-views.tsx">{`
+        <SubSection title="2. 변하는 값은 useSyncExternalStore">
+          <p>
+            <code>window.innerWidth</code>나 <code>navigator.onLine</code>은 한 번 읽고 끝나는 값이 아니라 계속 바뀌는 외부
+            저장소다. <code>useSyncExternalStore</code>의 세 번째 인자(<code>getServerSnapshot</code>)가 서버 렌더와 하이드레이션
+            중에 쓰는 값이다. 하이드레이션은 이 값으로 시작하므로 오류가 없고, 곧바로 실제 값으로 갱신된다.
+          </p>
+          <CodeBlock title="demo/hydration/browser-only/_components/viewport-views.tsx">{`
 export function ViewportGood() {
   const width = useSyncExternalStore(
     subscribeResize,
@@ -219,25 +220,26 @@ export function ViewportGood() {
   // ...
 }
 `}</CodeBlock>
-        <DemoFrame
-          items={[
-            { path: "browser-only/viewport/bad", label: "렌더 중에 읽기" },
-            { path: "browser-only/viewport/good", label: "useSyncExternalStore" },
-          ]}
-          height={170}
-        />
-        <p className="text-sm text-neutral-500">
-          서버는 1024px, 온라인으로 그린다. 왼쪽은 브라우저가 실제 너비로 첫 렌더를 하다 불일치가 난다. 오른쪽은 오류 없이
-          실제 너비로 바뀐다. 개발자 도구에서 오프라인으로 바꾼 뒤 다시 불러와도 같다.
-        </p>
+          <DemoFrame
+            items={[
+              { path: "browser-only/viewport/bad", label: "렌더 중에 읽기" },
+              { path: "browser-only/viewport/good", label: "useSyncExternalStore" },
+            ]}
+            height={170}
+          />
+          <p className="text-sm text-neutral-500">
+            서버는 1024px, 온라인으로 그린다. 왼쪽은 브라우저가 실제 너비로 첫 렌더를 하다 불일치가 난다. 오른쪽은 오류 없이
+            실제 너비로 바뀐다. 개발자 도구에서 오프라인으로 바꾼 뒤 다시 불러와도 같다.
+          </p>
+        </SubSection>
 
-        <h3 className="pt-2 text-base font-semibold text-foreground">3. 서버가 알 필요 없으면 브라우저에서만 렌더</h3>
-        <p>
-          저장된 초안을 읽는 편집기처럼 서버 HTML이 의미 없는 영역이라면 <code>use(browser())</code>로 서버 렌더를 건너뛴다.
-          서버 HTML에는 가장 가까운 <code>Suspense</code>의 fallback이 들어가고, 브라우저에서는 곧바로 저장된 값으로
-          그린다. 불일치가 생기지 않는 대신 그 영역은 HTML에 없다.
-        </p>
-        <CodeBlock title="demo/hydration/browser-only/suspense/page.tsx">{`
+        <SubSection title="3. 서버가 알 필요 없으면 브라우저에서만 렌더">
+          <p>
+            저장된 초안을 읽는 편집기처럼 서버 HTML이 의미 없는 영역이라면 <code>use(browser())</code>로 서버 렌더를 건너뛴다.
+            서버 HTML에는 가장 가까운 <code>Suspense</code>의 fallback이 들어가고, 브라우저에서는 곧바로 저장된 값으로
+            그린다. 불일치가 생기지 않는 대신 그 영역은 HTML에 없다.
+          </p>
+          <CodeBlock title="demo/hydration/browser-only/suspense/page.tsx">{`
 <Suspense fallback={<CardSkeleton />}>
   <ThemeCardBrowserOnly />
 </Suspense>
@@ -250,30 +252,33 @@ export function ThemeCardBrowserOnly() {
   // ...
 }
 `}</CodeBlock>
-        <p>
-          <code>browser()</code>는 React 19.3의 API이고, 컴포넌트를 <code>Suspense</code>로 감싸야 한다. 브라우저에서{" "}
-          <code>browser()</code>는 <code>undefined</code>를 돌려주므로 fallback 없이 바로 그린다.
-        </p>
+          <p>
+            <code>browser()</code>는 React 19.3의 API이고, 컴포넌트를 <code>Suspense</code>로 감싸야 한다. 브라우저에서{" "}
+            <code>browser()</code>는 <code>undefined</code>를 돌려주므로 fallback 없이 바로 그린다.
+          </p>
+        </SubSection>
 
-        <h3 className="pt-2 text-base font-semibold text-foreground">4. 서버가 읽을 수 있게 쿠키에 저장</h3>
-        <p>
-          <code>localStorage</code>와 달리 쿠키는 요청에 실려 오므로 서버가 <code>cookies()</code>로 읽고 맞는 테마의 HTML을 보낼
-          수 있다. 대신 루트 레이아웃에서 읽으면 앱 전체가 정적 프리렌더를 잃는다(Cache Components에서는 하위 세그먼트가
-          블로킹된다). 정적 프리렌더를 유지하려면 쿠키를 서버가 아니라 위의 인라인 스크립트가 읽게 하면 된다.
-        </p>
+        <SubSection title="4. 서버가 읽을 수 있게 쿠키에 저장">
+          <p>
+            <code>localStorage</code>와 달리 쿠키는 요청에 실려 오므로 서버가 <code>cookies()</code>로 읽고 맞는 테마의 HTML을 보낼
+            수 있다. 대신 루트 레이아웃에서 읽으면 앱 전체가 정적 프리렌더를 잃는다(Cache Components에서는 하위 세그먼트가
+            블로킹된다). 정적 프리렌더를 유지하려면 쿠키를 서버가 아니라 위의 인라인 스크립트가 읽게 하면 된다.
+          </p>
+        </SubSection>
 
-        <h3 className="pt-2 text-base font-semibold text-foreground">테마 데모로 비교</h3>
-        <DemoFrame
-          items={[
-            { path: "browser-only/good", label: "인라인 스크립트" },
-            { path: "browser-only/suspense", label: "use(browser()) + Suspense" },
-          ]}
-          extra={themeExtra}
-          height={250}
-        />
-        <p className="text-sm text-neutral-500">
-          왼쪽은 첫 화면부터 저장된 테마다. 오른쪽은 오류가 없지만 fallback이 먼저 보이다가 카드가 나타난다.
-        </p>
+        <SubSection title="테마 데모로 비교">
+          <DemoFrame
+            items={[
+              { path: "browser-only/good", label: "인라인 스크립트" },
+              { path: "browser-only/suspense", label: "use(browser()) + Suspense" },
+            ]}
+            extra={themeExtra}
+            height={250}
+          />
+          <p className="text-sm text-neutral-500">
+            왼쪽은 첫 화면부터 저장된 테마다. 오른쪽은 오류가 없지만 fallback이 먼저 보이다가 카드가 나타난다.
+          </p>
+        </SubSection>
       </Section>
 
       <Section label="성과" title="오류와 깜빡임이 함께 사라졌다">

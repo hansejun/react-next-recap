@@ -8,7 +8,7 @@ export default function Home() {
     <SiteShell>
       <main className="mx-auto w-full max-w-3xl px-6 py-10 xl:py-16">
         <header className="mb-12">
-          <h1 className="text-3xl font-bold tracking-tight">학습 노트</h1>
+          <h1 className="text-[32px] leading-10 font-medium tracking-[-0.03em] sm:text-[40px] sm:leading-12">학습 노트</h1>
           <p className="mt-2 text-sm text-neutral-500">
             개념을 직접 조작하고 측정해 보며 정리한 글 모음입니다.
           </p>

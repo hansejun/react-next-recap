@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Callout, CodeBlock, MetricTable, PostFooter, PostHeader, Section, type Metric } from "@/components/post";
+import { Callout, CodeBlock, MetricTable, PostFooter, PostHeader, Section, SubSection, type Metric } from "@/components/post";
 import { Term } from "@/components/term";
 import { ENV, MEASURED, METRIC } from "../_components/metric-definitions";
 import { StackDiagram } from "./_components/stack-diagram";
@@ -43,10 +43,12 @@ export function countRecursive(node: CommentNode): number {
       </Section>
 
       <Section label="해결" title="호출하지 말고 yield한다. 호출은 반복문이 한다">
-        <p>
-          <strong>1. 재귀 함수를 제너레이터로 바꾼다.</strong> 모양은 거의 같다. 자식을 직접 호출하는 대신{" "}
-          <code>yield reply</code>로 &quot;이걸 계산해 줘&quot;를 내보내고, 결과는 <code>yield</code> 식의 값으로 받는다.
-        </p>
+        <SubSection title="1. 재귀 함수를 제너레이터로 바꾼다">
+          <p>
+            모양은 거의 같다. 자식을 직접 호출하는 대신 <code>yield reply</code>로 &quot;이걸 계산해 줘&quot;를 내보내고, 결과는 <code>yield</code> 식의
+            값으로 받는다.
+          </p>
+        </SubSection>
         <CodeBlock title="generator/trampoline/_components/tree.ts">{`
 export function* countStep(node: CommentNode): Generator<CommentNode, number, number> {
   let total = 1;
@@ -55,14 +57,15 @@ export function* countStep(node: CommentNode): Generator<CommentNode, number, nu
   return total;
 }
 `}</CodeBlock>
-        <p>
-          <strong>2. 트램펄린이 대신 호출한다.</strong>{" "}
-          <Term description="함수가 다음에 할 일을 직접 실행하지 않고 돌려주면, 바깥의 반복문이 그것을 받아 실행하는 방식. 공이 트램펄린에서 튀어 오르듯 매번 반복문으로 돌아와 콜 스택이 쌓이지 않는다.">
-            트램펄린
-          </Term>
-          은 제너레이터들을 콜 스택 대신 <strong>배열</strong>에 쌓는다. 요청이 오면 새 제너레이터를 배열에 넣고, 끝나면 꺼내서
-          결과를 아래 제너레이터에 돌려준다. 배열은 힙 메모리에 있어 스택 한도와 상관없이 커질 수 있다.
-        </p>
+        <SubSection title="2. 트램펄린이 대신 호출한다">
+          <p>
+            <Term description="함수가 다음에 할 일을 직접 실행하지 않고 돌려주면, 바깥의 반복문이 그것을 받아 실행하는 방식. 공이 트램펄린에서 튀어 오르듯 매번 반복문으로 돌아와 콜 스택이 쌓이지 않는다.">
+              트램펄린
+            </Term>
+            은 제너레이터들을 콜 스택 대신 <strong>배열</strong>에 쌓는다. 요청이 오면 새 제너레이터를 배열에 넣고, 끝나면 꺼내서
+            결과를 아래 제너레이터에 돌려준다. 배열은 힙 메모리에 있어 스택 한도와 상관없이 커질 수 있다.
+          </p>
+        </SubSection>
         <CodeBlock title="generator/trampoline/_components/tree.ts">{`
 export function trampoline<T, R>(input: T, step: (input: T) => Generator<T, R, R>): R {
   const stack = [step(input)];

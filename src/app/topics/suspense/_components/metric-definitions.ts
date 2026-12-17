@@ -22,7 +22,7 @@ export const METRIC = {
   // 02 스트리밍 SSR과 하이드레이션
   htmlStart: {
     name: "HTML 본문 도착",
-    description: "HTML 본문의 첫 조각이 도착해 브라우저가 처리하기 시작한 시각(본문 맨 앞의 인라인 스크립트가 실행된 시각).",
+    description: "HTML 본문의 첫 조각이 도착해 브라우저가 처리하기 시작한 시각(본문 맨 앞의 인라인 스크립트가 실행된 시각). 스크립트는 앞에 있는 CSS를 다 받은 뒤 실행되므로, 네트워크에 도착한 시각보다 늦게 찍힐 수 있다.",
   },
   comments: {
     name: "댓글 표시",
@@ -42,9 +42,15 @@ export const METRIC = {
     name: "댓글 하이드레이션 완료",
     description: "댓글 목록 전체가 하이드레이션되어 각 댓글의 버튼이 동작하기 시작한 시각.",
   },
-  lostClicks: {
-    name: "유실된 답글 클릭",
-    description: "댓글이 보인 직후 첫 댓글의 '답글'을 한 번 눌렀을 때 처리되지 않고 사라진 경우의 수(5회 중).",
+  clickTask: {
+    name: "클릭이 일으킨 최장 작업",
+    description:
+      "좋아요 버튼이 보이자마자 50ms마다 누를 때 생긴 가장 긴 Long Task. 하이드레이션 도중에 누르면 React는 그 버튼이 속한 덩어리를 쉬지 않고 끝낸다. 50ms 미만은 보고되지 않는다.",
+  },
+  lostWindow: {
+    name: "클릭이 사라지는 구간",
+    description:
+      "댓글이 보인 순간부터 React가 클릭을 듣기 시작할 때까지의 시간. 이 사이에 '답글'을 누르면 기록되지 않고 사라진다.",
   },
   // 03 리소스 로딩
   mismatch: {
@@ -114,28 +120,28 @@ export const MEASURED = {
     preload: { jsBytes: "139.2KB", interactive: "1,436ms", chartOpen: "39ms" },
   },
   // 06.2 스트리밍 SSR과 하이드레이션: 댓글 200개(렌더 1.5ms씩), 댓글 조회 800ms.
-  // 첫 클릭 반응은 좋아요 버튼이 보이자마자 50ms마다 클릭. 답글 클릭은 댓글이 보인 직후 한 번 클릭.
+  // 첫 클릭 반응과 클릭이 일으킨 최장 작업은 좋아요 버튼이 보이자마자 50ms마다 클릭. 나머지는 아무것도 누르지 않고 측정.
   hydration: {
     blocking: {
-      htmlStart: "1,122ms",
-      comments: "1,123ms",
-      interactive: "2,422ms",
-      firstLike: "2,425ms",
-      longTask: "344ms",
-      commentsHydrated: "2,422ms",
-      lostClicks: "5회",
+      htmlStart: "1,117ms",
+      comments: "1,117ms",
+      interactive: "2,407ms",
+      firstLike: "2,406ms",
+      clickTask: "361ms",
+      commentsHydrated: "2,407ms",
+      lostWindow: "922ms",
     },
     streaming: {
-      htmlStart: "518ms",
-      comments: "1,165ms",
-      interactive: "1,439ms",
-      firstLike: "1,449ms",
-      longTask: "61ms",
-      commentsHydrated: "1,789ms",
-      lostClicks: "0회",
+      htmlStart: "603ms",
+      comments: "1,169ms",
+      interactive: "1,466ms",
+      firstLike: "1,471ms",
+      clickTask: "50ms 미만",
+      commentsHydrated: "1,806ms",
+      lostWindow: "269ms",
     },
-    /** 스트리밍에서 답글 클릭(약 1,590ms)이 처리된 시각 */
-    replyReplayed: "1,942ms",
+    /** 댓글을 하이드레이션하는 도중 '답글'을 1회 눌렀을 때 (스트리밍) */
+    replyDuring: { clickedAt: "1,490ms", handledAt: "1,837ms", task: "343ms" },
   },
   // 06.3 리소스 로딩: 사진 700ms, CSS 600ms 지연. 사진은 첫 사진이 보인 뒤 '다음 사진' 1회.
   photo: {
@@ -158,5 +164,29 @@ export const MEASURED = {
     effect: { initCalls: "2회", spinners: "2개", sdkReady: "915ms" },
     suspense: { initCalls: "1회", spinners: "1개", sdkReady: "914ms" },
     preload: { initCalls: "1회", spinners: "1개", sdkReady: "592ms" },
+  },
+} as const;
+
+/**
+ * 06.2 워터폴 도식용 시각(ms). MEASURED.hydration과 같은 세션에서 아무것도 누르지 않고 잰 5회 중앙값.
+ * hydrateStart는 React가 document에 click 리스너를 등록한 시각이다.
+ */
+export const HYDRATION_TRACE = {
+  blocking: {
+    firstPaint: 1156,
+    commentsHtml: { from: 1110, to: 1134 },
+    js: { from: 1111, to: 2003 },
+    hydrateStart: 2039,
+    interactive: 2407,
+    commentsHydrated: 2407,
+  },
+  streaming: {
+    firstPaint: 736,
+    headHtml: { from: 166, to: 188 },
+    commentsHtml: { from: 1126, to: 1163 },
+    js: { from: 167, to: 1402 },
+    hydrateStart: 1438,
+    interactive: 1466,
+    commentsHydrated: 1806,
   },
 } as const;

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Callout, CodeBlock, PostHeader, Section } from "@/components/post";
+import { Callout, CodeBlock, PostHeader, Section, SubSection } from "@/components/post";
 import { Term } from "@/components/term";
 import { PropagationDiagram } from "./_components/propagation-diagram";
 
@@ -148,12 +148,12 @@ class ErrorBoundary extends Component {
       </Section>
 
       <Section title="자주 쓰는 패턴">
-        <p>
-          <strong>1. 계층으로 배치한다.</strong> 바운더리 하나로 앱 전체를 감싸면 흰 화면이 &quot;문제가
-          발생했습니다&quot; 화면으로 바뀔 뿐, 화면 전체를 잃는 것은 같다. 최상위(최후의 보루), 라우트(페이지
-          단위), 위젯(독립된 기능 단위)의 세 층으로 두는 것이 일반적이다. 기준은 &quot;이 부분이 죽어도 나머지는
-          쓸 수 있는가&quot;다.
-        </p>
+        <SubSection title="1. 계층으로 배치한다">
+          <p>
+            바운더리 하나로 앱 전체를 감싸면 흰 화면이 &quot;문제가 발생했습니다&quot; 화면으로 바뀔 뿐, 화면 전체를 잃는 것은 같다. 최상위(최후의 보루), 라우트(페이지 단위),
+            위젯(독립된 기능 단위)의 세 층으로 두는 것이 일반적이다. 기준은 &quot;이 부분이 죽어도 나머지는 쓸 수 있는가&quot;다.
+          </p>
+        </SubSection>
         <CodeBlock title="계층 배치">{`
 <ErrorBoundary FallbackComponent={AppCrashed}>          {/* 최후의 보루 */}
   <Layout>
@@ -167,11 +167,11 @@ class ErrorBoundary extends Component {
 </ErrorBoundary>
 `}</CodeBlock>
 
-        <p>
-          <strong>2. Suspense와 짝으로 둔다.</strong> 데이터를 기다리는 동안은 Suspense가, 실패하면 에러 바운더리가
-          맡는다. 컴포넌트 본문에는 성공했을 때의 코드만 남는다. 바운더리를 바깥에 둬야 로딩 중에 난 에러도
-          잡는다.
-        </p>
+        <SubSection title="2. Suspense와 짝으로 둔다">
+          <p>
+            데이터를 기다리는 동안은 Suspense가, 실패하면 에러 바운더리가 맡는다. 컴포넌트 본문에는 성공했을 때의 코드만 남는다. 바운더리를 바깥에 둬야 로딩 중에 난 에러도 잡는다.
+          </p>
+        </SubSection>
         <CodeBlock title="로딩과 실패를 선언적으로">{`
 <ErrorBoundary FallbackComponent={WidgetError}>
   <Suspense fallback={<Skeleton />}>
@@ -180,12 +180,13 @@ class ErrorBoundary extends Component {
 </ErrorBoundary>
 `}</CodeBlock>
 
-        <p>
-          <strong>3. 데이터 라이브러리의 재시도와 연결한다.</strong> TanStack Query의{" "}
-          <code>useSuspenseQuery</code>(또는 <code>throwOnError</code>)는 요청 실패를 렌더링 에러로 던진다. 이때
-          바운더리만 초기화하면 캐시에 남은 실패 결과로 다시 에러가 난다. <code>QueryErrorResetBoundary</code>의{" "}
-          <code>reset</code>을 <code>onReset</code>에 연결해 실패한 쿼리도 함께 초기화한다.
-        </p>
+        <SubSection title="3. 데이터 라이브러리의 재시도와 연결한다">
+          <p>
+            TanStack Query의 <code>useSuspenseQuery</code>(또는 <code>throwOnError</code>)는 요청 실패를 렌더링 에러로 던진다. 이때 바운더리만
+            초기화하면 캐시에 남은 실패 결과로 다시 에러가 난다. <code>QueryErrorResetBoundary</code>의 <code>reset</code>을{" "}
+            <code>onReset</code>에 연결해 실패한 쿼리도 함께 초기화한다.
+          </p>
+        </SubSection>
         <CodeBlock title="TanStack Query와 함께">{`
 <QueryErrorResetBoundary>
   {({ reset }) => (
@@ -199,11 +200,12 @@ class ErrorBoundary extends Component {
 </QueryErrorResetBoundary>
 `}</CodeBlock>
 
-        <p>
-          <strong>4. 에러 종류에 따라 폴백을 나눈다.</strong> 모든 에러에 &quot;다시 시도&quot;가 맞는 것은 아니다.
-          인증 만료는 로그인으로 보내고, 권한 없음은 안내만 하고, 네트워크 오류에만 재시도를 준다. 처리할 수 없는
-          에러는 폴백에서 다시 던져 바깥 바운더리로 넘긴다.
-        </p>
+        <SubSection title="4. 에러 종류에 따라 폴백을 나눈다">
+          <p>
+            모든 에러에 &quot;다시 시도&quot;가 맞는 것은 아니다. 인증 만료는 로그인으로 보내고, 권한 없음은 안내만 하고, 네트워크 오류에만 재시도를 준다. 처리할 수 없는 에러는 폴백에서
+            다시 던져 바깥 바운더리로 넘긴다.
+          </p>
+        </SubSection>
         <CodeBlock title="에러 종류별 폴백">{`
 function WidgetError({ error, resetErrorBoundary }) {
   if (error instanceof UnauthorizedError) return <LoginPrompt />;
@@ -213,19 +215,19 @@ function WidgetError({ error, resetErrorBoundary }) {
 }
 `}</CodeBlock>
 
-        <p>
-          <strong>5. 예상한 실패는 바운더리로 보내지 않는다.</strong> 폼 검증 실패, 검색 결과 없음, 중복된
-          이메일은 에러가 아니라 정상적인 결과의 한 종류다. 값으로 받아 그 자리에서 보여 준다. 에러 바운더리는
-          예상하지 못한 실패를 위한 안전망이다.
-        </p>
+        <SubSection title="5. 예상한 실패는 바운더리로 보내지 않는다">
+          <p>
+            폼 검증 실패, 검색 결과 없음, 중복된 이메일은 에러가 아니라 정상적인 결과의 한 종류다. 값으로 받아 그 자리에서 보여 준다. 에러 바운더리는 예상하지 못한 실패를 위한 안전망이다.
+          </p>
+        </SubSection>
 
-        <p>
-          <strong>6. 수집은 두 곳에서 한다.</strong> 바운더리의 <code>onError</code>는 그 바운더리가 잡은 에러만
-          안다. React 19는 루트에 <code>onCaughtError</code>(바운더리가 잡은 에러 전부)와{" "}
-          <code>onUncaughtError</code>(아무도 못 잡은 에러)를 받는다. 이벤트 핸들러와 비동기 에러는{" "}
-          <code>window</code>의 <code>error</code>, <code>unhandledrejection</code> 이벤트로 수집한다. Sentry 같은
-          도구는 이 셋을 모두 연결해 준다.
-        </p>
+        <SubSection title="6. 수집은 두 곳에서 한다">
+          <p>
+            바운더리의 <code>onError</code>는 그 바운더리가 잡은 에러만 안다. React 19는 루트에 <code>onCaughtError</code>(바운더리가 잡은 에러 전부)와{" "}
+            <code>onUncaughtError</code>(아무도 못 잡은 에러)를 받는다. 이벤트 핸들러와 비동기 에러는 <code>window</code>의 <code>error</code>,{" "}
+            <code>unhandledrejection</code> 이벤트로 수집한다. Sentry 같은 도구는 이 셋을 모두 연결해 준다.
+          </p>
+        </SubSection>
       </Section>
 
       <Section title="Next.js에서는">

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Callout, CodeBlock, MetricTable, PostFooter, PostHeader, Section, type Metric } from "@/components/post";
+import { Callout, CodeBlock, MetricTable, PostFooter, PostHeader, Section, type Metric, SubSection } from "@/components/post";
 import { Term } from "@/components/term";
 import { DemoFrame } from "../_components/demo-frame";
 import { METRIC as SHARED } from "../_components/metric-definitions";
@@ -164,17 +164,17 @@ export default function ExternalDomPage() {
           </table>
         </div>
 
-        <h3 className="pt-2 text-base font-semibold text-foreground">1. 서드파티는 React 트리 밖에 붙이고, 하이드레이션 후에 실행한다</h3>
-        <p>
-          위젯이 붙을 자리를 자식이 없는 빈 <code>{"<div>"}</code>로 렌더한다. React는 이 div에 자식을 그리지 않으므로
-          외부 코드가 넣은 요소와 충돌하지 않는다. 스크립트는 <code>next/script</code>의{" "}
-          <Term description="Next.js가 첫 번째 하이드레이션이 시작된 뒤에 클라이언트에서 주입해 실행하는 로딩 전략. next/script의 기본값이며 서버 HTML에는 들어가지 않는다.">
-            <code>afterInteractive</code>
-          </Term>
-          로 불러 하이드레이션이 시작된 뒤에 실행한다. 브라우저가 한가할 때 실행하는 <code>lazyOnload</code>는 채팅처럼
-          급하지 않은 위젯에 맞다.
-        </p>
-        <CodeBlock title="demo/hydration/external-dom/isolated/page.tsx" highlightLines={[3, 5, 6, 7]}>{`
+        <SubSection title="1. 서드파티는 React 트리 밖에 붙이고, 하이드레이션 후에 실행한다">
+          <p>
+            위젯이 붙을 자리를 자식이 없는 빈 <code>{"<div>"}</code>로 렌더한다. React는 이 div에 자식을 그리지 않으므로
+            외부 코드가 넣은 요소와 충돌하지 않는다. 스크립트는 <code>next/script</code>의{" "}
+            <Term description="Next.js가 첫 번째 하이드레이션이 시작된 뒤에 클라이언트에서 주입해 실행하는 로딩 전략. next/script의 기본값이며 서버 HTML에는 들어가지 않는다.">
+              <code>afterInteractive</code>
+            </Term>
+            로 불러 하이드레이션이 시작된 뒤에 실행한다. 브라우저가 한가할 때 실행하는 <code>lazyOnload</code>는 채팅처럼
+            급하지 않은 위젯에 맞다.
+          </p>
+          <CodeBlock title="demo/hydration/external-dom/isolated/page.tsx" highlightLines={[3, 5, 6, 7]}>{`
 <ProfileCard />
 {/* React는 이 div에 자식을 그리지 않는다. 서드파티의 전용 자리다 */}
 <div id="widget-slot" />
@@ -183,59 +183,61 @@ export default function ExternalDomPage() {
   {\`(\${mountBanner.toString()})("#widget-slot")\`}
 </Script>
 `}</CodeBlock>
-        <p>
-          주의할 점은 슬롯 안에 서버가 요소를 하나라도 그리면 같은 문제가 생긴다는 것이다. 슬롯은 서버 HTML에서도 비어
-          있어야 한다. 클라이언트 컴포넌트에서 ref로 슬롯을 받아 <code>useEffect</code> 안에서 붙이는 방식도 같은 원리다.
-          effect는 하이드레이션 뒤에 실행된다.
-        </p>
-        <DemoFrame
-          items={[
-            { path: "external-dom/inject", label: "개선 전: 영역 안에 삽입" },
-            { path: "external-dom/isolated", label: "개선 후: 빈 슬롯에 하이드레이션 후 삽입" },
-          ]}
-          extra={[{ stat: "widget", name: METRIC.widgetSurvived.name, description: METRIC.widgetSurvived.description }]}
-          height={230}
-        />
+          <p>
+            주의할 점은 슬롯 안에 서버가 요소를 하나라도 그리면 같은 문제가 생긴다는 것이다. 슬롯은 서버 HTML에서도 비어
+            있어야 한다. 클라이언트 컴포넌트에서 ref로 슬롯을 받아 <code>useEffect</code> 안에서 붙이는 방식도 같은 원리다.
+            effect는 하이드레이션 뒤에 실행된다.
+          </p>
+          <DemoFrame
+            items={[
+              { path: "external-dom/inject", label: "개선 전: 영역 안에 삽입" },
+              { path: "external-dom/isolated", label: "개선 후: 빈 슬롯에 하이드레이션 후 삽입" },
+            ]}
+            extra={[{ stat: "widget", name: METRIC.widgetSurvived.name, description: METRIC.widgetSurvived.description }]}
+            height={230}
+          />
+        </SubSection>
 
-        <h3 className="pt-2 text-base font-semibold text-foreground">2. 번역에 대비한다</h3>
-        <p>
-          번역기는 <code>translate=&quot;no&quot;</code>가 붙은 영역을 번역하지 않는다. 코드나 상품 ID처럼 번역되면 안 되는
-          곳에 쓴다. 번역이 일어날 수 있는 곳에서는 갱신되는 텍스트를 <code>{"<span>"}</code>로 감싼다. 번역기는 span
-          안의 텍스트를 바꿀 뿐 span 자체는 남기므로, React는 span의 내용을 통째로 갱신할 수 있다.
-        </p>
-        <CodeBlock title="demo/hydration/external-dom/_components/translatable-counter.tsx" highlightLines={[3]}>{`
+        <SubSection title="2. 번역에 대비한다">
+          <p>
+            번역기는 <code>translate=&quot;no&quot;</code>가 붙은 영역을 번역하지 않는다. 코드나 상품 ID처럼 번역되면 안 되는
+            곳에 쓴다. 번역이 일어날 수 있는 곳에서는 갱신되는 텍스트를 <code>{"<span>"}</code>로 감싼다. 번역기는 span
+            안의 텍스트를 바꿀 뿐 span 자체는 남기므로, React는 span의 내용을 통째로 갱신할 수 있다.
+          </p>
+          <CodeBlock title="demo/hydration/external-dom/_components/translatable-counter.tsx" highlightLines={[3]}>{`
 <>
   횟수:{" "}
   <span>{count}</span>
 </>
 `}</CodeBlock>
-        <DemoFrame
-          items={[
-            { path: "external-dom/translate-after", label: "개선 전: 텍스트가 p의 직접 자식" },
-            { path: "external-dom/translate-safe", label: "개선 후: span으로 감쌈" },
-          ]}
-          extra={[{ stat: "lost", name: METRIC.lostClicks.name, description: METRIC.lostClicks.description }]}
-          height={170}
-        />
-        <p>
-          하이드레이션 전에 번역되는 경우도 <code>translate=&quot;no&quot;</code>를 단 영역은 번역기가 건드리지 않으므로
-          불일치가 나지 않는다.
-        </p>
-        <DemoFrame
-          items={[
-            { path: "external-dom/translate", label: "개선 전: 번역 대상" },
-            { path: "external-dom/translate-no", label: "개선 후: translate=\"no\"" },
-          ]}
-          height={200}
-        />
+          <DemoFrame
+            items={[
+              { path: "external-dom/translate-after", label: "개선 전: 텍스트가 p의 직접 자식" },
+              { path: "external-dom/translate-safe", label: "개선 후: span으로 감쌈" },
+            ]}
+            extra={[{ stat: "lost", name: METRIC.lostClicks.name, description: METRIC.lostClicks.description }]}
+            height={170}
+          />
+          <p>
+            하이드레이션 전에 번역되는 경우도 <code>translate=&quot;no&quot;</code>를 단 영역은 번역기가 건드리지 않으므로
+            불일치가 나지 않는다.
+          </p>
+          <DemoFrame
+            items={[
+              { path: "external-dom/translate", label: "개선 전: 번역 대상" },
+              { path: "external-dom/translate-no", label: "개선 후: translate=\"no\"" },
+            ]}
+            height={200}
+          />
+        </SubSection>
 
-        <h3 className="pt-2 text-base font-semibold text-foreground">3. 바뀔 수밖에 없는 속성은 경고를 숨긴다</h3>
-        <p>
-          Grammarly 같은 확장이 html·body에 다는 속성은 막을 방법이 없다. 이 속성 차이에 한해{" "}
-          <code>suppressHydrationWarning</code>으로 경고를 끈다. 해당 요소의 속성과 텍스트에만 적용되고 자식 요소까지
-          내려가지 않는다.
-        </p>
-        <CodeBlock title="app/layout.tsx" highlightLines={[3]}>{`
+        <SubSection title="3. 바뀔 수밖에 없는 속성은 경고를 숨긴다">
+          <p>
+            Grammarly 같은 확장이 html·body에 다는 속성은 막을 방법이 없다. 이 속성 차이에 한해{" "}
+            <code>suppressHydrationWarning</code>으로 경고를 끈다. 해당 요소의 속성과 텍스트에만 적용되고 자식 요소까지
+            내려가지 않는다.
+          </p>
+          <CodeBlock title="app/layout.tsx" highlightLines={[3]}>{`
 export default function RootLayout({ children }) {
   return (
     <html lang="ko" suppressHydrationWarning>
@@ -244,23 +246,25 @@ export default function RootLayout({ children }) {
   );
 }
 `}</CodeBlock>
-        <h3 className="pt-2 text-base font-semibold text-foreground">4. CDN과 OS의 변형을 끈다</h3>
-        <p>
-          CDN의 HTML 자동 압축·이메일 난독화 기능은 끈다. iOS Safari가 숫자 열을 전화번호 링크로 바꾸는 것은 Next의{" "}
-          <code>metadata</code>로 막을 수 있다. 이 설정은 <code>{`<meta name="format-detection" content="telephone=no, ...">`}</code>를
-          만든다.
-        </p>
-        <CodeBlock title="app/layout.tsx" highlightLines={[3]}>{`
+        </SubSection>
+        <SubSection title="4. CDN과 OS의 변형을 끈다">
+          <p>
+            CDN의 HTML 자동 압축·이메일 난독화 기능은 끈다. iOS Safari가 숫자 열을 전화번호 링크로 바꾸는 것은 Next의{" "}
+            <code>metadata</code>로 막을 수 있다. 이 설정은 <code>{`<meta name="format-detection" content="telephone=no, ...">`}</code>를
+            만든다.
+          </p>
+          <CodeBlock title="app/layout.tsx" highlightLines={[3]}>{`
 export const metadata = {
   // 전화번호·이메일·주소를 자동으로 링크로 바꾸지 않는다
   formatDetection: { telephone: false, email: false, address: false },
 };
 `}</CodeBlock>
-        <Callout title="운영에서는 확장이 만든 오류를 구분한다">
-          확장이 원인인 오류는 코드를 고쳐도 없어지지 않는다. 오류 리포트에 사용자 에이전트, 확장이 단 속성(예:{" "}
-          <code>data-</code> 접두사의 낯선 속성이 body에 있는지), 번역 여부(<code>{"<font>"}</code>가 본문에 있는지)를 함께
-          남기면, 재현되지 않는 하이드레이션 오류를 &quot;우리 코드 문제&quot;와 &quot;외부 코드 문제&quot;로 나눠 볼 수 있다.
-        </Callout>
+          <Callout title="운영에서는 확장이 만든 오류를 구분한다">
+            확장이 원인인 오류는 코드를 고쳐도 없어지지 않는다. 오류 리포트에 사용자 에이전트, 확장이 단 속성(예:{" "}
+            <code>data-</code> 접두사의 낯선 속성이 body에 있는지), 번역 여부(<code>{"<font>"}</code>가 본문에 있는지)를 함께
+            남기면, 재현되지 않는 하이드레이션 오류를 &quot;우리 코드 문제&quot;와 &quot;외부 코드 문제&quot;로 나눠 볼 수 있다.
+          </Callout>
+        </SubSection>
       </Section>
 
       <Section label="성과" title="외부 요소가 살아남고, 번역해도 화면이 갱신된다">
@@ -269,41 +273,45 @@ export const metadata = {
           페이지를 새 브라우저 context로 5번 열어 하이드레이션이 끝난 뒤 중앙값을 썼다. 하이드레이션 후 번역 시나리오는
           &quot;번역 확장 실행&quot;을 누르고 +1을 5번 누른 결과다.
         </p>
-        <h3 className="text-base font-semibold text-foreground">서드파티 요소: 영역 안에 삽입 vs 빈 슬롯에 하이드레이션 후 삽입</h3>
-        <MetricTable metrics={injectMetrics} />
-        <h3 className="text-base font-semibold text-foreground">하이드레이션 전 번역: 번역 대상 vs translate=&quot;no&quot;</h3>
-        <MetricTable metrics={translateMetrics} />
-        <h3 className="text-base font-semibold text-foreground">하이드레이션 후 번역: p의 직접 자식 텍스트 vs span으로 감싼 텍스트</h3>
-        <MetricTable metrics={lostClickMetrics} />
-        <h3 className="text-base font-semibold text-foreground">html·body에 속성·요소를 붙이는 확장: body 맨 앞에 끼움 vs 속성과 body 끝에 붙임</h3>
-        <MetricTable metrics={bodyMetrics} beforeLabel="맨 앞에 끼움" afterLabel="속성·끝에 붙임" />
-        <p>
-          html·body 속성과 body 끝·head에 붙은 요소는 React 19가 건너뛰지만, React가 그린 형제들 사이(body 앞쪽)에 끼어든
-          요소는 불일치로 처리한다. 이 구분은 직접 측정한 결과다. 이 표는 개선 전후가 아니라 어디까지 견디는지 비교한 것이다.
-        </p>
-        <Callout title="개선되지 않은 것">
-          <ul className="list-disc space-y-1 pl-5">
-            <li>
-              <strong>확장 자체는 막을 수 없다.</strong> 사용자가 하이드레이션 전에 번역을 켜면 <code>translate=&quot;no&quot;</code>가
-              없는 영역은 여전히 불일치가 난다.
-            </li>
-            <li>
-              <strong>시뮬레이션이다.</strong> 데모는 확장의 DOM 조작을 단순화해 흉내 낸 것이다. 실제 확장은 종류와 버전마다
-              동작이 달라 같은 결과를 보장하지 않는다.
-            </li>
-            <li>
-              <strong>suppressHydrationWarning은 숨길 뿐이다.</strong> 자식 요소가 달라지는 불일치는 이 속성으로 복구되지
-              않는다.
-            </li>
-          </ul>
-        </Callout>
-        <p className="text-sm text-neutral-500">
-          하이드레이션 오류가 일어났을 때 React가 하는 일은{" "}
-          <Link href="/topics/hydration" className="underline underline-offset-4">
-            Hydration 개요
-          </Link>
-          에서 다뤘다.
-        </p>
+        <SubSection title="서드파티 요소: 영역 안에 삽입 vs 빈 슬롯에 하이드레이션 후 삽입">
+          <MetricTable metrics={injectMetrics} />
+        </SubSection>
+        <SubSection title="하이드레이션 전 번역: 번역 대상 vs translate=&quot;no&quot;">
+          <MetricTable metrics={translateMetrics} />
+        </SubSection>
+        <SubSection title="하이드레이션 후 번역: p의 직접 자식 텍스트 vs span으로 감싼 텍스트">
+          <MetricTable metrics={lostClickMetrics} />
+        </SubSection>
+        <SubSection title="html·body에 속성·요소를 붙이는 확장: body 맨 앞에 끼움 vs 속성과 body 끝에 붙임">
+          <MetricTable metrics={bodyMetrics} beforeLabel="맨 앞에 끼움" afterLabel="속성·끝에 붙임" />
+          <p>
+            html·body 속성과 body 끝·head에 붙은 요소는 React 19가 건너뛰지만, React가 그린 형제들 사이(body 앞쪽)에 끼어든
+            요소는 불일치로 처리한다. 이 구분은 직접 측정한 결과다. 이 표는 개선 전후가 아니라 어디까지 견디는지 비교한 것이다.
+          </p>
+          <Callout title="개선되지 않은 것">
+            <ul className="list-disc space-y-1 pl-5">
+              <li>
+                <strong>확장 자체는 막을 수 없다.</strong> 사용자가 하이드레이션 전에 번역을 켜면 <code>translate=&quot;no&quot;</code>가
+                없는 영역은 여전히 불일치가 난다.
+              </li>
+              <li>
+                <strong>시뮬레이션이다.</strong> 데모는 확장의 DOM 조작을 단순화해 흉내 낸 것이다. 실제 확장은 종류와 버전마다
+                동작이 달라 같은 결과를 보장하지 않는다.
+              </li>
+              <li>
+                <strong>suppressHydrationWarning은 숨길 뿐이다.</strong> 자식 요소가 달라지는 불일치는 이 속성으로 복구되지
+                않는다.
+              </li>
+            </ul>
+          </Callout>
+          <p className="text-sm text-neutral-500">
+            하이드레이션 오류가 일어났을 때 React가 하는 일은{" "}
+            <Link href="/topics/hydration" className="underline underline-offset-4">
+              Hydration 개요
+            </Link>
+            에서 다뤘다.
+          </p>
+        </SubSection>
       </Section>
 
       <PostFooter>

@@ -15,7 +15,7 @@ const LEGEND = [
 
 function Block({ tone, children }: { tone: keyof typeof BLOCK; children: React.ReactNode }) {
   return (
-    <div className={`flex items-center justify-between rounded border px-2 py-1 font-mono text-[11px] ${BLOCK[tone]}`}>
+    <div className={`flex flex-wrap items-center justify-between gap-x-2 rounded border px-2 py-1 font-mono text-[11px] ${BLOCK[tone]}`}>
       {children}
     </div>
   );
@@ -33,8 +33,8 @@ export function VirtualizationDiagram() {
         ))}
       </ul>
 
-      <div className="grid gap-8 sm:grid-cols-2">
-        <div className="space-y-2">
+      <div className="grid grid-cols-1 gap-8 sm:grid-cols-2">
+        <div className="min-w-0 space-y-2">
           <p className="text-xs font-semibold">스크롤 컨테이너 안의 spacer</p>
           <div className="space-y-1 rounded border border-neutral-300 p-2 dark:border-neutral-700">
             <p className="text-[10px] text-neutral-500">spacer: height = count × rowHeight (position: relative)</p>

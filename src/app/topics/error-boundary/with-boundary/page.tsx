@@ -5,7 +5,7 @@ import {
   MetricTable,
   PostFooter,
   PostHeader,
-  Section,
+  Section, SubSection,
   type Metric,
 } from "@/components/post";
 import { DashboardApp } from "../_components/dashboard-app";
@@ -49,10 +49,11 @@ export default function ErrorBoundaryWithPage() {
       </Section>
 
       <Section label="해결" title="위젯 단위로 감싸고, 잡은 뒤의 일을 정한다">
-        <p>
-          <strong>1. 격리: 위젯마다 바운더리를 둔다.</strong> 바운더리 하나로 대시보드 전체를 감싸면 폴백이 보일
-          뿐 세 위젯을 모두 잃는 것은 같다. &quot;이게 죽어도 나머지는 쓸 수 있는&quot; 단위마다 감싼다.
-        </p>
+        <SubSection title="1. 격리: 위젯마다 바운더리를 둔다">
+          <p>
+            바운더리 하나로 대시보드 전체를 감싸면 폴백이 보일 뿐 세 위젯을 모두 잃는 것은 같다. &quot;이게 죽어도 나머지는 쓸 수 있는&quot; 단위마다 감싼다.
+          </p>
+        </SubSection>
         <CodeBlock title="_components/dashboard.tsx" highlightLines={[4]}>{`
 import { ErrorBoundary } from "react-error-boundary";
 
@@ -69,13 +70,13 @@ const guard = (widget) => (
 </div>
 `}</CodeBlock>
 
-        <p>
-          <strong>2. 폴백: 무엇이 안 되는지 알리고 복구 수단을 준다.</strong> 폴백은 <code>error</code>와{" "}
-          <code>resetErrorBoundary</code>를 받는다. <code>resetErrorBoundary</code>를 호출하면 바운더리가 에러
-          상태를 지우고 자식을 새로 마운트한다. 추천 글 위젯은 마운트될 때 데이터를 요청하므로 이것이 곧
-          재시도다. <code>error</code>는 타입이 <code>unknown</code>이라 <code>getErrorMessage</code>로 메시지를
-          꺼낸다. 실제 서비스에서는 원문 메시지 대신 사용자용 문구를 보여 준다.
-        </p>
+        <SubSection title="2. 폴백: 무엇이 안 되는지 알리고 복구 수단을 준다">
+          <p>
+            폴백은 <code>error</code>와 <code>resetErrorBoundary</code>를 받는다. <code>resetErrorBoundary</code>를 호출하면 바운더리가
+            에러 상태를 지우고 자식을 새로 마운트한다. 추천 글 위젯은 마운트될 때 데이터를 요청하므로 이것이 곧 재시도다. <code>error</code>는 타입이{" "}
+            <code>unknown</code>이라 <code>getErrorMessage</code>로 메시지를 꺼낸다. 실제 서비스에서는 원문 메시지 대신 사용자용 문구를 보여 준다.
+          </p>
+        </SubSection>
         <CodeBlock title="_components/dashboard.tsx" highlightLines={[7]}>{`
 function WidgetFallback({ error, resetErrorBoundary }: FallbackProps) {
   return (
@@ -89,11 +90,12 @@ function WidgetFallback({ error, resetErrorBoundary }: FallbackProps) {
 }
 `}</CodeBlock>
 
-        <p>
-          <strong>3. 수집: onError로 리포트를 보낸다.</strong> 폴백이 화면을 지켜 주면 사용자는 신고하지 않는다.
-          그래서 수집이 없으면 장애를 더 늦게 알게 된다. <code>info.componentStack</code>에는 에러가 난
-          컴포넌트까지의 경로가 들어 있다.
-        </p>
+        <SubSection title="3. 수집: onError로 리포트를 보낸다">
+          <p>
+            폴백이 화면을 지켜 주면 사용자는 신고하지 않는다. 그래서 수집이 없으면 장애를 더 늦게 알게 된다. <code>info.componentStack</code>에는 에러가 난 컴포넌트까지의
+            경로가 들어 있다.
+          </p>
+        </SubSection>
         <CodeBlock title="_components/dashboard-stats.ts">{`
 // 실제 서비스라면 Sentry.captureException 같은 수집 도구를 호출하는 자리다
 export function reportError(error: unknown, info: { componentStack?: string | null }) {
@@ -112,11 +114,12 @@ export function reportError(error: unknown, info: { componentStack?: string | nu
           <li>체크박스를 끄고 &quot;다시 시도&quot;를 누르면 추천 글만 다시 요청해 복구된다.</li>
         </ul>
 
-        <p>
-          <strong>4. 자동 초기화: 원인이 바뀌면 스스로 복구한다.</strong> 에러의 원인이 props나 상태라면 사용자가
-          그 값을 바꿨을 때 버튼 없이도 복구되어야 자연스럽다. <code>resetKeys</code>에 그 값을 넣으면 값이 바뀔
-          때 바운더리가 스스로 초기화된다. 아래에서 3번(탈퇴한 사용자)을 골라 에러를 낸 뒤 1번을 다시 골라 보자.
-        </p>
+        <SubSection title="4. 자동 초기화: 원인이 바뀌면 스스로 복구한다">
+          <p>
+            에러의 원인이 props나 상태라면 사용자가 그 값을 바꿨을 때 버튼 없이도 복구되어야 자연스럽다. <code>resetKeys</code>에 그 값을 넣으면 값이 바뀔 때 바운더리가 스스로
+            초기화된다. 아래에서 3번(탈퇴한 사용자)을 골라 에러를 낸 뒤 1번을 다시 골라 보자.
+          </p>
+        </SubSection>
         <ResetKeysDemo />
         <CodeBlock title="with-boundary/_components/reset-keys-demo.tsx" highlightLines={[2]}>{`
 // userId가 바뀌면 경계가 스스로 초기화되어 자식을 다시 그린다

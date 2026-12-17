@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Callout, CodeBlock, MetricTable, PostFooter, PostHeader, Section, type Metric } from "@/components/post";
+import { Callout, CodeBlock, MetricTable, PostFooter, PostHeader, Section, SubSection, type Metric } from "@/components/post";
 import { INLINE_ENV, MEASURED, METRIC } from "../_components/metric-definitions";
 import { StoreLocatorDemo } from "./_components/store-locator";
 
@@ -72,11 +72,11 @@ function StoreMap() {
       </Section>
 
       <Section label="해결" title="초기화를 하나의 Promise로 만들고 use()로 읽는다">
-        <p>
-          <strong>1. 초기화를 모듈 수준의 Promise로 만든다.</strong> 처음 부를 때 스크립트 로드와 init을 시작하고, 그
-          Promise를 저장해 두었다가 이후 모든 호출에 같은 Promise를 돌려준다. 초기화는 컴포넌트가 아니라 모듈에 하나만
-          존재한다.
-        </p>
+        <SubSection title="1. 초기화를 모듈 수준의 Promise로 만든다">
+          <p>
+            처음 부를 때 스크립트 로드와 init을 시작하고, 그 Promise를 저장해 두었다가 이후 모든 호출에 같은 Promise를 돌려준다. 초기화는 컴포넌트가 아니라 모듈에 하나만 존재한다.
+          </p>
+        </SubSection>
         <CodeBlock title="third-party-init/_components/maps-sdk.ts">{`
 // (실제 데모는 '처음부터 다시'를 위해 회차별 Map에 보관한다)
 let sdkPromise: Promise<MapsSdk> | null = null;
@@ -87,11 +87,12 @@ export function loadMapsSdk() {
   return sdkPromise;
 }
 `}</CodeBlock>
-        <p>
-          <strong>2. 컴포넌트는 준비된 SDK만 다룬다.</strong> <code>use(loadMapsSdk())</code>는 준비될 때까지
-          suspend한다. 그 아래 코드에서 <code>sdk</code>는 항상 준비된 값이라 <code>null</code> 분기가 사라진다. 지도와
-          주소 검색을 하나의 경계로 감싸면 둘이 함께 기다리고 함께 나타난다.
-        </p>
+        <SubSection title="2. 컴포넌트는 준비된 SDK만 다룬다">
+          <p>
+            <code>use(loadMapsSdk())</code>는 준비될 때까지 suspend한다. 그 아래 코드에서 <code>sdk</code>는 항상 준비된 값이라{" "}
+            <code>null</code> 분기가 사라진다. 지도와 주소 검색을 하나의 경계로 감싸면 둘이 함께 기다리고 함께 나타난다.
+          </p>
+        </SubSection>
         <CodeBlock title="third-party-init/_components/store-locator.tsx" highlightLines={[14, 15, 16, 17]}>{`
 function StoreMap() {
   // 준비될 때까지 suspend한다. 이 아래에서 sdk는 항상 준비되어 있다.
@@ -112,13 +113,13 @@ function AddressSearch() {
 </Suspense>
 `}</CodeBlock>
         <StoreLocatorDemo variant="suspense" />
-        <p>
-          <strong>3. 렌더보다 먼저 시작한다.</strong> Promise가 컴포넌트 밖에 있으므로 어디서든 먼저 시작할 수 있다.
-          버튼에 마우스를 올릴 때, 라우트에 들어왔을 때, 화면이 한가할 때 <code>loadMapsSdk()</code>를 호출해 두면, 렌더
-          시점에는 이미 진행 중이거나 끝난 Promise를 읽는다. 이것이{" "}
-          <strong>render-as-you-fetch</strong>다. effect 방식은 &quot;그린 다음에 불러오기(fetch-on-render)&quot;라서 이렇게
-          할 수 없다.
-        </p>
+        <SubSection title="3. 렌더보다 먼저 시작한다">
+          <p>
+            Promise가 컴포넌트 밖에 있으므로 어디서든 먼저 시작할 수 있다. 버튼에 마우스를 올릴 때, 라우트에 들어왔을 때, 화면이 한가할 때 <code>loadMapsSdk()</code>를
+            호출해 두면, 렌더 시점에는 이미 진행 중이거나 끝난 Promise를 읽는다. 이것이 <strong>render-as-you-fetch</strong>다. effect 방식은 &quot;그린
+            다음에 불러오기(fetch-on-render)&quot;라서 이렇게 할 수 없다.
+          </p>
+        </SubSection>
         <CodeBlock title="third-party-init/_components/store-locator.tsx">{`
 <button
   // 열기 직전에 초기화를 시작한다

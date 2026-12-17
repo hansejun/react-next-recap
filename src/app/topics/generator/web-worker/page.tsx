@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Callout, CodeBlock, MetricTable, PostFooter, PostHeader, Section, type Metric } from "@/components/post";
+import { Callout, CodeBlock, MetricTable, PostFooter, PostHeader, Section, SubSection, type Metric } from "@/components/post";
 import { Term } from "@/components/term";
 import { ENV, MEASURED, METRIC } from "../_components/metric-definitions";
 import { PrimeCounter } from "./_components/prime-counter";
@@ -55,11 +55,12 @@ worker.postMessage({ mode: "once", limit: LIMIT });
       </Section>
 
       <Section label="해결" title="워커는 yield마다 보내고, 메인은 for await로 받는다">
-        <p>
-          <strong>1. 계산을 제너레이터로 쪼갠다.</strong> 10만 개를 확인할 때마다 진행 상황을 yield한다. 계산 코드는
-          &quot;언제 보고할지&quot;만 정하고, 보고를 어떻게 전달할지는 꺼내 쓰는 쪽이 정한다. 같은 함수를 메인 스레드에서도
-          워커에서도 쓴다.
-        </p>
+        <SubSection title="1. 계산을 제너레이터로 쪼갠다">
+          <p>
+            10만 개를 확인할 때마다 진행 상황을 yield한다. 계산 코드는 &quot;언제 보고할지&quot;만 정하고, 보고를 어떻게 전달할지는 꺼내 쓰는 쪽이 정한다. 같은 함수를 메인
+            스레드에서도 워커에서도 쓴다.
+          </p>
+        </SubSection>
         <CodeBlock title="generator/web-worker/_components/prime-count.ts">{`
 export function* countPrimes(limit: number) {
   let primes = 0;
@@ -78,10 +79,11 @@ self.onmessage = (event) => {
   postMessage({ type: "done" });
 };
 `}</CodeBlock>
-        <p>
-          <strong>2. 메시지를 비동기 제너레이터로 바꾼다.</strong> 메시지는 아무 때나 도착하므로 대기열에 넣어 두고, 꺼내 갈 때
-          하나씩 yield한다. 끝나거나 받는 쪽이 루프를 빠져나가면 <code>finally</code>에서 워커를 정리한다.
-        </p>
+        <SubSection title="2. 메시지를 비동기 제너레이터로 바꾼다">
+          <p>
+            메시지는 아무 때나 도착하므로 대기열에 넣어 두고, 꺼내 갈 때 하나씩 yield한다. 끝나거나 받는 쪽이 루프를 빠져나가면 <code>finally</code>에서 워커를 정리한다.
+          </p>
+        </SubSection>
         <CodeBlock title="generator/web-worker/_components/worker-stream.ts">{`
 export async function* streamPrimeCount(limit: number) {
   const worker = createPrimeWorker();
@@ -106,9 +108,11 @@ export async function* streamPrimeCount(limit: number) {
   }
 }
 `}</CodeBlock>
-        <p>
-          <strong>3. 받는 쪽은 반복문 하나다.</strong> 진행률 표시, 완료 처리, 취소가 모두 한 곳에 순서대로 있다.
-        </p>
+        <SubSection title="3. 받는 쪽은 반복문 하나다">
+          <p>
+            진행률 표시, 완료 처리, 취소가 모두 한 곳에 순서대로 있다.
+          </p>
+        </SubSection>
         <CodeBlock title="generator/web-worker/_components/prime-counter.tsx">{`
 for await (const progress of streamPrimeCount(LIMIT)) {
   // 취소: break하면 streamPrimeCount의 finally가 워커를 정리한다

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Callout, CodeBlock, MetricTable, PostFooter, PostHeader, Section, type Metric } from "@/components/post";
+import { Callout, CodeBlock, MetricTable, PostFooter, PostHeader, Section, SubSection, type Metric } from "@/components/post";
 import { Term } from "@/components/term";
 import { INLINE_ENV, MEASURED, METRIC } from "../_components/metric-definitions";
 import { CouponDemo } from "./_components/coupon-widget";
@@ -45,11 +45,12 @@ export default function ResourceLoadingPage() {
       </Section>
 
       <Section label="해결" title="리소스를 Promise로 만들어 Suspense가 기다리게 한다">
-        <p>
-          <strong>1. 이미지를 Promise로 감싼다.</strong> <code>new Image()</code>로 내려받고 <code>decode()</code>로
-          디코드까지 끝나면 이행되는 Promise를 만든다. 같은 주소에는 같은 Promise를 돌려주도록 캐시한다. 이 캐시가 곧
-          선캐싱 저장소가 된다.
-        </p>
+        <SubSection title="1. 이미지를 Promise로 감싼다">
+          <p>
+            <code>new Image()</code>로 내려받고 <code>decode()</code>로 디코드까지 끝나면 이행되는 Promise를 만든다. 같은 주소에는 같은 Promise를
+            돌려주도록 캐시한다. 이 캐시가 곧 선캐싱 저장소가 된다.
+          </p>
+        </SubSection>
         <CodeBlock title="resource-loading/_components/image-resource.ts">{`
 const cache = new Map<string, Promise<string>>();
 
@@ -65,11 +66,12 @@ export function loadImage(src: string) {
   return promise;
 }
 `}</CodeBlock>
-        <p>
-          <strong>2. 렌더에서 읽는다.</strong> <code>use(loadImage(src))</code>는 이미지가 준비될 때까지 컴포넌트를
-          suspend시킨다. 커밋되는 시점에는 이미지가 이미 디코드되어 있어 <code>{"<img>"}</code>가 즉시 그려진다.
-          서버에는 이미지를 받을 수단이 없으므로 <code>use(browser())</code>로 브라우저에서만 그리게 한다.
-        </p>
+        <SubSection title="2. 렌더에서 읽는다">
+          <p>
+            <code>use(loadImage(src))</code>는 이미지가 준비될 때까지 컴포넌트를 suspend시킨다. 커밋되는 시점에는 이미지가 이미 디코드되어 있어{" "}
+            <code>{"<img>"}</code>가 즉시 그려진다. 서버에는 이미지를 받을 수단이 없으므로 <code>use(browser())</code>로 브라우저에서만 그리게 한다.
+          </p>
+        </SubSection>
         <CodeBlock title="resource-loading/_components/photo-gallery.tsx">{`
 function SuspenseImage({ src, alt }) {
   // 서버 HTML에는 fallback을 넣고, 브라우저에서만 그린다
@@ -79,12 +81,12 @@ function SuspenseImage({ src, alt }) {
   return <img src={src} alt={alt} />;
 }
 `}</CodeBlock>
-        <p>
-          <strong>3. 트랜지션으로 넘기고, 다음 사진은 미리 받는다.</strong> 트랜지션 안에서 사진을 바꾸면 새 사진이
-          준비될 때까지 이전 사진과 캡션을 함께 유지한다(06.4에서 자세히 다룬다). 지금 사진이 보이면{" "}
-          <code>loadImage(다음 사진)</code>을 호출해 둔다. 사용자가 넘길 때는 이미 이행된 Promise를 읽으므로 기다리지
-          않는다.
-        </p>
+        <SubSection title="3. 트랜지션으로 넘기고, 다음 사진은 미리 받는다">
+          <p>
+            트랜지션 안에서 사진을 바꾸면 새 사진이 준비될 때까지 이전 사진과 캡션을 함께 유지한다(06.4에서 자세히 다룬다). 지금 사진이 보이면 <code>loadImage(다음
+            사진)</code>을 호출해 둔다. 사용자가 넘길 때는 이미 이행된 Promise를 읽으므로 기다리지 않는다.
+          </p>
+        </SubSection>
         <CodeBlock title="resource-loading/_components/photo-gallery.tsx">{`
 const next = () => {
   // 새 사진이 준비될 때까지 지금 사진과 캡션을 그대로 둔다
@@ -102,12 +104,13 @@ useEffect(() => {
           <PhotoGallery variant="preload" />
         </div>
 
-        <p>
-          <strong>4. 스타일시트는 React가 직접 기다린다.</strong> React 19는{" "}
-          <code>{'<link rel="stylesheet">'}</code>에 <code>precedence</code>가 있으면 그 링크를{" "}
-          <code>{"<head>"}</code>로 옮기고(같은 주소는 한 번만), 스타일시트를 다 받을 때까지 그 링크를 렌더한 Suspense
-          경계를 보여 주지 않는다. 컴포넌트가 자기 CSS를 함께 들고 다닐 수 있게 된다.
-        </p>
+        <SubSection title="4. 스타일시트는 React가 직접 기다린다">
+          <p>
+            React 19는 <code>{'<link rel="stylesheet">'}</code>에 <code>precedence</code>가 있으면 그 링크를{" "}
+            <code>{"<head>"}</code>로 옮기고(같은 주소는 한 번만), 스타일시트를 다 받을 때까지 그 링크를 렌더한 Suspense 경계를 보여 주지 않는다. 컴포넌트가 자기 CSS를
+            함께 들고 다닐 수 있게 된다.
+          </p>
+        </SubSection>
         <CodeBlock title="resource-loading/_components/coupon-widget.tsx" highlightLines={[5]}>{`
 function CouponWidget({ href }) {
   // precedence: <head>로 옮기고, 다 받을 때까지 이 경계를 보여 주지 않는다

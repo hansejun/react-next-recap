@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Callout, CodeBlock, MetricTable, PostFooter, PostHeader, Section } from "@/components/post";
+import { Callout, CodeBlock, MetricTable, PostFooter, PostHeader, Section, SubSection } from "@/components/post";
 import { Term } from "@/components/term";
 import { DemoFrame } from "../_components/demo-frame";
 import { METRIC as SHARED } from "../_components/metric-definitions";
@@ -70,15 +70,15 @@ export function PostedAtBad({ iso }: { iso: string }) {
           데모는 서버를 <code>TZ=UTC</code>로 실행해 이 차이를 재현한다.
         </Callout>
 
-        <h3 className="pt-2 text-base font-semibold text-foreground">난수: Next는 불일치 대신 빈 fallback을 만든다</h3>
-        <p>
-          <code>Math.random()</code>을 렌더 중에 쓰는 클라이언트 컴포넌트는 일반 SSR에서는 서버와 브라우저가 서로 다른 값을
-          뽑아 불일치를 낸다. 그런데 Cache Components가 켜진 이 프로젝트에서는 그 컴포넌트를 <code>&lt;Suspense&gt;</code>{" "}
-          안에 두지 않으면 빌드가 실패하고, 안에 두면 Next가 그 경계를 프리렌더하지 않는다. 서버 HTML에는 fallback만 담기고,
-          브라우저가 처음으로 배너를 그린다. 즉 빌드 규칙이 불일치를 구조적으로 막는 대신 증상이 바뀐다. 서버 HTML에 배너가
-          없고, fallback이 실제 배너로 교체되며 레이아웃이 움직인다.
-        </p>
-        <CodeBlock title="demo/hydration/time-random/random-bad/page.tsx" highlightLines={[3, 4, 5]}>{`
+        <SubSection title="난수: Next는 불일치 대신 빈 fallback을 만든다">
+          <p>
+            <code>Math.random()</code>을 렌더 중에 쓰는 클라이언트 컴포넌트는 일반 SSR에서는 서버와 브라우저가 서로 다른 값을
+            뽑아 불일치를 낸다. 그런데 Cache Components가 켜진 이 프로젝트에서는 그 컴포넌트를 <code>&lt;Suspense&gt;</code>{" "}
+            안에 두지 않으면 빌드가 실패하고, 안에 두면 Next가 그 경계를 프리렌더하지 않는다. 서버 HTML에는 fallback만 담기고,
+            브라우저가 처음으로 배너를 그린다. 즉 빌드 규칙이 불일치를 구조적으로 막는 대신 증상이 바뀐다. 서버 HTML에 배너가
+            없고, fallback이 실제 배너로 교체되며 레이아웃이 움직인다.
+          </p>
+          <CodeBlock title="demo/hydration/time-random/random-bad/page.tsx" highlightLines={[3, 4, 5]}>{`
 export default function Page() {
   return (
     <Suspense fallback={<Skeleton />}>
@@ -87,22 +87,23 @@ export default function Page() {
   );
 }
 `}</CodeBlock>
-        <DemoFrame
-          items={[
-            { path: "time-random/random-bad", label: "클라이언트에서 뽑기" },
-            { path: "time-random/random-good", label: "서버에서 한 번 뽑기" },
-          ]}
-          extra={BANNER_EXTRA}
-          height={200}
-        />
-        <p>
-          왼쪽은 서버 HTML에 배너가 없어 &quot;불러오는 중&quot;이 먼저 보인다(오류 패널은 0건). 오른쪽은 서버가 요청마다 한 번
-          뽑아 HTML에 담으므로 처음부터 배너가 있다. 선택적 하이드레이션이 경계 단위로 일하는 방식은{" "}
-          <Link href="/topics/suspense/streaming-hydration" className="underline">
-            06.2
-          </Link>
-          에서 다뤘다.
-        </p>
+          <DemoFrame
+            items={[
+              { path: "time-random/random-bad", label: "클라이언트에서 뽑기" },
+              { path: "time-random/random-good", label: "서버에서 한 번 뽑기" },
+            ]}
+            extra={BANNER_EXTRA}
+            height={200}
+          />
+          <p>
+            왼쪽은 서버 HTML에 배너가 없어 &quot;불러오는 중&quot;이 먼저 보인다(오류 패널은 0건). 오른쪽은 서버가 요청마다 한 번
+            뽑아 HTML에 담으므로 처음부터 배너가 있다. 선택적 하이드레이션이 경계 단위로 일하는 방식은{" "}
+            <Link href="/topics/suspense/streaming-hydration" className="underline">
+              06.2
+            </Link>
+            에서 다뤘다.
+          </p>
+        </SubSection>
       </Section>
 
       <Section label="해결" title="값을 한 번만 정하거나, 두 환경이 쓰는 옵션을 못 박는다">
@@ -157,13 +158,13 @@ export default function Page() {
           </table>
         </div>
 
-        <h3 className="pt-2 text-base font-semibold text-foreground">1. 서버에서 한 번 만들고, 같은 옵션을 쓴다</h3>
-        <p>
-          시각은 prop으로 받고, 로케일과 <Term description="Asia/Seoul처럼 지역 이름으로 시간대를 가리키는 IANA 시간대 식별자. 서머타임 규칙까지 포함한다.">시간대</Term>를
-          코드에 명시한다. 서버와 브라우저가 같은 입력으로 같은 함수를 부르므로 결과가 같다. 현재 시각이 필요하면 서버에서 한
-          번 읽어 prop으로 넘기고, 난수도 서버에서 한 번 뽑아 넘긴다(난수 데모의 오른쪽 배너).
-        </p>
-        <CodeBlock title="demo/hydration/time-random/_components/posted-at-fixed.tsx" highlightLines={[6]}>{`
+        <SubSection title="1. 서버에서 한 번 만들고, 같은 옵션을 쓴다">
+          <p>
+            시각은 prop으로 받고, 로케일과 <Term description="Asia/Seoul처럼 지역 이름으로 시간대를 가리키는 IANA 시간대 식별자. 서머타임 규칙까지 포함한다.">시간대</Term>를
+            코드에 명시한다. 서버와 브라우저가 같은 입력으로 같은 함수를 부르므로 결과가 같다. 현재 시각이 필요하면 서버에서 한
+            번 읽어 prop으로 넘기고, 난수도 서버에서 한 번 뽑아 넘긴다(난수 데모의 오른쪽 배너).
+          </p>
+          <CodeBlock title="demo/hydration/time-random/_components/posted-at-fixed.tsx" highlightLines={[6]}>{`
 "use client";
 
 export function PostedAtFixed({ iso }: { iso: string }) {
@@ -174,14 +175,15 @@ export function PostedAtFixed({ iso }: { iso: string }) {
   );
 }
 `}</CodeBlock>
+        </SubSection>
 
-        <h3 className="pt-2 text-base font-semibold text-foreground">2. 사용자 시간대: use(browser()) + Suspense</h3>
-        <p>
-          React 19.3의 <code>browser()</code>는 서버에서 그 컴포넌트를 멈춰 <code>fallback</code>을 HTML로 쓰게 한다.
-          fallback에는 서버가 포맷한 대체 라벨을 두고, 브라우저가 사용자 값으로 교체한다. 불일치가 아니라 의도된 교체라 오류가
-          나지 않는다. fallback만 색인된다는 점은 감안해야 한다.
-        </p>
-        <CodeBlock title="demo/hydration/time-random/_components/posted-at-browser.tsx">{`
+        <SubSection title="2. 사용자 시간대: use(browser()) + Suspense">
+          <p>
+            React 19.3의 <code>browser()</code>는 서버에서 그 컴포넌트를 멈춰 <code>fallback</code>을 HTML로 쓰게 한다.
+            fallback에는 서버가 포맷한 대체 라벨을 두고, 브라우저가 사용자 값으로 교체한다. 불일치가 아니라 의도된 교체라 오류가
+            나지 않는다. fallback만 색인된다는 점은 감안해야 한다.
+          </p>
+          <CodeBlock title="demo/hydration/time-random/_components/posted-at-browser.tsx">{`
 export function PostedAtBrowser({ iso }: { iso: string }) {
   // 서버에서는 여기서 멈춰 가장 가까운 Suspense의 fallback이 HTML이 된다
   use(browser("작성 시각은 브라우저의 로케일·시간대로 포맷한다.")); // [!code highlight]
@@ -189,13 +191,14 @@ export function PostedAtBrowser({ iso }: { iso: string }) {
   return <time dateTime={iso}>{new Date(iso).toLocaleString(undefined, DATE_OPTIONS)}</time>;
 }
 `}</CodeBlock>
+        </SubSection>
 
-        <h3 className="pt-2 text-base font-semibold text-foreground">3. 첫 페인트부터 사용자 시간대: 인라인 스크립트</h3>
-        <p>
-          서버가 쓴 글자를 HTML 파싱 중에 실행되는 스크립트가 페인트 전에 바꾼다. React는 DOM과 렌더 결과가 다르다는 것을
-          알게 되므로 이 요소에만 <code>suppressHydrationWarning</code>을 붙여 &quot;DOM이 이긴다&quot;고 알려 준다.
-        </p>
-        <CodeBlock title="demo/hydration/time-random/_components/posted-at-script.tsx" highlightLines={[2, 7]}>{`
+        <SubSection title="3. 첫 페인트부터 사용자 시간대: 인라인 스크립트">
+          <p>
+            서버가 쓴 글자를 HTML 파싱 중에 실행되는 스크립트가 페인트 전에 바꾼다. React는 DOM과 렌더 결과가 다르다는 것을
+            알게 되므로 이 요소에만 <code>suppressHydrationWarning</code>을 붙여 &quot;DOM이 이긴다&quot;고 알려 준다.
+          </p>
+          <CodeBlock title="demo/hydration/time-random/_components/posted-at-script.tsx" highlightLines={[2, 7]}>{`
 <>
   <time id={id} dateTime={iso} suppressHydrationWarning>
     {new Date(iso).toLocaleString(undefined, DATE_OPTIONS)}
@@ -206,31 +209,33 @@ export function PostedAtBrowser({ iso }: { iso: string }) {
   />
 </>
 `}</CodeBlock>
-        <p>
-          방법 2·3의 데모다. 왼쪽부터 개선 전, 1번(prop + 명시적 옵션), 3번(인라인 스크립트), 2번(<code>use(browser())</code>)이다.
-        </p>
-        <DemoFrame
-          items={[
-            { path: "time-random/bad", label: "개선 전" },
-            { path: "time-random/good-prop", label: "1. prop + 옵션" },
-            { path: "time-random/good-script", label: "3. 인라인 스크립트" },
-            { path: "time-random/good-browser", label: "2. use(browser())" },
-          ]}
-          extra={WRONG_EXTRA}
-          height={230}
-        />
+          <p>
+            방법 2·3의 데모다. 왼쪽부터 개선 전, 1번(prop + 명시적 옵션), 3번(인라인 스크립트), 2번(<code>use(browser())</code>)이다.
+          </p>
+          <DemoFrame
+            items={[
+              { path: "time-random/bad", label: "개선 전" },
+              { path: "time-random/good-prop", label: "1. prop + 옵션" },
+              { path: "time-random/good-script", label: "3. 인라인 스크립트" },
+              { path: "time-random/good-browser", label: "2. use(browser())" },
+            ]}
+            extra={WRONG_EXTRA}
+            height={230}
+          />
+        </SubSection>
 
-        <h3 className="pt-2 text-base font-semibold text-foreground">4. useEffect로 두 번 렌더하는 방법은 비추천</h3>
-        <p>
-          <code>useEffect</code>에서 state를 바꿔 하이드레이션 뒤에 브라우저 값으로 교체하면 오류는 사라진다. 하지만 사용자는
-          서버 값을 먼저 보고, 컴포넌트는 한 번 더 렌더되며, React Compiler 규칙(<code>set-state-in-effect</code>)도 이 패턴을
-          경고한다. 같은 목적이면 2번이나 3번이 낫다.
-        </p>
-        <Callout title="suppressHydrationWarning은 한 단계만, 숨길 뿐이다">
-          이 속성은 해당 요소의 텍스트·속성 차이만 눈감아 주고, 자식 요소의 불일치까지 덮지 않는다. 고치는 것이 아니라
-          경고를 끄는 것이므로, 위처럼 값을 DOM에 먼저 맞추는 스크립트와 짝으로만 쓴다. 또한 스크립트는 처음 문서 로드에서만
-          실행되므로 <code>&lt;Link&gt;</code> 이동 후 렌더에는 클라이언트 렌더 결과가 쓰인다(문서의 InlineScript 패턴).
-        </Callout>
+        <SubSection title="4. useEffect로 두 번 렌더하는 방법은 비추천">
+          <p>
+            <code>useEffect</code>에서 state를 바꿔 하이드레이션 뒤에 브라우저 값으로 교체하면 오류는 사라진다. 하지만 사용자는
+            서버 값을 먼저 보고, 컴포넌트는 한 번 더 렌더되며, React Compiler 규칙(<code>set-state-in-effect</code>)도 이 패턴을
+            경고한다. 같은 목적이면 2번이나 3번이 낫다.
+          </p>
+          <Callout title="suppressHydrationWarning은 한 단계만, 숨길 뿐이다">
+            이 속성은 해당 요소의 텍스트·속성 차이만 눈감아 주고, 자식 요소의 불일치까지 덮지 않는다. 고치는 것이 아니라
+            경고를 끄는 것이므로, 위처럼 값을 DOM에 먼저 맞추는 스크립트와 짝으로만 쓴다. 또한 스크립트는 처음 문서 로드에서만
+            실행되므로 <code>&lt;Link&gt;</code> 이동 후 렌더에는 클라이언트 렌더 결과가 쓰인다(문서의 InlineScript 패턴).
+          </Callout>
+        </SubSection>
       </Section>
 
       <Section label="성과" title="오류와 버려진 서버 HTML이 사라지고, 잘못된 시각이 보이던 시간도 없어진다">

@@ -7,6 +7,7 @@ import {
   PostHeader,
   Section,
   type Metric,
+  SubSection,
 } from "@/components/post";
 import { Term } from "@/components/term";
 import { ListDemo } from "./_components/list-demo";
@@ -190,13 +191,13 @@ return { start, end, first, last, totalHeight: count * rowHeight };
         </p>
         <ListDemo mode="virtual" />
 
-        <h3 className="pt-4 text-base font-semibold">가변 높이는 어떻게 하나</h3>
-        <p>
-          행 높이가 제각각이면 <code>index × rowHeight</code>로 위치를 구할 수 없다. 그래서 <strong>측정한 높이를
-          누적한 오프셋 배열</strong>을 만들고, 스크롤 위치에 해당하는 첫 행을 <strong>이분 탐색</strong>으로 찾는다.
-        </p>
-        <VariableHeightDiagram />
-        <CodeBlock title="가변 높이의 원리 (예시)">{`
+        <SubSection title="가변 높이는 어떻게 하나">
+          <p>
+            행 높이가 제각각이면 <code>index × rowHeight</code>로 위치를 구할 수 없다. 그래서 <strong>측정한 높이를
+            누적한 오프셋 배열</strong>을 만들고, 스크롤 위치에 해당하는 첫 행을 <strong>이분 탐색</strong>으로 찾는다.
+          </p>
+          <VariableHeightDiagram />
+          <CodeBlock title="가변 높이의 원리 (예시)">{`
 // 측정 전에는 추정 높이, 측정되면 실제 높이로 바꾼다
 const sizes = new Array(count).fill(estimateSize);
 const offsets = [0]; // offsets[i] = i번째 행의 시작 y
@@ -223,16 +224,16 @@ const observer = new ResizeObserver((entries) => {
   // 바뀐 행 이후의 offsets를 다시 계산한다
 });
 `}</CodeBlock>
-        <p>
-          측정은 행이 한 번 렌더된 <strong>뒤에야</strong> 가능하다. 그래서 아직 안 본 행은 추정값으로 위치를 잡고,
-          실제 높이가 추정과 다르면 그 아래 행의 위치가 밀린다. 사용자가 보고 있는 행 위쪽의 높이가 바뀌면 화면 내용이
-          갑자기 점프하므로, 라이브러리는 높이 차이만큼 <code>scrollTop</code>을 보정(scroll anchoring)한다.
-        </p>
-        <p>
-          실무에서는 이 계산을 직접 만들지 않고 라이브러리를 쓴다. TanStack Virtual은 <code>measureElement</code>로 측정과
-          보정을 맡는다.
-        </p>
-        <CodeBlock title="TanStack Virtual로 가변 높이 가상화 (예시)" highlightLines={[6, 17]}>{`
+          <p>
+            측정은 행이 한 번 렌더된 <strong>뒤에야</strong> 가능하다. 그래서 아직 안 본 행은 추정값으로 위치를 잡고,
+            실제 높이가 추정과 다르면 그 아래 행의 위치가 밀린다. 사용자가 보고 있는 행 위쪽의 높이가 바뀌면 화면 내용이
+            갑자기 점프하므로, 라이브러리는 높이 차이만큼 <code>scrollTop</code>을 보정(scroll anchoring)한다.
+          </p>
+          <p>
+            실무에서는 이 계산을 직접 만들지 않고 라이브러리를 쓴다. TanStack Virtual은 <code>measureElement</code>로 측정과
+            보정을 맡는다.
+          </p>
+          <CodeBlock title="TanStack Virtual로 가변 높이 가상화 (예시)" highlightLines={[6, 17]}>{`
 const parentRef = useRef<HTMLDivElement>(null);
 const virtualizer = useVirtualizer({
   count: rows.length,
@@ -259,6 +260,7 @@ return (
   </div>
 );
 `}</CodeBlock>
+        </SubSection>
       </Section>
 
       <Section label="성과" title="DOM의 행을 10,000개에서 수십 개로">

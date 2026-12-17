@@ -5,7 +5,7 @@ import {
   MetricTable,
   PostFooter,
   PostHeader,
-  Section,
+  Section, SubSection,
   type Metric,
 } from "@/components/post";
 import { Term } from "@/components/term";
@@ -57,11 +57,12 @@ export default function InfiniteScrollOptimizedPage() {
       </Section>
 
       <Section label="해결" title="다섯 가지를 바꾼다">
-        <p>
-          <strong>1. 트리거: sentinel을 IntersectionObserver로 감시한다.</strong> 목록 끝에 높이 1px짜리 요소를
-          두고, 스크롤 영역 아래 600px 안에 들어오면 다음 페이지를 요청한다. 이 데모는 페이지 전체가 아니라
-          박스 안에서 스크롤되므로 <code>root</code>에 그 박스를 지정해야 한다.
-        </p>
+        <SubSection title="1. 트리거: sentinel을 IntersectionObserver로 감시한다">
+          <p>
+            목록 끝에 높이 1px짜리 요소를 두고, 스크롤 영역 아래 600px 안에 들어오면 다음 페이지를 요청한다. 이 데모는 페이지 전체가 아니라 박스 안에서 스크롤되므로{" "}
+            <code>root</code>에 그 박스를 지정해야 한다.
+          </p>
+        </SubSection>
         <CodeBlock title="optimized/_components/use-load-more.ts">{`
 export function useLoadMore(onLoadMore, { enabled, pageCount, rootRef }) {
   const sentinelRef = useRef(null);
@@ -94,11 +95,12 @@ export function useLoadMore(onLoadMore, { enabled, pageCount, rootRef }) {
           <code>disconnect</code>가 빠지면 옵저버가 중복된다.
         </p>
 
-        <p>
-          <strong>2. 데이터: cursor와 useInfiniteQuery.</strong> 마지막으로 받은 글의 id를 cursor로 보낸다. 목록
-          앞에 새 글이 끼어들어도 &quot;그 글 다음&quot;은 변하지 않는다. 요청 상태, 끝 감지, 취소, 캐시는
-          useInfiniteQuery에 맡긴다.
-        </p>
+        <SubSection title="2. 데이터: cursor와 useInfiniteQuery">
+          <p>
+            마지막으로 받은 글의 id를 cursor로 보낸다. 목록 앞에 새 글이 끼어들어도 &quot;그 글 다음&quot;은 변하지 않는다. 요청 상태, 끝 감지, 취소, 캐시는
+            useInfiniteQuery에 맡긴다.
+          </p>
+        </SubSection>
         <CodeBlock title="optimized/_components/optimized-feed.tsx">{`
 function usePostFeed() {
   return useInfiniteQuery({
@@ -119,13 +121,13 @@ const sentinelRef = useLoadMore(() => void fetchNextPage(), {
 });
 `}</CodeBlock>
 
-        <p>
-          <strong>3. 렌더링: 화면 근처만 그린다.</strong> TanStack Virtual의 <code>useVirtualizer</code>가 스크롤
-          위치로부터 지금 그려야 할 항목의 인덱스와 위치를 계산해 준다. 전체 높이만큼의 빈 영역을 만들고 그
-          안에 항목을 절대 위치로 배치한다. 카드는 <code>memo</code>로 감싸 스크롤 중에 이미 그려진 카드가 다시
-          렌더되지 않게 한다. <code>onOpen</code>을 <code>useCallback</code>으로 고정하지 않으면 memo가 매번
-          깨진다.
-        </p>
+        <SubSection title="3. 렌더링: 화면 근처만 그린다">
+          <p>
+            TanStack Virtual의 <code>useVirtualizer</code>가 스크롤 위치로부터 지금 그려야 할 항목의 인덱스와 위치를 계산해 준다. 전체 높이만큼의 빈 영역을 만들고
+            그 안에 항목을 절대 위치로 배치한다. 카드는 <code>memo</code>로 감싸 스크롤 중에 이미 그려진 카드가 다시 렌더되지 않게 한다. <code>onOpen</code>을{" "}
+            <code>useCallback</code>으로 고정하지 않으면 memo가 매번 깨진다.
+          </p>
+        </SubSection>
         <CodeBlock title="optimized/_components/optimized-feed.tsx" highlightLines={[13, 15]}>{`
 const MemoPostCard = memo(PostCard);
 
@@ -154,12 +156,12 @@ const virtualizer = useVirtualizer({
           튀지 않는다. sentinel은 스켈레톤보다 아래에 둔다.
         </p>
 
-        <p>
-          <strong>4. 뒤로 가기: 데이터는 캐시에, 위치는 목록 밖에.</strong> QueryClient를 목록보다 위에 두면 목록이
-          언마운트돼도 불러온 페이지가 캐시에 남는다. 카드를 누를 때 스크롤 위치를 부모 상태에 함께 저장하고,
-          돌아올 때 <code>initialOffset</code>으로 넘긴다. 캐시 덕분에 첫 렌더부터 600개 분량의 높이가 확보되어
-          있으므로 곧바로 그 위치에서 시작한다.
-        </p>
+        <SubSection title="4. 뒤로 가기: 데이터는 캐시에, 위치는 목록 밖에">
+          <p>
+            QueryClient를 목록보다 위에 두면 목록이 언마운트돼도 불러온 페이지가 캐시에 남는다. 카드를 누를 때 스크롤 위치를 부모 상태에 함께 저장하고, 돌아올 때{" "}
+            <code>initialOffset</code>으로 넘긴다. 캐시 덕분에 첫 렌더부터 600개 분량의 높이가 확보되어 있으므로 곧바로 그 위치에서 시작한다.
+          </p>
+        </SubSection>
         <CodeBlock title="optimized/_components/optimized-feed.tsx" highlightLines={[10]}>{`
 const [view, setView] = useState({ post: null, scrollOffset: 0 });
 
@@ -179,17 +181,19 @@ const handleOpen = useCallback((post, scrollOffset) => setView({ post, scrollOff
           돌아올 때 불러온 페이지 전체를 순서대로 다시 요청한다.
         </p>
 
-        <p>
-          <strong>5. 에러와 접근성.</strong> 요청이 실패하면 불러온 목록은 그대로 두고 하단에 &quot;다시
-          시도&quot; 버튼을 보여 준다. <code>enabled</code>에 <code>!isError</code>가 있어 실패한 요청을 자동으로
-          반복하지 않는다. 목록에는 <code>role=&quot;feed&quot;</code>와 <code>aria-busy</code>를, 각 카드에는{" "}
-          <code>aria-posinset</code>을 주고, 새 페이지가 붙으면{" "}
-          <Term description="내용이 바뀌면 스크린 리더가 읽어 주는 영역. polite는 사용자가 하던 일을 마친 뒤에 읽는다.">
-            aria-live
-          </Term>{" "}
-          영역으로 &quot;게시물 30개를 더 불러와 총 N개입니다&quot;를 알린다. 조금 내려가면 &quot;맨 위로&quot; 버튼이
-          나타난다.
-        </p>
+        <SubSection title="5. 에러와 접근성">
+          <p>
+            요청이 실패하면 불러온 목록은 그대로 두고 하단에 &quot;다시
+            시도&quot; 버튼을 보여 준다. <code>enabled</code>에 <code>!isError</code>가 있어 실패한 요청을 자동으로
+            반복하지 않는다. 목록에는 <code>role=&quot;feed&quot;</code>와 <code>aria-busy</code>를, 각 카드에는{" "}
+            <code>aria-posinset</code>을 주고, 새 페이지가 붙으면{" "}
+            <Term description="내용이 바뀌면 스크린 리더가 읽어 주는 영역. polite는 사용자가 하던 일을 마친 뒤에 읽는다.">
+              aria-live
+            </Term>{" "}
+            영역으로 &quot;게시물 30개를 더 불러와 총 N개입니다&quot;를 알린다. 조금 내려가면 &quot;맨 위로&quot; 버튼이
+            나타난다.
+          </p>
+        </SubSection>
 
         <p>이전 글과 같은 네 가지를 해 보자. 스크롤, 새 글 등록, 요청 실패 재현, 카드를 열었다가 뒤로 가기.</p>
         <OptimizedFeedDemo />

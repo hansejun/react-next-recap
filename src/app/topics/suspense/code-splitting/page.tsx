@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Callout, CodeBlock, MetricTable, PostFooter, PostHeader, Section, type Metric } from "@/components/post";
+import { Callout, CodeBlock, MetricTable, PostFooter, PostHeader, Section, type Metric, SubSection } from "@/components/post";
 import { Term } from "@/components/term";
 import { DemoFrame } from "../_components/demo-frame";
 import { ChartOpenWaterfall } from "./_components/chart-open-waterfall";
@@ -115,22 +115,22 @@ export function ChartPanelLazy() {
         </p>
         <ChartOpenWaterfall />
 
-        <h3 className="pt-2 font-semibold text-foreground">왜 트랜지션이면 fallback이 안 보이나</h3>
-        <p>
-          핵심은 <strong>렌더를 중간에 멈출 수 있느냐</strong>다. 버튼 클릭 안에서 바로 부른 <code>setOpen</code>은 긴급
-          업데이트라서, React는 그 렌더를 한 번에 끝내야 한다. 렌더 도중 <code>lazy</code>가 &quot;아직 준비 안 됐다&quot;고
-          Promise를 던지면(suspend), 기다릴 방법이 없으니 곧바로 가장 가까운 <code>Suspense</code>의 fallback을 화면에
-          내보낸다. 코드를 미리 받아 두었어도 <code>lazy</code>의 Promise는 다음 마이크로태스크에야 풀리기 때문에, 그
-          찰나에 fallback이 이미 커밋된다. 그리고 한 번 보인 fallback은 깜빡임을 막으려고 최소 300ms 유지된다.
-        </p>
-        <p>
-          <code>startTransition</code>으로 감싼 업데이트는 &quot;급하지 않다&quot;고 표시된 렌더다. 이 렌더는 중간에 멈췄다가
-          이어서 할 수 있으므로, suspend를 만나도 그 컴포넌트를 포기하지 않고, 그 자리에서 Promise가 풀리기를 잠깐 기다린다. 코드를 이미 받아
-          두었으니 Promise는 거의 즉시 풀리고, React는 멈췄던 컴포넌트부터 이어서 렌더해 차트를 바로 커밋한다. 그동안
-          사용자는 이전 화면을 그대로 보고, 버튼만 <code>isPending</code>으로 &quot;여는 중...&quot;을 표시한다.
-        </p>
-        <SuspendDecisionDiagram />
-        <CodeBlock title="demo/suspense/_components/chart-panel-lazy.tsx">{`
+        <SubSection title="왜 트랜지션이면 fallback이 안 보이나">
+          <p>
+            핵심은 <strong>렌더를 중간에 멈출 수 있느냐</strong>다. 버튼 클릭 안에서 바로 부른 <code>setOpen</code>은 긴급
+            업데이트라서, React는 그 렌더를 한 번에 끝내야 한다. 렌더 도중 <code>lazy</code>가 &quot;아직 준비 안 됐다&quot;고
+            Promise를 던지면(suspend), 기다릴 방법이 없으니 곧바로 가장 가까운 <code>Suspense</code>의 fallback을 화면에
+            내보낸다. 코드를 미리 받아 두었어도 <code>lazy</code>의 Promise는 다음 마이크로태스크에야 풀리기 때문에, 그
+            찰나에 fallback이 이미 커밋된다. 그리고 한 번 보인 fallback은 깜빡임을 막으려고 최소 300ms 유지된다.
+          </p>
+          <p>
+            <code>startTransition</code>으로 감싼 업데이트는 &quot;급하지 않다&quot;고 표시된 렌더다. 이 렌더는 중간에 멈췄다가
+            이어서 할 수 있으므로, suspend를 만나도 그 컴포넌트를 포기하지 않고, 그 자리에서 Promise가 풀리기를 잠깐 기다린다. 코드를 이미 받아
+            두었으니 Promise는 거의 즉시 풀리고, React는 멈췄던 컴포넌트부터 이어서 렌더해 차트를 바로 커밋한다. 그동안
+            사용자는 이전 화면을 그대로 보고, 버튼만 <code>isPending</code>으로 &quot;여는 중...&quot;을 표시한다.
+          </p>
+          <SuspendDecisionDiagram />
+          <CodeBlock title="demo/suspense/_components/chart-panel-lazy.tsx">{`
 const handleOpen = () => {
   // 트랜지션: 코드가 준비될 때까지 fallback 대신 지금 화면을 유지한다
   startTransition(() => setOpen(true)); // [!code highlight]
@@ -146,12 +146,13 @@ const handleOpen = () => {
   {isPending ? "여는 중..." : "매출 차트 열기"}
 </button>
 `}</CodeBlock>
-        <p>두 방식을 비교해 보자. 오른쪽은 버튼에 마우스를 올렸다가 누르면 거의 바로 열린다.</p>
-        <DemoFrame variants={["lazy-import", "lazy-preload"]} kind="split" />
-        <p>
-          미리 받기 없이 트랜지션만 쓴 경우다. 왼쪽과 비교해 보면 &quot;스켈레톤이 보인 시간&quot;이 거의 같다.
-        </p>
-        <DemoFrame variants={["lazy-import", "lazy-transition"]} kind="split" />
+          <p>두 방식을 비교해 보자. 오른쪽은 버튼에 마우스를 올렸다가 누르면 거의 바로 열린다.</p>
+          <DemoFrame variants={["lazy-import", "lazy-preload"]} kind="split" />
+          <p>
+            미리 받기 없이 트랜지션만 쓴 경우다. 왼쪽과 비교해 보면 &quot;스켈레톤이 보인 시간&quot;이 거의 같다.
+          </p>
+          <DemoFrame variants={["lazy-import", "lazy-transition"]} kind="split" />
+        </SubSection>
       </Section>
 
       <Section label="성과" title="초기 JS 46%, 상호작용 가능 시각 27% 감소">

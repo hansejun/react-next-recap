@@ -15,10 +15,10 @@ export function FsdDiagram() {
   return (
     <figure className="space-y-5">
       <div className="grid gap-5 md:grid-cols-2">
-        <div className="space-y-2">
+        <div className="min-w-0 space-y-2">
           <p className="text-xs font-medium text-neutral-500">레이어 (위에서 아래로만 import)</p>
           <div className="flex gap-2">
-            <div className="flex-1 space-y-1">
+            <div className="min-w-0 flex-1 space-y-1">
               {LAYERS.map((layer) => (
                 <div key={layer.name} className="rounded-md border border-neutral-300 px-3 py-1.5 dark:border-neutral-700">
                   <div className="flex items-baseline justify-between gap-2">

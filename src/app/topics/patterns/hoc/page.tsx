@@ -7,6 +7,7 @@ import {
   PostHeader,
   Section,
   type Metric,
+  SubSection,
 } from "@/components/post";
 import { Term } from "@/components/term";
 import { ExperimentDemo } from "./_components/experiment-demo";
@@ -72,36 +73,38 @@ export function withImpressionLog<P extends object>(Component: ComponentType<P>,
           컴포넌트의 <strong>안쪽 내용과 상관없이 바깥에서 덧붙이는 기능</strong>에 맞다. 아래 세 가지를 직접 해 본다.
         </p>
 
-        <h3 className="pt-2 font-semibold text-foreground">1. 로깅 · 노출 추적</h3>
-        <p>
-          <code>withImpressionLog(ProductCard, {"{ name }"})</code>는 카드가 화면에 50% 이상 보이면 노출 이벤트를 한
-          번만 기록하고, 클릭도 기록한다. <code>ProductCard</code>는 로깅을 전혀 모른다.
-        </p>
-        <ImpressionDemo />
+        <SubSection title="1. 로깅 · 노출 추적">
+          <p>
+            <code>withImpressionLog(ProductCard, {"{ name }"})</code>는 카드가 화면에 50% 이상 보이면 노출 이벤트를 한
+            번만 기록하고, 클릭도 기록한다. <code>ProductCard</code>는 로깅을 전혀 모른다.
+          </p>
+          <ImpressionDemo />
+        </SubSection>
 
-        <h3 className="pt-2 font-semibold text-foreground">2. A/B 테스트</h3>
-        <p>
-          <code>{'withExperiment(VariantA, VariantB, { experiment: "checkout-button" })'}</code>는 사용자 id를 해시해
-          변형을 배정하고 노출을 기록한다. 렌더 중 <code>Math.random()</code>을 쓰면 새로 그릴 때마다 변형이 바뀌므로,
-          같은 입력이면 같은 결과가 나오는 결정적 해시를 쓴다. id를 바꾸면 변형이 바뀌고, 같은 id로 몇 번을 새로
-          그려도 고정이다.
-        </p>
-        <ExperimentDemo />
-        <CodeBlock title="patterns/hoc/_components/with-experiment.tsx" highlightLines={[3]}>{`
+        <SubSection title="2. A/B 테스트">
+          <p>
+            <code>{'withExperiment(VariantA, VariantB, { experiment: "checkout-button" })'}</code>는 사용자 id를 해시해
+            변형을 배정하고 노출을 기록한다. 렌더 중 <code>Math.random()</code>을 쓰면 새로 그릴 때마다 변형이 바뀌므로,
+            같은 입력이면 같은 결과가 나오는 결정적 해시를 쓴다. id를 바꾸면 변형이 바뀌고, 같은 id로 몇 번을 새로
+            그려도 고정이다.
+          </p>
+          <ExperimentDemo />
+          <CodeBlock title="patterns/hoc/_components/with-experiment.tsx" highlightLines={[3]}>{`
 export function assignVariant(userId: string, experiment: string): "A" | "B" {
   let hash = 5381;
   for (const char of \`\${experiment}:\${userId}\`) hash = (hash * 33 + char.charCodeAt(0)) >>> 0;
   return hash % 2 === 0 ? "A" : "B";
 }
 `}</CodeBlock>
+        </SubSection>
 
-        <h3 className="pt-2 font-semibold text-foreground">3. 테스트에서 쓰는 래퍼</h3>
-        <p>
-          컴포넌트를 테스트하려면 QueryClient, 테마, 라우터 목(mock) 같은 Provider로 감싸야 하는 경우가 많다.
-          Testing Library의 <code>render(ui, {"{ wrapper }"})</code> 옵션, Storybook의 decorators가 같은 아이디어다.
-          원본과 HOC를 분리해 export하면 원본만 단위 테스트할 수 있다.
-        </p>
-        <CodeBlock title="patterns/hoc/test-utils.tsx (예시)">{`
+        <SubSection title="3. 테스트에서 쓰는 래퍼">
+          <p>
+            컴포넌트를 테스트하려면 QueryClient, 테마, 라우터 목(mock) 같은 Provider로 감싸야 하는 경우가 많다.
+            Testing Library의 <code>render(ui, {"{ wrapper }"})</code> 옵션, Storybook의 decorators가 같은 아이디어다.
+            원본과 HOC를 분리해 export하면 원본만 단위 테스트할 수 있다.
+          </p>
+          <CodeBlock title="patterns/hoc/test-utils.tsx (예시)">{`
 // 테스트용 Provider를 한 번에 감싸는 래퍼
 function AllProviders({ children }: { children: ReactNode }) {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
@@ -127,7 +130,7 @@ export const withProviders = <P extends object>(Component: ComponentType<P>) =>
     );
   };
 `}</CodeBlock>
-        <CodeBlock title="patterns/hoc/product-card.test.tsx (예시)">{`
+          <CodeBlock title="patterns/hoc/product-card.test.tsx (예시)">{`
 // 원본(ProductCard)과 HOC로 감싼 것(TrackedProductCard)을 분리 export하면,
 // 원본은 로깅·IntersectionObserver 없이 렌더만 단위 테스트할 수 있다
 import { ProductCard } from "./product-card";
@@ -138,32 +141,33 @@ it("상품 이름과 가격을 보여 준다", () => {
 });
 `}</CodeBlock>
 
-        <p>
-          그 밖의 사례: 로그인 여부에 따라 접근을 막는 <code>withAuth</code>, 에러를 잡아 대체 UI를 보여 주는{" "}
-          <code>withErrorBoundary</code>(<code>react-error-boundary</code>가 제공한다.{" "}
-          <Link href="/topics/error-boundary" className="underline underline-offset-4">
-            에러 바운더리 주제
-          </Link>{" "}
-          참고), 과거 Redux의 <code>connect</code> 등이 있다.
-        </p>
+          <p>
+            그 밖의 사례: 로그인 여부에 따라 접근을 막는 <code>withAuth</code>, 에러를 잡아 대체 UI를 보여 주는{" "}
+            <code>withErrorBoundary</code>(<code>react-error-boundary</code>가 제공한다.{" "}
+            <Link href="/topics/error-boundary" className="underline underline-offset-4">
+              에러 바운더리 주제
+            </Link>{" "}
+            참고), 과거 Redux의 <code>connect</code> 등이 있다.
+          </p>
 
-        <Callout title="지금도 쓰나">
-          <ul className="list-disc space-y-1 pl-5">
-            <li>
-              <strong>상태 로직 재사용은 훅으로 대체됐다.</strong> 같은 일을 하는 <code>useX()</code>가 래퍼도 암묵적
-              props도 만들지 않는다.
-            </li>
-            <li>
-              <strong>컴포넌트 자체를 감싸야 하는 횡단 관심사</strong>(에러 바운더리, 노출 추적, 실험 배정, 권한 가드)와{" "}
-              <strong>라이브러리 수준</strong>(<code>React.memo</code>)에서는 여전히 쓴다. 훅은 컴포넌트 안에서만
-              부를 수 있어서 &quot;렌더 여부 자체&quot;나 &quot;바깥 DOM&quot;을 정하기 어렵다.
-            </li>
-            <li>
-              React 19에서는 ref가 일반 prop이 되어 <code>forwardRef</code> 없이도 HOC가 ref를 그대로 전달한다.
-              (<code>{"{...props}"}</code>에 ref가 포함된다.)
-            </li>
-          </ul>
-        </Callout>
+          <Callout title="지금도 쓰나">
+            <ul className="list-disc space-y-1 pl-5">
+              <li>
+                <strong>상태 로직 재사용은 훅으로 대체됐다.</strong> 같은 일을 하는 <code>useX()</code>가 래퍼도 암묵적
+                props도 만들지 않는다.
+              </li>
+              <li>
+                <strong>컴포넌트 자체를 감싸야 하는 횡단 관심사</strong>(에러 바운더리, 노출 추적, 실험 배정, 권한 가드)와{" "}
+                <strong>라이브러리 수준</strong>(<code>React.memo</code>)에서는 여전히 쓴다. 훅은 컴포넌트 안에서만
+                부를 수 있어서 &quot;렌더 여부 자체&quot;나 &quot;바깥 DOM&quot;을 정하기 어렵다.
+              </li>
+              <li>
+                React 19에서는 ref가 일반 prop이 되어 <code>forwardRef</code> 없이도 HOC가 ref를 그대로 전달한다.
+                (<code>{"{...props}"}</code>에 ref가 포함된다.)
+              </li>
+            </ul>
+          </Callout>
+        </SubSection>
       </Section>
 
       <Section label="문제" title="렌더 중에 만들면 입력이 사라진다">

@@ -5,7 +5,7 @@ import {
   MetricTable,
   PostFooter,
   PostHeader,
-  Section,
+  Section, SubSection,
   type Metric,
 } from "@/components/post";
 import { Term } from "@/components/term";
@@ -79,11 +79,12 @@ export default function SlotPage() {
       </Section>
 
       <Section label="문제" title="props가 폭발하거나, 자식 타입 검사가 깨진다">
-        <p>
-          <strong>1. 설정 props 폭발 카드.</strong> 카드의 모든 변형을 boolean과 문자열 props로 표현하면 요구가
-          늘 때마다 prop이 늘고, 헤더에 아이콘 대신 아바타를 넣거나 푸터에 링크를 두 개 놓는 같은 요구는 또 새 prop이
-          필요하다.
-        </p>
+        <SubSection title="1. 설정 props 폭발 카드">
+          <p>
+            카드의 모든 변형을 boolean과 문자열 props로 표현하면 요구가 늘 때마다 prop이 늘고, 헤더에 아이콘 대신 아바타를 넣거나 푸터에 링크를 두 개 놓는 같은 요구는 또 새
+            prop이 필요하다.
+          </p>
+        </SubSection>
         <CodeBlock title="patterns/slot/_components/card-bad.tsx">{`
 interface BadCardProps {
   children: ReactNode;
@@ -98,10 +99,11 @@ interface BadCardProps {
   // ... 요구가 늘 때마다 계속 추가된다
 }
 `}</CodeBlock>
-        <p>
-          <strong>2. 자식 타입 검사로 슬롯 배치.</strong> prop 폭발을 피하려고 자식의 <code>type</code>을 검사해
-          <code>CardHeader</code>는 위, <code>CardFooter</code>는 아래에 놓는 방식이다.
-        </p>
+        <SubSection title="2. 자식 타입 검사로 슬롯 배치">
+          <p>
+            prop 폭발을 피하려고 자식의 <code>type</code>을 검사해<code>CardHeader</code>는 위, <code>CardFooter</code>는 아래에 놓는 방식이다.
+          </p>
+        </SubSection>
         <CodeBlock title="patterns/slot/_components/card-bad.tsx">{`
 function BadTypeCheckCard({ children }) {
   const kids = Children.toArray(children);
@@ -126,8 +128,8 @@ function BadTypeCheckCard({ children }) {
           받으면 <strong>무엇을 꽂든</strong> 자리는 그대로다.
         </p>
 
-        <h3 className="pt-2 font-semibold text-foreground">1. 이름 있는 슬롯 props + children</h3>
-        <CodeBlock title="patterns/slot/_components/card-good.tsx">{`
+        <SubSection title="1. 이름 있는 슬롯 props + children">
+          <CodeBlock title="patterns/slot/_components/card-good.tsx">{`
 function SlotCard({ children, header, actions, footer }: SlotCardProps) {
   return (
     <div>
@@ -143,23 +145,24 @@ function SlotCard({ children, header, actions, footer }: SlotCardProps) {
   );
 }
 `}</CodeBlock>
-        <p>
-          자리는 prop 이름이 정하므로 <code>{"header={<MemoHeader/>}"}</code>처럼 어떻게 감싼 요소든 그 자리에
-          렌더된다. 바로 위 데모에 같은 조작을 해 보자.
-        </p>
-        <TypeCheckDemo variants={["bad", "good"]} />
+          <p>
+            자리는 prop 이름이 정하므로 <code>{"header={<MemoHeader/>}"}</code>처럼 어떻게 감싼 요소든 그 자리에
+            렌더된다. 바로 위 데모에 같은 조작을 해 보자.
+          </p>
+          <TypeCheckDemo variants={["bad", "good"]} />
+        </SubSection>
 
-        <h3 className="pt-2 font-semibold text-foreground">2. Context와 조합한 슬롯</h3>
-        <p>
-          부품끼리 공유할 값이 있으면 Context를 쓴다. <code>Card</code>가 id를 만들어 제공하고{" "}
-          <code>Card.Title</code>이 그 id를 받아 제목 요소에 붙이면, 카드 전체에 <code>aria-labelledby</code>가
-          자동으로 연결된다. Dialog의 Title이 접근성 이름을 연결하는 방식과 같다. 이 단계부터는{" "}
-          <Link href="/topics/patterns/compound-components" className="underline underline-offset-4">
-            Compound Components(08.5)
-          </Link>
-          의 영역이다.
-        </p>
-        <CodeBlock title="patterns/slot/_components/card-good.tsx" highlightLines={[7]}>{`
+        <SubSection title="2. Context와 조합한 슬롯">
+          <p>
+            부품끼리 공유할 값이 있으면 Context를 쓴다. <code>Card</code>가 id를 만들어 제공하고{" "}
+            <code>Card.Title</code>이 그 id를 받아 제목 요소에 붙이면, 카드 전체에 <code>aria-labelledby</code>가
+            자동으로 연결된다. Dialog의 Title이 접근성 이름을 연결하는 방식과 같다. 이 단계부터는{" "}
+            <Link href="/topics/patterns/compound-components" className="underline underline-offset-4">
+              Compound Components(08.5)
+            </Link>
+            의 영역이다.
+          </p>
+          <CodeBlock title="patterns/slot/_components/card-good.tsx" highlightLines={[7]}>{`
 const CardContext = createContext<{ titleId: string } | null>(null);
 
 function CardRoot({ children }) {
@@ -177,14 +180,15 @@ function CardTitle({ children }) {
   return <strong id={titleId}>{children}</strong>;
 }
 `}</CodeBlock>
+        </SubSection>
 
-        <h3 className="pt-2 font-semibold text-foreground">3. asChild: 자식 요소에 props를 합쳐 렌더</h3>
-        <p>
-          링크를 버튼처럼 보이게 하려고 <code>{"<button><a/></button>"}</code>로 중첩하면 상호작용 요소가 이중이 되고
-          HTML 규격에도 어긋난다. <code>asChild</code>는 <code>Button</code>이 자기 <code>button</code> 요소를
-          그리지 않고, 자식 요소에 className·핸들러를 합쳐 그 자식을 렌더한다.
-        </p>
-        <CodeBlock title="patterns/slot/_components/slot.tsx">{`
+        <SubSection title="3. asChild: 자식 요소에 props를 합쳐 렌더">
+          <p>
+            링크를 버튼처럼 보이게 하려고 <code>{"<button><a/></button>"}</code>로 중첩하면 상호작용 요소가 이중이 되고
+            HTML 규격에도 어긋난다. <code>asChild</code>는 <code>Button</code>이 자기 <code>button</code> 요소를
+            그리지 않고, 자식 요소에 className·핸들러를 합쳐 그 자식을 렌더한다.
+          </p>
+          <CodeBlock title="patterns/slot/_components/slot.tsx">{`
 function mergeProps(slotProps, childProps) {
   const merged = { ...slotProps, ...childProps };
   for (const key of Object.keys(slotProps)) {
@@ -205,7 +209,7 @@ function Slot({ children, ...slotProps }) {
   return cloneElement(children, mergeProps(slotProps, children.props)); // [!code highlight]
 }
 `}</CodeBlock>
-        <CodeBlock title="patterns/slot/_components/button.tsx" highlightLines={[2]}>{`
+          <CodeBlock title="patterns/slot/_components/button.tsx" highlightLines={[2]}>{`
 function Button({ asChild, ...props }) {
   if (asChild) return <Slot className={classes} {...props} />;
   return <button className={classes} {...props} />;
@@ -216,17 +220,18 @@ function Button({ asChild, ...props }) {
   <a href="/docs">문서로 이동</a>
 </Button>
 `}</CodeBlock>
-        <AsChildDemo />
-        <p>
-          같은 카드 레이아웃을 세 가지 방식으로 그려 비교해 보자. 보이는 결과는 같지만 API가 다르다.
-        </p>
-        <CardVariantsDemo />
-        <Callout title="Slot의 cloneElement는 괜찮은가">
-          <code>asChild</code>의 <code>cloneElement</code>는 08.5에서 비판한 용법과 다르다. 여러 자식을 순회해 index로
-          나누는 것이 아니라 <strong>정확히 하나의 자식</strong>에게 props를 합치는 것이라 감싸기 문제가 없다. 단,
-          자식이 받은 props를 DOM 요소까지 전달해야 하므로 자식이 사용자 정의 컴포넌트라면 props를 넘기고{" "}
-          <code>ref</code>도 받아야 한다.
-        </Callout>
+          <AsChildDemo />
+          <p>
+            같은 카드 레이아웃을 세 가지 방식으로 그려 비교해 보자. 보이는 결과는 같지만 API가 다르다.
+          </p>
+          <CardVariantsDemo />
+          <Callout title="Slot의 cloneElement는 괜찮은가">
+            <code>asChild</code>의 <code>cloneElement</code>는 08.5에서 비판한 용법과 다르다. 여러 자식을 순회해 index로
+            나누는 것이 아니라 <strong>정확히 하나의 자식</strong>에게 props를 합치는 것이라 감싸기 문제가 없다. 단,
+            자식이 받은 props를 DOM 요소까지 전달해야 하므로 자식이 사용자 정의 컴포넌트라면 props를 넘기고{" "}
+            <code>ref</code>도 받아야 한다.
+          </Callout>
+        </SubSection>
       </Section>
 
       <Section label="성과" title="props 8개가 3개로, 감싸도 자리가 유지된다">

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Callout, CodeBlock, MetricTable, PostFooter, PostHeader, Section, type Metric } from "@/components/post";
+import { Callout, CodeBlock, MetricTable, PostFooter, PostHeader, Section, SubSection, type Metric } from "@/components/post";
 import { Term } from "@/components/term";
 import { ENV, MEASURED, METRIC } from "../_components/metric-definitions";
 import { PrimePager } from "./_components/prime-pager";
@@ -44,10 +44,12 @@ const page = (n: number) =>
       </Section>
 
       <Section label="해결" title="멈춘 자리에서 이어 가는 제너레이터 + 꺼낸 값의 캐시">
-        <p>
-          <strong>1. 수열을 제너레이터로 만든다.</strong> 끝없는 반복문 안에서 소수를 찾을 때마다 yield한다. 다음 값을
-          요청받으면 멈췄던 <code>n</code>부터 이어서 센다. 지금까지 어디까지 셌는지는 제너레이터의 지역 변수가 기억한다.
-        </p>
+        <SubSection title="1. 수열을 제너레이터로 만든다">
+          <p>
+            끝없는 반복문 안에서 소수를 찾을 때마다 yield한다. 다음 값을 요청받으면 멈췄던 <code>n</code>부터 이어서 센다. 지금까지 어디까지 셌는지는 제너레이터의 지역 변수가
+            기억한다.
+          </p>
+        </SubSection>
         <CodeBlock title="generator/memoization/_components/primes.ts">{`
 export function* primeSequence() {
   for (let n = 2; ; n++) {
@@ -56,14 +58,16 @@ export function* primeSequence() {
   }
 }
 `}</CodeBlock>
-        <p>
-          <strong>2. 꺼낸 값을 배열에 쌓는다.</strong> 이미 꺼낸 범위는 배열에서 바로 돌려주고, 모자란 만큼만 제너레이터를
-          더 진행한다. 키별로 저장하는 대신 &quot;앞에서부터 어디까지 구했나&quot;를 저장하는{" "}
-          <Term description="수열의 앞부분(0번부터 k번까지)을 통째로 저장하는 캐시. 뒤 값을 계산하는 데 앞 값이 필요한 수열에 잘 맞는다.">
-            접두사 캐시
-          </Term>
-          다.
-        </p>
+        <SubSection title="2. 꺼낸 값을 배열에 쌓는다">
+          <p>
+            이미 꺼낸 범위는 배열에서 바로 돌려주고, 모자란 만큼만 제너레이터를
+            더 진행한다. 키별로 저장하는 대신 &quot;앞에서부터 어디까지 구했나&quot;를 저장하는{" "}
+            <Term description="수열의 앞부분(0번부터 k번까지)을 통째로 저장하는 캐시. 뒤 값을 계산하는 데 앞 값이 필요한 수열에 잘 맞는다.">
+              접두사 캐시
+            </Term>
+            다.
+          </p>
+        </SubSection>
         <CodeBlock title="generator/memoization/_components/primes.ts">{`
 export function memoSequence<T>(iterator: Iterator<T>) {
   const cache: T[] = [];

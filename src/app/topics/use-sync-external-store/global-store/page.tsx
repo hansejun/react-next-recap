@@ -7,6 +7,7 @@ import {
   PostHeader,
   Section,
   type Metric,
+  SubSection,
 } from "@/components/post";
 import { Term } from "@/components/term";
 import { ContextDashboard } from "./_components/context-dashboard";
@@ -174,14 +175,14 @@ function receiveFromOutside() {
           카운터 +1을 눌러도 이름·테마·알림 위젯의 렌더 횟수는 그대로다. 수신 시작을 눌러도 알림 위젯만 렌더된다.
         </p>
 
-        <h3 className="pt-2 text-base font-semibold text-foreground">selector가 새 객체를 돌려주면</h3>
-        <p>
-          selector의 결과가 매번 새 객체나 배열이면 <code>getSnapshot</code>을 부를 때마다 다른 값이 나온다. React는
-          스냅샷이 렌더 중에도, 직후에도 같아야 한다고 가정하므로 개발 모드에서 &quot;The result of getSnapshot
-          should be cached to avoid an infinite loop&quot;라고 경고하고, 계속 &quot;바뀌었다&quot;고 판단해 무한
-          렌더에 빠진다.
-        </p>
-        <CodeBlock title="use-sync-external-store/global-store/_components/store-dashboard.tsx">{`
+        <SubSection title="selector가 새 객체를 돌려주면">
+          <p>
+            selector의 결과가 매번 새 객체나 배열이면 <code>getSnapshot</code>을 부를 때마다 다른 값이 나온다. React는
+            스냅샷이 렌더 중에도, 직후에도 같아야 한다고 가정하므로 개발 모드에서 &quot;The result of getSnapshot
+            should be cached to avoid an infinite loop&quot;라고 경고하고, 계속 &quot;바뀌었다&quot;고 판단해 무한
+            렌더에 빠진다.
+          </p>
+          <CodeBlock title="use-sync-external-store/global-store/_components/store-dashboard.tsx">{`
 // 호출할 때마다 새 객체 → 항상 "바뀐 것"으로 보인다
 const { count, userName } = useStore(dashboardStore, (s) => ({ count: s.count, userName: s.userName })); // [!code --]
 
@@ -189,13 +190,13 @@ const { count, userName } = useStore(dashboardStore, (s) => ({ count: s.count, u
 const count = useStore(dashboardStore, (s) => s.count); // [!code ++]
 const userName = useStore(dashboardStore, (s) => s.userName); // [!code ++]
 `}</CodeBlock>
-        <p>
-          여러 값을 객체로 묶어서 받고 싶다면 결과를 캐시하고 얕은 비교로 &quot;같은 내용이면 이전 참조를 돌려주는&quot;
-          방법이 있다. React 팀이 배포하는 <code>use-sync-external-store/with-selector</code>의{" "}
-          <code>useSyncExternalStoreWithSelector</code>가 <code>isEqual</code> 인자로 이 방식을 제공한다. 아래는 그
-          개념만 옮긴 예시다.
-        </p>
-        <CodeBlock title="use-sync-external-store/global-store/_components/store.ts (개념 예시)" highlightLines={[7]}>{`
+          <p>
+            여러 값을 객체로 묶어서 받고 싶다면 결과를 캐시하고 얕은 비교로 &quot;같은 내용이면 이전 참조를 돌려주는&quot;
+            방법이 있다. React 팀이 배포하는 <code>use-sync-external-store/with-selector</code>의{" "}
+            <code>useSyncExternalStoreWithSelector</code>가 <code>isEqual</code> 인자로 이 방식을 제공한다. 아래는 그
+            개념만 옮긴 예시다.
+          </p>
+          <CodeBlock title="use-sync-external-store/global-store/_components/store.ts (개념 예시)" highlightLines={[7]}>{`
 function useStoreShallow<T extends object, S>(store: Store<T>, selector: (state: T) => S): S {
   const getSnapshot = useMemo(() => {
     let prev: { value: S } | null = null;
@@ -210,58 +211,60 @@ function useStoreShallow<T extends object, S>(store: Store<T>, selector: (state:
   return useSyncExternalStore(store.subscribe, getSnapshot, getSnapshot);
 }
 `}</CodeBlock>
-        <p>
-          이 함정은{" "}
-          <Link href="/topics/use-sync-external-store/snapshot-pitfalls" className={link}>
-            10.5 getSnapshot·subscribe 함정
-          </Link>
-          에서 더 자세히 다룬다.
-        </p>
+          <p>
+            이 함정은{" "}
+            <Link href="/topics/use-sync-external-store/snapshot-pitfalls" className={link}>
+              10.5 getSnapshot·subscribe 함정
+            </Link>
+            에서 더 자세히 다룬다.
+          </p>
+        </SubSection>
 
-        <h3 className="pt-2 text-base font-semibold text-foreground">방식 비교</h3>
-        <div className="overflow-x-auto">
-          <table className="w-full min-w-[40rem] text-left text-sm">
-            <thead className="border-b border-neutral-300 text-xs text-neutral-500 dark:border-neutral-700">
-              <tr>
-                <th className="py-2 pr-4 font-medium">방식</th>
-                <th className="py-2 pr-4 font-medium">렌더 범위</th>
-                <th className="py-2 pr-4 font-medium">React 밖 접근</th>
-                <th className="py-2 pr-4 font-medium">SSR</th>
-                <th className="py-2 font-medium">코드량</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-neutral-200 align-top dark:divide-neutral-800">
-              <tr>
-                <td className="py-3 pr-4 font-medium text-foreground">Context 하나</td>
-                <td className="py-3 pr-4">value가 바뀌면 소비자 전체</td>
-                <td className="py-3 pr-4">setter를 밖으로 빼내는 연결 코드가 필요</td>
-                <td className="py-3 pr-4">Provider가 서버에서 그대로 렌더된다</td>
-                <td className="py-3">가장 적다</td>
-              </tr>
-              <tr>
-                <td className="py-3 pr-4 font-medium text-foreground">Context 분리</td>
-                <td className="py-3 pr-4">쪼갠 Context를 쓰는 컴포넌트만. 분리 단위가 곧 렌더 단위</td>
-                <td className="py-3 pr-4">Context마다 연결 코드가 필요</td>
-                <td className="py-3 pr-4">Provider가 서버에서 그대로 렌더된다</td>
-                <td className="py-3">Context·Provider가 늘어난다</td>
-              </tr>
-              <tr>
-                <td className="py-3 pr-4 font-medium text-foreground">직접 만든 스토어</td>
-                <td className="py-3 pr-4">selector 결과가 바뀐 컴포넌트만</td>
-                <td className="py-3 pr-4">getState·setState를 바로 호출</td>
-                <td className="py-3 pr-4">getServerSnapshot 필요. 모듈 상태는 서버 요청 사이에 공유된다</td>
-                <td className="py-3">약 30줄(주석·빈 줄 제외)</td>
-              </tr>
-              <tr>
-                <td className="py-3 pr-4 font-medium text-foreground">Zustand 등 라이브러리</td>
-                <td className="py-3 pr-4">selector 결과가 바뀐 컴포넌트만</td>
-                <td className="py-3 pr-4">스토어 객체에서 바로 호출</td>
-                <td className="py-3 pr-4">서버 스냅샷 처리는 라이브러리마다 다르다. 요청별 스토어는 직접 구성</td>
-                <td className="py-3">의존성 추가. devtools·미들웨어·shallow 비교 제공</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
+        <SubSection title="방식 비교">
+          <div className="overflow-x-auto">
+            <table className="w-full min-w-[40rem] text-left text-sm">
+              <thead className="border-b border-neutral-300 text-xs text-neutral-500 dark:border-neutral-700">
+                <tr>
+                  <th className="py-2 pr-4 font-medium">방식</th>
+                  <th className="py-2 pr-4 font-medium">렌더 범위</th>
+                  <th className="py-2 pr-4 font-medium">React 밖 접근</th>
+                  <th className="py-2 pr-4 font-medium">SSR</th>
+                  <th className="py-2 font-medium">코드량</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-neutral-200 align-top dark:divide-neutral-800">
+                <tr>
+                  <td className="py-3 pr-4 font-medium text-foreground">Context 하나</td>
+                  <td className="py-3 pr-4">value가 바뀌면 소비자 전체</td>
+                  <td className="py-3 pr-4">setter를 밖으로 빼내는 연결 코드가 필요</td>
+                  <td className="py-3 pr-4">Provider가 서버에서 그대로 렌더된다</td>
+                  <td className="py-3">가장 적다</td>
+                </tr>
+                <tr>
+                  <td className="py-3 pr-4 font-medium text-foreground">Context 분리</td>
+                  <td className="py-3 pr-4">쪼갠 Context를 쓰는 컴포넌트만. 분리 단위가 곧 렌더 단위</td>
+                  <td className="py-3 pr-4">Context마다 연결 코드가 필요</td>
+                  <td className="py-3 pr-4">Provider가 서버에서 그대로 렌더된다</td>
+                  <td className="py-3">Context·Provider가 늘어난다</td>
+                </tr>
+                <tr>
+                  <td className="py-3 pr-4 font-medium text-foreground">직접 만든 스토어</td>
+                  <td className="py-3 pr-4">selector 결과가 바뀐 컴포넌트만</td>
+                  <td className="py-3 pr-4">getState·setState를 바로 호출</td>
+                  <td className="py-3 pr-4">getServerSnapshot 필요. 모듈 상태는 서버 요청 사이에 공유된다</td>
+                  <td className="py-3">약 30줄(주석·빈 줄 제외)</td>
+                </tr>
+                <tr>
+                  <td className="py-3 pr-4 font-medium text-foreground">Zustand 등 라이브러리</td>
+                  <td className="py-3 pr-4">selector 결과가 바뀐 컴포넌트만</td>
+                  <td className="py-3 pr-4">스토어 객체에서 바로 호출</td>
+                  <td className="py-3 pr-4">서버 스냅샷 처리는 라이브러리마다 다르다. 요청별 스토어는 직접 구성</td>
+                  <td className="py-3">의존성 추가. devtools·미들웨어·shallow 비교 제공</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </SubSection>
       </Section>
 
       <Section label="성과" title="렌더가 상태를 읽는 위젯으로 좁혀졌다">

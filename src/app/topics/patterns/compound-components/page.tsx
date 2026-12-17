@@ -5,7 +5,7 @@ import {
   MetricTable,
   PostFooter,
   PostHeader,
-  Section,
+  Section, SubSection,
   type Metric,
 } from "@/components/post";
 import { Term } from "@/components/term";
@@ -156,10 +156,11 @@ export default function CompoundComponentsPage() {
       </Section>
 
       <Section label="문제" title="props 폭발, 그리고 cloneElement가 깨지는 순간">
-        <p>
-          <strong>1. 모놀리식 API.</strong> 탭 목록을 데이터로 받아 컴포넌트 하나가 모든 것을 그리면 처음엔
-          간단하다. 하지만 요구가 생길 때마다 prop이 늘어난다.
-        </p>
+        <SubSection title="1. 모놀리식 API">
+          <p>
+            탭 목록을 데이터로 받아 컴포넌트 하나가 모든 것을 그리면 처음엔 간단하다. 하지만 요구가 생길 때마다 prop이 늘어난다.
+          </p>
+        </SubSection>
         <CodeBlock title="patterns/compound-components/_components/monolithic-tabs.ts (예시)" highlightLines={[1]}>{`
 <Tabs
   items={[{ id: "a", label: "개요", icon, content }, ...]}
@@ -176,10 +177,11 @@ export default function CompoundComponentsPage() {
           children을 뺀 설정 props만 7개다. 새 요구마다 prop과 분기가 늘고, 사용하지 않는 사람도 이 API 전체를 알아야
           한다.
         </p>
-        <p>
-          <strong>2. cloneElement 기반 구현.</strong> prop 폭발을 피하려고 자식을 직접 쓰게 하되, 부모가{" "}
-          <code>Children.map</code>으로 자식에 props를 끼워 넣는 구현이다.
-        </p>
+        <SubSection title="2. cloneElement 기반 구현">
+          <p>
+            prop 폭발을 피하려고 자식을 직접 쓰게 하되, 부모가 <code>Children.map</code>으로 자식에 props를 끼워 넣는 구현이다.
+          </p>
+        </SubSection>
         <CodeBlock title="patterns/compound-components/_components/tabs-bad.tsx">{`
 function BadTabs({ children, panels }) {
   const [active, setActive] = useState(0);
@@ -253,39 +255,39 @@ function TabsPanel({ value, children }) {
         </p>
         <TabsDemo variants={["bad", "good"]} />
 
-        <h3 className="pt-2 font-semibold text-foreground">네임스페이스를 어떻게 붙이나</h3>
-        <p>
-          <code>Tabs.List</code> 같은 이름 붙이기에는 네 가지 방식이 있고, 트리 셰이킹·타입·RSC·자동완성에서 서로
-          다르다.
-        </p>
-        <div className="overflow-x-auto">
-          <table className="w-full min-w-[720px] text-left text-sm">
-            <thead className={thead}>
-              <tr>
-                <th className="py-2 pr-4 font-medium">방식</th>
-                <th className="py-2 pr-4 font-medium">트리 셰이킹</th>
-                <th className="py-2 pr-4 font-medium">타입 추론</th>
-                <th className="py-2 pr-4 font-medium">RSC 호환</th>
-                <th className="py-2 font-medium">자동완성</th>
-              </tr>
-            </thead>
-            <tbody className={tbody}>
-              {NAMESPACE.map((row) => (
-                <tr key={row.name} className="align-top">
-                  <td className="py-3 pr-4">
-                    <p className="font-medium">{row.name}</p>
-                    <p className="font-mono text-xs text-neutral-500">{row.code}</p>
-                  </td>
-                  <td className="py-3 pr-4">{row.shaking}</td>
-                  <td className="py-3 pr-4">{row.types}</td>
-                  <td className="py-3 pr-4">{row.rsc}</td>
-                  <td className="py-3">{row.autocomplete}</td>
+        <SubSection title="네임스페이스를 어떻게 붙이나">
+          <p>
+            <code>Tabs.List</code> 같은 이름 붙이기에는 네 가지 방식이 있고, 트리 셰이킹·타입·RSC·자동완성에서 서로
+            다르다.
+          </p>
+          <div className="overflow-x-auto">
+            <table className="w-full min-w-[720px] text-left text-sm">
+              <thead className={thead}>
+                <tr>
+                  <th className="py-2 pr-4 font-medium">방식</th>
+                  <th className="py-2 pr-4 font-medium">트리 셰이킹</th>
+                  <th className="py-2 pr-4 font-medium">타입 추론</th>
+                  <th className="py-2 pr-4 font-medium">RSC 호환</th>
+                  <th className="py-2 font-medium">자동완성</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-        <CodeBlock title="patterns/compound-components/_components/tabs-good.tsx">{`
+              </thead>
+              <tbody className={tbody}>
+                {NAMESPACE.map((row) => (
+                  <tr key={row.name} className="align-top">
+                    <td className="py-3 pr-4">
+                      <p className="font-medium">{row.name}</p>
+                      <p className="font-mono text-xs text-neutral-500">{row.code}</p>
+                    </td>
+                    <td className="py-3 pr-4">{row.shaking}</td>
+                    <td className="py-3 pr-4">{row.types}</td>
+                    <td className="py-3 pr-4">{row.rsc}</td>
+                    <td className="py-3">{row.autocomplete}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <CodeBlock title="patterns/compound-components/_components/tabs-good.tsx">{`
 // 정적 속성을 타입 안전하게 붙이는 헬퍼. 반환 타입은 Root & Subs다.
 function withSubcomponents<Root extends object, Subs extends Record<string, unknown>>(
   root: Root,
@@ -302,20 +304,21 @@ export const Tabs = withSubcomponents(TabsRoot, {
 // 서버 컴포넌트에서 쓸 수 있도록 개별 export도 함께 제공한다
 export { TabsList, TabsTrigger, TabsPanel };
 `}</CodeBlock>
-        <Callout title="이 글의 데모는 어떤 방식인가">
-          데모는 (d)로 <code>Tabs.List</code> 점 표기를 만들고 (b)의 개별 export도 함께 둔다. 이 앱은 데모를 클라이언트
-          컴포넌트에서만 쓰므로 둘 다 동작한다. 라이브러리를 만든다면 서버 컴포넌트 사용을 염두에 두고 (b)나 (c)를
-          제공하는 편이 안전하다.
-        </Callout>
+          <Callout title="이 글의 데모는 어떤 방식인가">
+            데모는 (d)로 <code>Tabs.List</code> 점 표기를 만들고 (b)의 개별 export도 함께 둔다. 이 앱은 데모를 클라이언트
+            컴포넌트에서만 쓰므로 둘 다 동작한다. 라이브러리를 만든다면 서버 컴포넌트 사용을 염두에 두고 (b)나 (c)를
+            제공하는 편이 안전하다.
+          </Callout>
+        </SubSection>
 
-        <h3 className="pt-2 font-semibold text-foreground">보통 어떻게 테스트하나</h3>
-        <p>
-          compound 컴포넌트는 &quot;사용하는 모양 그대로&quot; 렌더해서 사용자 관점으로 검증한다. role(
-          <code>tab</code>, <code>tabpanel</code>)로 요소를 찾고, 클릭·키보드 조작 뒤 접근성 속성과 보이는 패널을
-          단언한다. Context에 어떤 값이 들었는지 같은 구현 세부는 테스트하지 않는다. 그래야 내부를 바꿔도 테스트가
-          깨지지 않는다.
-        </p>
-        <CodeBlock title="patterns/compound-components/tabs.test.tsx (예시)">{`
+        <SubSection title="보통 어떻게 테스트하나">
+          <p>
+            compound 컴포넌트는 &quot;사용하는 모양 그대로&quot; 렌더해서 사용자 관점으로 검증한다. role(
+            <code>tab</code>, <code>tabpanel</code>)로 요소를 찾고, 클릭·키보드 조작 뒤 접근성 속성과 보이는 패널을
+            단언한다. Context에 어떤 값이 들었는지 같은 구현 세부는 테스트하지 않는다. 그래야 내부를 바꿔도 테스트가
+            깨지지 않는다.
+          </p>
+          <CodeBlock title="patterns/compound-components/tabs.test.tsx (예시)">{`
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { Tabs } from "./_components/tabs-good";
@@ -362,6 +365,7 @@ it("Provider 밖에서 쓰면 에러를 던진다", () => {
   expect(() => render(<Tabs.Trigger value="a">개요</Tabs.Trigger>)).toThrow(/<Tabs> 안에서만/);
 });
 `}</CodeBlock>
+        </SubSection>
       </Section>
 
       <Section label="성과" title="props 7개가 3개로, 감싸도 정상 동작">

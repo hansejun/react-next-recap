@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { cache, type ReactNode } from "react";
 import { Term } from "./term";
 
 // 학습 블로그 글을 구성하는 공용 컴포넌트 모음
@@ -15,11 +15,38 @@ export function PostHeader({
   return (
     <header className="space-y-3 border-b border-neutral-200 pb-8 dark:border-neutral-800">
       <p className="text-sm text-neutral-500">{eyebrow}</p>
-      <h1 className="text-3xl font-bold tracking-tight">{title}</h1>
+      <h1 className="text-[32px] leading-10 font-medium tracking-[-0.03em] sm:text-[40px] sm:leading-12">{title}</h1>
       <p className="leading-7 text-neutral-600 dark:text-neutral-400">{summary}</p>
     </header>
   );
 }
+
+// 제목 id를 만든다. 같은 글 안에서 제목이 겹치면 -2, -3을 붙인다.
+// cache()는 요청(렌더) 하나 안에서만 공유되므로 글마다 새로 시작한다.
+const usedIds = cache(() => new Set<string>());
+
+function makeId(title: string) {
+  const base =
+    title
+      .trim()
+      .toLowerCase()
+      .replace(/[^\p{L}\p{N}]+/gu, "-")
+      .replace(/^-+|-+$/g, "") || "section";
+  const used = usedIds();
+  let id = base;
+  for (let n = 2; used.has(id); n += 1) id = `${base}-${n}`;
+  used.add(id);
+  return id;
+}
+
+// 제목 아래 본문의 간격. 직접 자식에만 적용해 Callout·데모 안의 목록과 문단은 건드리지 않는다.
+// 모두 위아래 margin이라 이웃과 만나면 큰 쪽 하나로 겹친다(문단 20, 코드·도식 32, 목록 항목 8).
+// 첫 자식의 위 margin은 0으로 두어 제목 바로 아래 간격이 제목의 margin으로만 정해지게 한다.
+const flow =
+  "[&>*]:my-5 [&>figure]:my-8 [&>ul>li]:my-2 [&>ol>li]:my-2 [&>:first-child]:mt-0 leading-7 text-neutral-700 dark:text-neutral-300";
+
+// 고정 헤더(1280px 미만에서 56px) 뒤로 제목이 숨지 않게 하는 여백
+const scrollMargin = "scroll-mt-20 xl:scroll-mt-6";
 
 export function Section({
   label,
@@ -31,18 +58,42 @@ export function Section({
   title: string;
   children: ReactNode;
 }) {
+  const id = makeId(title);
   return (
-    <section className="space-y-4">
-      <h2 className="flex items-baseline gap-3 text-xl font-semibold">
+    <section>
+      <h2
+        id={id}
+        data-toc="2"
+        data-toc-title={title}
+        className={`mt-12 mb-6 flex items-center gap-3 text-2xl leading-8 font-medium tracking-[-0.02em] ${scrollMargin}`}
+      >
         {label && (
-          <span className="rounded bg-foreground px-2 py-0.5 text-xs font-medium text-background">
+          <span className="shrink-0 rounded bg-foreground px-2 py-0.5 text-xs leading-4 font-medium text-background">
             {label}
           </span>
         )}
-        {title}
+        <span>{title}</span>
       </h2>
-      <div className="space-y-4 leading-7 text-neutral-700 dark:text-neutral-300">{children}</div>
+      <div className={flow}>{children}</div>
     </section>
+  );
+}
+
+/** 섹션 안의 소제목 + 설명. 소제목은 본문에 이어 쓰지 않고 한 줄을 차지하며, 설명은 그 아랫줄에서 시작한다 */
+export function SubSection({ title, children }: { title: string; children: ReactNode }) {
+  const id = makeId(title);
+  return (
+    <div>
+      <h3
+        id={id}
+        data-toc="3"
+        data-toc-title={title}
+        className={`mt-8 mb-3 text-xl leading-7 font-medium tracking-[-0.01em] text-foreground ${scrollMargin}`}
+      >
+        {title}
+      </h3>
+      <div className={flow}>{children}</div>
+    </div>
   );
 }
 

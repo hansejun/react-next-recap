@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Callout, CodeBlock, MetricTable, PostFooter, PostHeader, Section, type Metric } from "@/components/post";
+import { Callout, CodeBlock, MetricTable, PostFooter, PostHeader, Section, SubSection, type Metric } from "@/components/post";
 import { Term } from "@/components/term";
 import { ENV_SLOW_CPU, MEASURED, METRIC, TIMESLICING_CHANGE } from "../_components/metric-definitions";
 import { IndexBuilder } from "./_components/index-builder";
@@ -51,10 +51,12 @@ export function runToEnd<T>(task: Generator<void, T>): T {
       </Section>
 
       <Section label="해결" title="작업은 yield로 쪼개고, 실행하는 쪽이 시간을 나눈다">
-        <p>
-          <strong>1. 작업 단위마다 yield한다.</strong> 상품 하나를 색인에 넣을 때마다 멈춘다. 작업 코드는 &quot;어디서 멈춰도
-          되는지&quot;만 표시하고, 언제 이어서 할지는 모른다. 지역 변수(<code>index</code>, 반복 위치)는 멈춘 동안 보존된다.
-        </p>
+        <SubSection title="1. 작업 단위마다 yield한다">
+          <p>
+            상품 하나를 색인에 넣을 때마다 멈춘다. 작업 코드는 &quot;어디서 멈춰도 되는지&quot;만 표시하고, 언제 이어서 할지는 모른다. 지역 변수(<code>index</code>, 반복
+            위치)는 멈춘 동안 보존된다.
+          </p>
+        </SubSection>
         <CodeBlock title="generator/timeslicing/_components/search-index.ts">{`
 export function* buildIndex(products: Product[]): Generator<void, SearchIndex> {
   const index: SearchIndex = new Map();
@@ -66,11 +68,12 @@ export function* buildIndex(products: Product[]): Generator<void, SearchIndex> {
   return index;
 }
 `}</CodeBlock>
-        <p>
-          <strong>2. 실행하는 쪽이 시간 예산만큼만 진행한다.</strong> 5ms 동안 <code>next()</code>를 부르고, 예산을 다 쓰면
-          브라우저에 제어권을 돌려준다. 그 사이에 쌓인 키 입력이 처리되고 화면이 그려진다. 양보에는{" "}
-          <code>scheduler.yield()</code>(Chrome 129+)를 쓰고, 없으면 <code>setTimeout(0)</code>으로 대신한다.
-        </p>
+        <SubSection title="2. 실행하는 쪽이 시간 예산만큼만 진행한다">
+          <p>
+            5ms 동안 <code>next()</code>를 부르고, 예산을 다 쓰면 브라우저에 제어권을 돌려준다. 그 사이에 쌓인 키 입력이 처리되고 화면이 그려진다. 양보에는{" "}
+            <code>scheduler.yield()</code>(Chrome 129+)를 쓰고, 없으면 <code>setTimeout(0)</code>으로 대신한다.
+          </p>
+        </SubSection>
         <CodeBlock title="generator/timeslicing/_components/search-index.ts">{`
 export async function runSliced<T>(task: Generator<void, T>, budgetMs = 5): Promise<T> {
   for (;;) {

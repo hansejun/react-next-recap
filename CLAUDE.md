@@ -18,7 +18,7 @@ src/
 │   ├── page.tsx                    # 루트 페이지 = 그룹별 학습 주제 목차
 │   ├── demo/<slug>/<variant>/      # 라우트 자체가 예제인 데모 (예: 렌더링 방식 비교). 주제 레이아웃을 상속하지 않고, 글에서 iframe으로 띄운다
 │   └── topics/
-│       ├── layout.tsx              # 주제 페이지 공통 레이아웃 (사이드바 + 본문 폭)
+│       ├── layout.tsx              # 주제 페이지 공통 레이아웃 (사이드바 + 본문 + 오른쪽 목차)
 │       ├── <slug>/                 # 단일 페이지 주제
 │       │   ├── page.tsx
 │       │   └── _components/        # 해당 주제 전용 컴포넌트 (필요할 때만)
@@ -30,7 +30,9 @@ src/
 │               └── _components/
 ├── components/
 │   ├── sidebar/                    # 목차와 글에 씌우는 사이드바 (SiteShell). /demo에는 씌우지 않는다
-│   ├── post.tsx                    # 블로그 글 구성 요소 (PostHeader, Section, Callout, CodeBlock, MetricTable, PostFooter)
+│   ├── post.tsx                    # 블로그 글 구성 요소 (PostHeader, Section, SubSection, Callout, CodeBlock, MetricTable, PostFooter)
+│   ├── post-toc.tsx                # 글 오른쪽의 "이 글의 목차" (Section·SubSection 제목으로 자동 생성)
+│   ├── waterfall.tsx               # 시간 축 도식 (Waterfall). 작성 절차는 waterfall 스킬
 │   └── term.tsx                    # hover 시 설명이 뜨는 용어 툴팁 (Term)
 └── lib/
     └── topics.ts                   # 학습 주제 레지스트리 (목차의 단일 출처)
@@ -66,6 +68,23 @@ src/
   - 개선되지 않은 것(한계)도 함께 적는다.
 - 비교 기준이 되는 "개선 전" 글은 해결 자리에 **원인 분석**을, 성과 자리에 **기준 지표(Baseline)**와 목표값을 적는다.
 - 하단 `PostFooter`에 이전/다음 글과 개요 글 링크를 둔다.
+
+## 본문 레이아웃
+
+Next.js 공식 문서의 레이아웃을 기준으로 한다. 제목 크기, 여백, 오른쪽 목차의 기준값과 검사 방법은 `post-layout` 스킬(`.claude/skills/post-layout/`)에 있다. 새 글을 쓰거나 글의 모양을 고칠 때 따른다.
+
+- 섹션은 `Section`, 섹션 안의 소제목은 `SubSection`으로 만든다. 소제목은 한 줄을 차지하고 설명은 아랫줄에서 시작한다. `<p><strong>1. 소제목.</strong> 설명…</p>`처럼 이어 쓰지 않고, 소제목 끝에 마침표를 찍지 않는다.
+- 문장 속 코드는 `<code>`로 감싼다. 모양은 `src/app/globals.css`에서 한 번에 관리한다.
+- 제목 크기와 여백은 공용 컴포넌트에만 둔다. 글 파일에서 클래스로 덮어쓰지 않는다.
+
+## 시간 축 도식 (워터폴)
+
+로딩·렌더링·하이드레이션처럼 시간에 따라 진행되는 과정은 `Waterfall`(`src/components/waterfall.tsx`)로 그린다. 만들거나 고칠 때는 `waterfall` 스킬(`.claude/skills/waterfall/`)의 측정 → 구성 → 검사 절차를 따른다.
+
+- 한 줄에는 한 가지 일만 놓고, 막대에 이름이나 시간을 직접 적는다. 범례를 찾아봐야 하는 도식은 만들지 않는다.
+- 맨 윗줄에 사용자가 겪는 상태를, 그 아래에 원인이 된 일을 둔다.
+- 비교하는 도식끼리는 행과 시간 축을 똑같이 맞춘다.
+- 막대는 측정값으로만 그린다.
 
 ## 코드 노출
 
