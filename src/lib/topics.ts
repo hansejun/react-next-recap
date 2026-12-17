@@ -27,9 +27,18 @@ export interface Topic {
 }
 
 // 분류 목록. 사이드바와 목차의 그룹은 이 순서로 나온다.
-const categories: { id: TopicCategory; label: string }[] = [
-  { id: "react-next", label: "React · Next.js" },
-  { id: "js", label: "JavaScript" },
+// 분류를 추가하면 src/app/notes/<id>/page.tsx도 만든다. 빠뜨리면 그룹 링크가 404가 된다.
+const categories: { id: TopicCategory; label: string; description: string }[] = [
+  {
+    id: "react-next",
+    label: "React · Next.js",
+    description: "동시성, 에러 바운더리, Suspense, 하이드레이션 같은 React와 Next.js의 동작을 직접 조작하고 측정하며 정리한 글",
+  },
+  {
+    id: "js",
+    label: "JavaScript",
+    description: "제너레이터처럼 언어 자체의 동작 원리를 예제로 따라가며 정리한 글",
+  },
 ];
 
 export const topics: Topic[] = [
@@ -406,10 +415,16 @@ const numberedTopics = topics.map((topic, index) => ({
 
 export type NumberedTopic = (typeof numberedTopics)[number];
 
-/** 분류별로 묶은 주제 목록. 주제가 없는 분류는 뺀다. */
+/**
+ * 분류별로 묶은 주제 목록. 주제가 없는 분류는 뺀다.
+ * 그룹 페이지와 사이드바가 함께 쓰며, 그룹 안의 주제는 최신(배열 끝)이 맨 위로 오게 뒤집는다.
+ * 번호는 이미 매겨 두었으므로 바뀌지 않는다(11, 10, 09 …). 하위 글(pages)은 읽는 순서라 뒤집지 않고, 그룹 순서도 그대로다.
+ */
 export const topicGroups = categories
   .map((category) => ({
     ...category,
-    topics: numberedTopics.filter((topic) => topic.category === category.id),
+    // 그룹 페이지 경로는 여기서만 만든다
+    href: `/notes/${category.id}`,
+    topics: numberedTopics.filter((topic) => topic.category === category.id).toReversed(),
   }))
   .filter((group) => group.topics.length > 0);

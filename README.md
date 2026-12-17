@@ -6,11 +6,17 @@ React·Next.js를 비롯한 웹 개발 지식을 학습하고 정리하는 프�
 - 주제마다 **개요 글**(개념·도식)과 **하위 글**(문제 → 해결 → 성과)로 나뉜다.
 - 성과의 수치는 프로덕션 빌드에서 Playwright로 여러 번 측정한 중앙값이다.
 
+## AI 대화 패널
+
+오른쪽 위의 반짝임 아이콘을 누르면 보고 있는 글에 대해 질문하고 이어서 대화할 수 있다. 퀴즈를 요청하면 고르기·서술형·코드·순서 맞추기 문제를 패널에서 바로 풀고 채점받는다. 모델은 입력창 아래에서 고른다. [Claude Agent SDK](https://code.claude.com/docs/en/agent-sdk/overview)로 **자기 컴퓨터에 로그인된 Claude 구독**을 쓰므로, 로컬에서 실행할 때만 동작한다. 먼저 터미널에서 `claude`를 실행해 `/login` 해 둔다.
+
 ## 목차
 
 목차의 단일 출처는 [`src/lib/topics.ts`](src/lib/topics.ts)다. 경로는 개발 서버 기준 `http://localhost:3000` 뒤에 붙는다.
 
 ### React · Next.js
+
+그룹 목차: [`/notes/react-next`](src/app/notes/react-next/page.tsx)
 
 #### 01. 동시성 기능
 
@@ -131,6 +137,8 @@ React 밖에서 바뀌는 값을 안전하게 구독하는 훅: 동작 원리, �
 | 11.5 | 무한 렌더링의 고리 | 렌더 중·useLayoutEffect·useEffect의 setState가 만드는 고리가 어디서 닫히고 왜 증상이 다른지 비교 | `/topics/render-cycle/infinite-loop` |
 
 ### JavaScript
+
+그룹 목차: [`/notes/js`](src/app/notes/js/page.tsx)
 
 #### 07. 제너레이터
 

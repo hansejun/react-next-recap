@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState, type Dispatch, type SetStateAction } from "react";
+import { setGroupOpen, useGroupToggles } from "./sidebar-store";
 
 interface NavLink {
   href: string;
@@ -15,6 +16,8 @@ interface NavTopic extends NavLink {
 export interface NavGroup {
   id: string;
   label: string;
+  /** 그룹 페이지 경로 */
+  href: string;
   topics: NavTopic[];
 }
 
@@ -25,7 +28,7 @@ const linkClass = (current: boolean) =>
       : "text-neutral-600 hover:bg-neutral-200/40 hover:text-foreground dark:text-neutral-400 dark:hover:bg-neutral-900"
   }`;
 
-/** 그룹 → 주제 → 하위 글 목록. 보고 있는 주제는 자동으로 펼쳐진다. */
+/** 그룹 → 주제 → 하위 글 목록. 그룹과 주제 모두 여닫을 수 있고, 보고 있는 그룹과 주제는 자동으로 펼쳐진다. */
 export function SidebarNav({
   groups,
   pathname,
@@ -46,6 +49,8 @@ export function SidebarNav({
     if (!nav || !current) return;
     const navRect = nav.getBoundingClientRect();
     const rect = current.getBoundingClientRect();
+    // 접힌 목록 안(hidden)에 있으면 크기가 0이라 스크롤하지 않는다
+    if (rect.height === 0) return;
     if (rect.top < navRect.top || rect.bottom > navRect.bottom) {
       nav.scrollTop += rect.top - navRect.top - navRect.height / 2;
     }
@@ -55,34 +60,128 @@ export function SidebarNav({
     <nav
       ref={navRef}
       aria-label="학습 주제"
-      className="min-h-0 flex-1 space-y-6 overflow-y-auto overscroll-contain px-3 pb-8 pt-2 text-sm"
+      className="min-h-0 flex-1 space-y-4 overflow-y-auto overscroll-contain px-3 pb-8 pt-2 text-sm"
     >
       {groups.map((group) => (
-        <section key={group.id}>
-          <h2 className="px-2 pb-1.5 text-xs font-semibold text-neutral-500">{group.label}</h2>
-          <ul className="space-y-0.5">
-            {group.topics.map((topic) => {
-              const active = pathname === topic.href || pathname.startsWith(`${topic.href}/`);
-              const open = toggled[topic.href] ?? active;
-              return (
-                <TopicItem
-                  key={topic.href}
-                  topic={topic}
-                  pathname={pathname}
-                  open={open}
-                  onToggle={() => setToggled((prev) => ({ ...prev, [topic.href]: !open }))}
-                  onNavigate={() => {
-                    // 접어 둔 주제라도 제목을 눌러 들어가면 다시 펼친다
-                    setToggled((prev) => ({ ...prev, [topic.href]: true }));
-                    onNavigate?.();
-                  }}
-                />
-              );
-            })}
-          </ul>
-        </section>
+        <GroupSection
+          key={group.id}
+          group={group}
+          pathname={pathname}
+          toggled={toggled}
+          setToggled={setToggled}
+          onNavigate={onNavigate}
+        />
       ))}
     </nav>
+  );
+}
+
+/** 접고 펼치는 화살표 버튼. 그룹과 주제가 같은 모양·동작을 쓴다. */
+function ExpandButton({
+  label,
+  open,
+  controls,
+  onClick,
+}: {
+  label: string;
+  open: boolean;
+  controls: string;
+  onClick: () => void;
+}) {
+  return (
+    <button
+      type="button"
+      aria-label={label}
+      aria-expanded={open}
+      aria-controls={controls}
+      onClick={onClick}
+      className="inline-flex size-8 shrink-0 items-center justify-center rounded-md text-neutral-400 transition-colors hover:bg-neutral-200/60 hover:text-foreground dark:hover:bg-neutral-800"
+    >
+      <svg
+        aria-hidden
+        viewBox="0 0 16 16"
+        className={`size-3.5 transition-transform ${open ? "rotate-90" : ""}`}
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.75"
+      >
+        <path d="m6 3.5 4.5 4.5L6 12.5" />
+      </svg>
+    </button>
+  );
+}
+
+function GroupSection({
+  group,
+  pathname,
+  toggled,
+  setToggled,
+  onNavigate,
+}: {
+  group: NavGroup;
+  pathname: string;
+  toggled: Record<string, boolean>;
+  setToggled: Dispatch<SetStateAction<Record<string, boolean>>>;
+  onNavigate?: () => void;
+}) {
+  const listId = useId();
+  const groupToggles = useGroupToggles();
+  const groupCurrent = pathname === group.href;
+  // 그룹 페이지이거나 그 그룹의 글을 보고 있으면 기본으로 펼친다. 직접 여닫은 값이 우선한다.
+  const viewing =
+    groupCurrent || group.topics.some((topic) => pathname === topic.href || pathname.startsWith(`${topic.href}/`));
+  const open = groupToggles[group.id] ?? viewing;
+
+  return (
+    <section>
+      <div className="flex items-center gap-0.5 pb-1">
+        <h2 className="min-w-0 flex-1 text-xs font-semibold">
+          <Link
+            href={group.href}
+            onClick={() => {
+              // 접어 둔 그룹이라도 제목을 눌러 들어가면 다시 펼친다
+              setGroupOpen(group.id, true);
+              onNavigate?.();
+            }}
+            aria-current={groupCurrent ? "page" : undefined}
+            className={`block rounded-md px-2 py-1.5 transition-colors ${
+              groupCurrent
+                ? "bg-neutral-200/70 text-foreground dark:bg-neutral-800"
+                : "text-neutral-500 hover:bg-neutral-200/40 hover:text-foreground dark:hover:bg-neutral-900"
+            }`}
+          >
+            {group.label}
+          </Link>
+        </h2>
+        <ExpandButton
+          label={`${group.label} 주제`}
+          open={open}
+          controls={listId}
+          onClick={() => setGroupOpen(group.id, !open)}
+        />
+      </div>
+      <ul id={listId} hidden={!open} className="space-y-0.5">
+        {group.topics.map((topic) => {
+          const active = pathname === topic.href || pathname.startsWith(`${topic.href}/`);
+          const topicOpen = toggled[topic.href] ?? active;
+          return (
+            <TopicItem
+              key={topic.href}
+              topic={topic}
+              pathname={pathname}
+              open={topicOpen}
+              onToggle={() => setToggled((prev) => ({ ...prev, [topic.href]: !topicOpen }))}
+              onNavigate={() => {
+                // 접어 둔 주제·그룹이라도 링크를 눌러 들어가면 다시 펼친다
+                setToggled((prev) => ({ ...prev, [topic.href]: true }));
+                setGroupOpen(group.id, true);
+                onNavigate?.();
+              }}
+            />
+          );
+        })}
+      </ul>
+    </section>
   );
 }
 
@@ -114,25 +213,7 @@ function TopicItem({
           {topic.title}
         </Link>
         {topic.pages.length > 0 && (
-          <button
-            type="button"
-            aria-label={`${topic.title} 하위 글`}
-            aria-expanded={open}
-            aria-controls={listId}
-            onClick={onToggle}
-            className="inline-flex size-8 shrink-0 items-center justify-center rounded-md text-neutral-400 transition-colors hover:bg-neutral-200/60 hover:text-foreground dark:hover:bg-neutral-800"
-          >
-            <svg
-              aria-hidden
-              viewBox="0 0 16 16"
-              className={`size-3.5 transition-transform ${open ? "rotate-90" : ""}`}
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1.75"
-            >
-              <path d="m6 3.5 4.5 4.5L6 12.5" />
-            </svg>
-          </button>
+          <ExpandButton label={`${topic.title} 하위 글`} open={open} controls={listId} onClick={onToggle} />
         )}
       </div>
       {topic.pages.length > 0 && (
