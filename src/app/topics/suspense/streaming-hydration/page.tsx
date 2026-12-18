@@ -1,23 +1,19 @@
 import Link from "next/link";
-import { Callout, CodeBlock, MetricTable, PostFooter, PostHeader, Section, type Metric } from "@/components/post";
+import { Callout, CodeBlock, MeasureNote, MetricTable, PostFooter, PostHeader, Section, type Metric } from "@/components/post";
 import { Term } from "@/components/term";
 import { DemoFrame } from "../_components/demo-frame";
-import { MEASURED, METRIC, PAGE_LOAD_ENV } from "../_components/metric-definitions";
+import { MEASURED, METRIC } from "../_components/metric-definitions";
 import { HydrationWaterfall } from "./_components/hydration-waterfall";
 
-const { blocking, streaming, replyDuring } = MEASURED.hydration;
+const { blocking, streaming } = MEASURED.hydration;
 
-const CHANGE: Record<keyof typeof blocking, string> = {
-  htmlStart: "-46%",
-  comments: "+5%",
+const CHANGE: Record<"interactive" | "clickTask" | "lostWindow", string> = {
   interactive: "-39%",
-  firstLike: "-39%",
   clickTask: "-86% 이상",
-  commentsHydrated: "-25%",
   lostWindow: "-71%",
 };
 
-const metrics: Metric[] = (Object.keys(CHANGE) as (keyof typeof blocking)[]).map((key) => ({
+const metrics: Metric[] = (Object.keys(CHANGE) as (keyof typeof CHANGE)[]).map((key) => ({
   ...METRIC[key],
   before: blocking[key],
   after: streaming[key],
@@ -30,7 +26,7 @@ export default function StreamingHydrationPage() {
       <PostHeader
         eyebrow="Suspense · 06.2"
         title="스트리밍 SSR과 선택적 하이드레이션"
-        summary={`Suspense 경계는 서버에서는 HTML을 나눠 보내는 단위이고, 브라우저에서는 하이드레이션을 나눠 하는 단위다. 무거운 댓글 목록을 경계로 감싸면 JS를 더 일찍 받기 시작해 버튼이 반응하는 시각이 ${blocking.interactive}에서 ${streaming.interactive}로 당겨지고, 눌러도 클릭이 사라지는 구간이 ${blocking.lostWindow}에서 ${streaming.lostWindow}로 줄어든다.`}
+        summary="Suspense 경계는 서버에서는 HTML을 나눠 보내는 단위이고, 브라우저에서는 하이드레이션을 나눠 하는 단위다. 무거운 댓글 목록을 경계로 감싸면 JS를 더 일찍 받기 시작해 버튼이 반응하는 시각이 2,407ms에서 1,466ms로 당겨지고, 눌러도 클릭이 사라지는 구간이 922ms에서 269ms로 줄어든다."
       />
 
       <Section label="문제" title="댓글 200개가 좋아요 버튼까지 붙잡는다">
@@ -62,10 +58,10 @@ export default async function HydrationBlockingPage() {
               하이드레이션
             </Term>
             은 페이지 전체가 한 덩어리다. 댓글 200개까지 모두 끝나야 좋아요 버튼도 동작한다. 도중에 버튼을 누르면 React가
-            서둘러 끝내려고 전체를 쉬지 않고 처리해 {blocking.clickTask} 동안 화면이 멈춘다.
+            서둘러 끝내려고 전체를 쉬지 않고 처리해 361ms 동안 화면이 멈춘다.
           </li>
           <li>
-            <strong>그 사이에 누른 클릭은 사라진다.</strong> 댓글이 보이고 {blocking.lostWindow} 동안은 React가 아직 클릭을
+            <strong>그 사이에 누른 클릭은 사라진다.</strong> 댓글이 보이고 922ms 동안은 React가 아직 클릭을
             듣지 않는다. 이때 &quot;답글&quot;을 누르면 아무 일도 일어나지 않고, 사용자는 다시 눌러야 한다.
           </li>
         </ul>
@@ -134,39 +130,31 @@ export default function HydrationStreamingPage() {
         </Callout>
       </Section>
 
-      <Section label="성과" title="상호작용 가능 39% 단축, 클릭이 사라지는 구간 71% 감소">
-        <MetricTable metrics={metrics} beforeLabel="Suspense 없음" afterLabel="Suspense 경계" />
-        <p className="text-xs text-neutral-500">
-          측정 환경: {PAGE_LOAD_ENV} · 댓글 조회 800ms, 댓글 200개(렌더 1.5ms씩) · 첫 클릭 반응과 최장 작업은
-          좋아요 버튼이 보이자마자 50ms마다 클릭 · 나머지는 아무것도 누르지 않고 측정
+      <Section label="성과" title="버튼이 일찍 반응하고, 클릭이 사라지는 구간이 짧아졌다">
+        <p>
+          댓글 조회를 800ms 늦추고 댓글 200개(렌더 1.5ms씩)를 둔 페이지를 느린 4G 수준 네트워크에 CPU를 4배 늦춘 환경에서 열었다. 클릭이 일으킨 최장 작업은 좋아요 버튼이 보이자마자 50ms마다 눌러서 쟀다.
         </p>
+        <MetricTable metrics={metrics} beforeLabel="Suspense 없음" afterLabel="Suspense 경계" />
+        <MeasureNote />
         <ul className="list-disc space-y-1 pl-5">
           <li>
-            <strong>
-              상호작용 가능 {blocking.interactive} → {streaming.interactive}
-            </strong>
+            <strong>상호작용 가능 2,407ms → 1,466ms</strong>
             : 줄어든 941ms 중 약 600ms는 JS를 일찍 받기 시작한 덕분이고, 나머지 약 340ms는 버튼이 댓글의 하이드레이션을
             기다리지 않게 된 몫이다.
           </li>
           <li>
-            <strong>
-              클릭이 사라지는 구간 {blocking.lostWindow} → {streaming.lostWindow}
-            </strong>
+            <strong>클릭이 사라지는 구간 922ms → 269ms</strong>
             : 댓글이 보일 때쯤 JS도 거의 도착해 있어, 보이는 것과 동작하는 것 사이의 틈이 좁다.
           </li>
           <li>
-            <strong>
-              클릭이 일으킨 최장 작업 {blocking.clickTask} → {streaming.clickTask}
-            </strong>
+            <strong>클릭이 일으킨 최장 작업 361ms → 50ms 미만</strong>
             : 좋아요를 눌러도 댓글 200개를 함께 끝낼 필요가 없다.
           </li>
         </ul>
         <Callout title="개선되지 않은 것">
           <ul className="list-disc space-y-1 pl-5">
             <li>
-              <strong>
-                댓글은 조금 늦게 보인다({blocking.comments} → {streaming.comments}).
-              </strong>{" "}
+              <strong>댓글은 조금 늦게 보인다(1,117ms → 1,169ms).</strong>{" "}
               데이터 조회는 빨라지지 않았고, 조각을 이어 붙이는 비용이 약간 더해졌다.
             </li>
             <li>
@@ -175,9 +163,9 @@ export default function HydrationStreamingPage() {
               함께 필요하다.
             </li>
             <li>
-              <strong>댓글 자체를 누르면 여전히 길게 막힌다.</strong> 하이드레이션 도중({replyDuring.clickedAt})에 누른
-              &quot;답글&quot;은 사라지지 않았지만, 경계 전체를 쉬지 않고 끝내느라 {replyDuring.task}짜리 작업이 생겼고{" "}
-              {replyDuring.handledAt}에야 처리되었다. 경계를 더 잘게(예: 댓글 20개 단위) 나누면 클릭한 부분만 먼저 끝낼 수
+              <strong>댓글 자체를 누르면 여전히 길게 막힌다.</strong> 하이드레이션 도중(1,490ms)에 누른
+              &quot;답글&quot;은 사라지지 않았지만, 경계 전체를 쉬지 않고 끝내느라 343ms짜리 작업이 생겼고{" "}
+              1,837ms에야 처리되었다. 경계를 더 잘게(예: 댓글 20개 단위) 나누면 클릭한 부분만 먼저 끝낼 수
               있다.
             </li>
             <li>

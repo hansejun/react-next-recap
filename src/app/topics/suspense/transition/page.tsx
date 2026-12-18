@@ -1,7 +1,7 @@
 import Link from "next/link";
-import { Callout, CodeBlock, MetricTable, PostFooter, PostHeader, Section, type Metric } from "@/components/post";
+import { Callout, CodeBlock, MeasureNote, MetricTable, PostFooter, PostHeader, Section, type Metric } from "@/components/post";
 import { Term } from "@/components/term";
-import { INLINE_ENV, MEASURED, METRIC } from "../_components/metric-definitions";
+import { MEASURED, METRIC } from "../_components/metric-definitions";
 import { TabDemo } from "./_components/tab-demo";
 
 const { plain, transition } = MEASURED.tab;
@@ -9,7 +9,6 @@ const { plain, transition } = MEASURED.tab;
 const metrics: Metric[] = [
   { ...METRIC.hidden, before: plain.hidden, after: transition.hidden, change: "-100%" },
   { ...METRIC.heightChange, before: plain.heightChange, after: transition.heightChange, change: "-100%" },
-  { ...METRIC.tabShow, before: plain.tabShow, after: transition.tabShow, change: "+4%" },
 ];
 
 const thead = "border-b border-neutral-300 text-xs text-neutral-500 dark:border-neutral-700";
@@ -28,7 +27,7 @@ export default function TransitionPage() {
       <PostHeader
         eyebrow="Suspense · 06.4"
         title="전환 중 화면 유지"
-        summary={`이미 보이는 내용이 suspend할 때, 일반 업데이트라면 Suspense는 내용을 지우고 fallback을 보여 준다. 탭을 바꿀 때마다 ${plain.hidden} 동안 내용이 사라지고 화면 높이가 ${plain.heightChange} 출렁인다. 상태 변경을 트랜지션으로 표시하면 React는 이전 화면을 유지한 채 새 화면을 준비한다.`}
+        summary="이미 보이는 내용이 suspend할 때, 일반 업데이트라면 Suspense는 내용을 지우고 fallback을 보여 준다. 탭을 바꿀 때마다 702ms 동안 내용이 사라지고 화면 높이가 248px 출렁인다. 상태 변경을 트랜지션으로 표시하면 React는 이전 화면을 유지한 채 새 화면을 준비한다."
       />
 
       <Section label="문제" title="탭을 누를 때마다 내용이 사라졌다 나타난다">
@@ -108,22 +107,18 @@ const handleSelect = (next: TabId) => {
         </p>
       </Section>
 
-      <Section label="성과" title="내용이 가려진 시간 0ms, 높이 변화 0px">
-        <MetricTable metrics={metrics} beforeLabel="setTab" afterLabel="startTransition" />
-        <p className="text-xs text-neutral-500">
-          측정 환경: {INLINE_ENV} · 탭 데이터 700ms 지연 · &quot;원두&quot; → &quot;도구&quot; 전환 1회
+      <Section label="성과" title="탭을 바꿔도 내용이 사라지거나 출렁이지 않는다">
+        <p>
+          탭 데이터 응답을 700ms 늦추고, &quot;원두&quot; 탭에서 &quot;도구&quot; 탭으로 한 번 바꾸며 쟀다.
         </p>
+        <MetricTable metrics={metrics} beforeLabel="setTab으로 전환" afterLabel="startTransition으로 전환" />
+        <MeasureNote />
         <ul className="list-disc space-y-1 pl-5">
           <li>
-            <strong>
-              내용이 가려진 시간 {plain.hidden} → {transition.hidden}
-            </strong>
-            : 사용자는 기다리는 동안에도 보던 내용을 계속 읽을 수 있다.
+            <strong>내용이 가려진 시간 702ms → 0ms</strong>: 사용자는 기다리는 동안에도 보던 내용을 계속 읽을 수 있다.
           </li>
           <li>
-            <strong>
-              높이 변화 {plain.heightChange} → {transition.heightChange}
-            </strong>
+            <strong>높이 변화 248px → 0px</strong>
             : 탭 영역이 fallback 높이(80px)로 124px 줄었다가 다시 124px 늘어나던 출렁임이 없다. 페이지에서는{" "}
             <Term description="Cumulative Layout Shift. 사용자가 예상하지 못한 레이아웃 이동의 누적값. Core Web Vitals 지표이며 0.1 이하면 '좋음'이다.">
               CLS
@@ -134,9 +129,7 @@ const handleSelect = (next: TabId) => {
         <Callout title="개선되지 않은 것">
           <ul className="list-disc space-y-1 pl-5">
             <li>
-              <strong>
-                새 탭이 보이는 시각은 빨라지지 않았다({plain.tabShow} → {transition.tabShow}).
-              </strong>{" "}
+              <strong>새 탭이 보이는 시각은 빨라지지 않았다(707ms → 736ms).</strong>{" "}
               데이터를 기다리는 시간은 같고, 트랜지션 렌더가 조금 더 걸렸다. 기다림을 줄이려면 탭에 마우스를 올릴 때
               미리 받는 방법(06.3의 선캐싱)을 함께 쓴다.
             </li>

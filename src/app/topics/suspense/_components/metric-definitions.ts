@@ -101,12 +101,8 @@ export const METRIC = {
 // Playwright로 측정한 결과 (모두 5회 측정의 중앙값)
 // 공통: macOS · Apple Silicon · Chrome(headless) · 프로덕션 빌드(next build && next start)
 
-/** 06.1, 06.2: 페이지를 새로 여는 데모. rendering 주제와 같은 느린 환경에서 잰다. */
-export const PAGE_LOAD_ENV =
-  "macOS(Apple Silicon) · Chrome(headless) · 프로덕션 빌드 · 네트워크 1.6Mbps·지연 150ms(Slow 4G 수준) · CPU 4배 감속 · 브라우저 캐시 없음 · 5회 측정 중앙값";
-
-/** 06.3~06.5: 글 안에서 조작하는 데모. 지연은 서버·데모가 직접 만든다. */
-export const INLINE_ENV = "macOS(Apple Silicon) · Chrome(headless) · 프로덕션 빌드 · 네트워크·CPU 제한 없음 · 5회 측정 중앙값";
+// 06.1, 06.2는 페이지를 새로 여는 데모로, 네트워크 1.6Mbps·지연 150ms(Slow 4G 수준)·CPU 4배 감속·브라우저 캐시 없음에서 잰다.
+// 06.3~06.5는 글 안에서 조작하는 데모로, 네트워크·CPU 제한이 없고 지연은 서버·데모가 직접 만든다.
 
 export const MEASURED = {
   // 06.1 코드 스플리팅: 페이지를 열고 1.5초 뒤 '매출 차트 열기' 클릭. 미리 받기는 버튼에 1.5초 마우스를 올린 뒤 클릭.
@@ -123,46 +119,34 @@ export const MEASURED = {
   // 첫 클릭 반응과 클릭이 일으킨 최장 작업은 좋아요 버튼이 보이자마자 50ms마다 클릭. 나머지는 아무것도 누르지 않고 측정.
   hydration: {
     blocking: {
-      htmlStart: "1,117ms",
-      comments: "1,117ms",
       interactive: "2,407ms",
-      firstLike: "2,406ms",
       clickTask: "361ms",
-      commentsHydrated: "2,407ms",
       lostWindow: "922ms",
     },
     streaming: {
-      htmlStart: "603ms",
-      comments: "1,169ms",
       interactive: "1,466ms",
-      firstLike: "1,471ms",
       clickTask: "50ms 미만",
-      commentsHydrated: "1,806ms",
       lostWindow: "269ms",
     },
-    /** 댓글을 하이드레이션하는 도중 '답글'을 1회 눌렀을 때 (스트리밍) */
-    replyDuring: { clickedAt: "1,490ms", handledAt: "1,837ms", task: "343ms" },
   },
   // 06.3 리소스 로딩: 사진 700ms, CSS 600ms 지연. 사진은 첫 사진이 보인 뒤 '다음 사진' 1회.
   photo: {
     plain: { mismatch: "712ms", photoShow: "713ms" },
-    suspense: { mismatch: "0ms", photoShow: "744ms" },
     preload: { mismatch: "0ms", photoShow: "33ms" },
   },
   coupon: {
-    plain: { unstyled: "611ms", widgetOpen: "613ms" },
-    precedence: { unstyled: "1ms", widgetOpen: "608ms" },
+    plain: { unstyled: "611ms" },
+    precedence: { unstyled: "1ms" },
   },
   // 06.4 전환 중 화면 유지: 탭 데이터 700ms 지연. '원두' → '도구' 1회.
   tab: {
-    plain: { hidden: "702ms", heightChange: "248px", tabShow: "707ms" },
-    transition: { hidden: "0ms", heightChange: "0px", tabShow: "736ms" },
+    plain: { hidden: "702ms", heightChange: "248px" },
+    transition: { hidden: "0ms", heightChange: "0px" },
   },
   // 06.5 서드파티 SDK: 내려받기 500ms + init 400ms. 지도와 주소 검색 두 컴포넌트가 SDK를 쓴다.
   // 미리 초기화는 버튼에 마우스를 올리고 300ms 뒤 클릭.
   sdk: {
     effect: { initCalls: "2회", spinners: "2개", sdkReady: "915ms" },
-    suspense: { initCalls: "1회", spinners: "1개", sdkReady: "914ms" },
     preload: { initCalls: "1회", spinners: "1개", sdkReady: "592ms" },
   },
 } as const;

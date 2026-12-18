@@ -1,7 +1,7 @@
 import Link from "next/link";
-import { Callout, CodeBlock, MetricTable, PostFooter, PostHeader, Section, SubSection, type Metric } from "@/components/post";
+import { Callout, CodeBlock, MeasureNote, MetricTable, PostFooter, PostHeader, Section, SubSection, type Metric } from "@/components/post";
 import { Term } from "@/components/term";
-import { INLINE_ENV, MEASURED, METRIC } from "../_components/metric-definitions";
+import { MEASURED, METRIC } from "../_components/metric-definitions";
 import { CouponDemo } from "./_components/coupon-widget";
 import { PhotoGallery } from "./_components/photo-gallery";
 
@@ -14,7 +14,6 @@ const photoMetrics: Metric[] = [
 
 const couponMetrics: Metric[] = [
   { ...METRIC.unstyled, before: coupon.plain.unstyled, after: coupon.precedence.unstyled, change: "-100%" },
-  { ...METRIC.widgetOpen, before: coupon.plain.widgetOpen, after: coupon.precedence.widgetOpen, change: "-" },
 ];
 
 export default function ResourceLoadingPage() {
@@ -23,7 +22,7 @@ export default function ResourceLoadingPage() {
       <PostHeader
         eyebrow="Suspense · 06.3"
         title="리소스 로딩: 이미지 선캐싱과 스타일시트"
-        summary={`이미지와 CSS 파일도 '준비될 때까지 기다릴 것'이다. 이미지를 Promise로 감싸 use()로 읽고 다음 사진을 미리 받아 두면 캡션과 사진이 어긋나는 시간이 ${photo.plain.mismatch}에서 0ms로, 사진이 바뀌는 데 걸리는 시간이 ${photo.preload.photoShow}로 줄어든다. 스타일시트에 precedence를 주면 스타일 없는 화면(FOUC)이 ${coupon.plain.unstyled}에서 사라진다.`}
+        summary="이미지와 CSS 파일도 '준비될 때까지 기다릴 것'이다. 이미지를 Promise로 감싸 use()로 읽고 다음 사진을 미리 받아 두면 캡션과 사진이 어긋나는 시간이 712ms에서 0ms로, 사진이 바뀌는 데 걸리는 시간이 33ms로 줄어든다. 스타일시트에 precedence를 주면 스타일 없는 화면(FOUC)이 611ms에서 사라진다."
       />
 
       <Section label="문제" title="글은 바뀌었는데 사진은 비어 있다">
@@ -136,22 +135,27 @@ function CouponWidget({ href }) {
         </Callout>
       </Section>
 
-      <Section label="성과" title="어긋난 화면 0ms, 다음 사진 95% 빠르게, FOUC 제거">
-        <p>사진 갤러리: 아무 처리 없는 <code>{"<img>"}</code>와 Suspense + 트랜지션 + 선캐싱을 비교한 결과다.</p>
+      <Section label="성과" title="캡션과 사진의 어긋남과 FOUC는 사라지고, 다음 사진은 바로 나온다">
+        <SubSection title="사진 갤러리">
+          <p>
+            사진 응답을 700ms 늦추고, 첫 사진이 보인 뒤 &quot;다음 사진&quot;을 한 번 눌러 쟀다.
+          </p>
+        </SubSection>
         <MetricTable metrics={photoMetrics} beforeLabel="<img>만 사용" afterLabel="Suspense + 선캐싱" />
-        <p>쿠폰 위젯: precedence가 없는 링크와 있는 링크를 비교한 결과다.</p>
+        <SubSection title="쿠폰 위젯">
+          <p>
+            스타일시트 응답을 600ms 늦추고, 위젯을 열어 스타일 없는 HTML이 보인 시간을 쟀다.
+          </p>
+        </SubSection>
         <MetricTable metrics={couponMetrics} beforeLabel="<link>" afterLabel="<link precedence>" />
-        <p className="text-xs text-neutral-500">
-          측정 환경: {INLINE_ENV} · 사진 응답 700ms, CSS 응답 600ms 지연 · 사진은 첫 사진이 보인 뒤 &quot;다음 사진&quot;
-          1회
-        </p>
+        <MeasureNote />
         <ul className="list-disc space-y-1 pl-5">
           <li>
-            트랜지션만 쓰면 어긋남은 0ms가 되지만 사진이 바뀌는 데는 여전히 {photo.suspense.photoShow}가 걸린다.
+            트랜지션만 쓰면 어긋남은 0ms가 되지만 사진이 바뀌는 데는 여전히 744ms가 걸린다.
             기다리는 동안 이전 사진이 보일 뿐이다. 기다림 자체를 없앤 것은 선캐싱이다.
           </li>
           <li>
-            precedence를 쓰면 위젯이 보이기까지의 시간은 같다({coupon.plain.widgetOpen} → {coupon.precedence.widgetOpen}).
+            precedence를 써도 위젯이 보이기까지의 시간은 같다(613ms → 608ms).
             스타일 없는 600ms가 fallback 600ms로 바뀐 것이다. 같은 시간이라도 깨진 화면 대신 의도한 로딩 화면을 본다.
           </li>
         </ul>

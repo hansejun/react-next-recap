@@ -1,19 +1,11 @@
 import Link from "next/link";
-import { Callout, CodeBlock, MetricTable, PostFooter, PostHeader, Section, SubSection, type Metric } from "@/components/post";
-import { INLINE_ENV, MEASURED, METRIC } from "../_components/metric-definitions";
+import { Callout, CodeBlock, MeasureNote, MetricTable, PostFooter, PostHeader, Section, SubSection, type Metric } from "@/components/post";
+import { MEASURED, METRIC } from "../_components/metric-definitions";
 import { StoreLocatorDemo } from "./_components/store-locator";
 
-const { effect, suspense, preload } = MEASURED.sdk;
+const { effect, preload } = MEASURED.sdk;
 
-const suspenseMetrics: Metric[] = [
-  { ...METRIC.initCalls, before: effect.initCalls, after: suspense.initCalls, change: "-50%" },
-  { ...METRIC.spinners, before: effect.spinners, after: suspense.spinners, change: "-50%" },
-  { ...METRIC.sdkReady, before: effect.sdkReady, after: suspense.sdkReady, change: "-" },
-];
-
-const preloadMetrics: Metric[] = [
-  { ...METRIC.initCalls, before: effect.initCalls, after: preload.initCalls, change: "-50%" },
-  { ...METRIC.spinners, before: effect.spinners, after: preload.spinners, change: "-50%" },
+const metrics: Metric[] = [
   { ...METRIC.sdkReady, before: effect.sdkReady, after: preload.sdkReady, change: "-35%" },
 ];
 
@@ -23,7 +15,7 @@ export default function ThirdPartyInitPage() {
       <PostHeader
         eyebrow="Suspense · 06.5"
         title="서드파티 SDK의 비동기 초기화"
-        summary={`지도·결제·채팅 SDK는 스크립트를 받고 init()이 끝나야 쓸 수 있다. 컴포넌트마다 useEffect로 초기화하면 init이 중복되고 준비 상태 분기가 곳곳에 퍼진다. 초기화를 하나의 Promise로 만들어 use()로 읽으면 init이 ${effect.initCalls}에서 ${suspense.initCalls}로 줄고, 컴포넌트 밖에서 미리 시작할 수 있어 지도가 ${effect.sdkReady}에서 ${preload.sdkReady}로 빨리 뜬다.`}
+        summary="지도·결제·채팅 SDK는 스크립트를 받고 init()이 끝나야 쓸 수 있다. 컴포넌트마다 useEffect로 초기화하면 init이 중복되고 준비 상태 분기가 곳곳에 퍼진다. 초기화를 하나의 Promise로 만들어 use()로 읽으면 init이 2회에서 1회로 줄고, 컴포넌트 밖에서 미리 시작할 수 있어 지도가 915ms에서 592ms로 빨리 뜬다."
       />
 
       <Section label="문제" title="컴포넌트마다 SDK를 따로 초기화한다">
@@ -139,21 +131,23 @@ function AddressSearch() {
         </Callout>
       </Section>
 
-      <Section label="성과" title="init 1회, 로딩 표시 1개, 미리 시작하면 35% 빠르게">
-        <p>useEffect 방식과 Suspense 방식을 비교한 결과다.</p>
-        <MetricTable metrics={suspenseMetrics} beforeLabel="useEffect" afterLabel="use + Suspense" />
-        <p>버튼에 마우스를 올릴 때 초기화를 시작한 결과다(마우스를 올리고 300ms 뒤 클릭).</p>
-        <MetricTable metrics={preloadMetrics} beforeLabel="useEffect" afterLabel="+ 미리 초기화" />
-        <p className="text-xs text-neutral-500">
-          측정 환경: {INLINE_ENV} · SDK 내려받기 500ms + init 400ms · SDK를 쓰는 컴포넌트 2개
+      <Section label="성과" title="초기화가 한 번으로 합쳐지고, 미리 시작하면 지도가 더 일찍 뜬다">
+        <p>
+          SDK 내려받기 500ms와 init 400ms를 거치는 매장 찾기를 열고, 지도가 표시될 때까지의 시간을 쟀다. 오른쪽 열은 use와 Suspense에 미리 초기화를 더한 코드로, 버튼에 마우스를 올리고 300ms 뒤 눌렀다.
         </p>
+        <MetricTable metrics={metrics} beforeLabel="useEffect" afterLabel="use + Suspense + 미리 초기화" />
+        <MeasureNote />
         <ul className="list-disc space-y-1 pl-5">
           <li>
-            Suspense로 바꾸는 것만으로는 지도가 빨리 뜨지 않는다({effect.sdkReady} → {suspense.sdkReady}). 클릭 후에
+            SDK를 쓰는 컴포넌트 두 개(지도와 주소 검색)가 각자 init하고 각자 로딩 표시를 띄우던 것이, init 한 번과 로딩
+            표시 하나로 합쳐졌다.
+          </li>
+          <li>
+            Suspense로 바꾸는 것만으로는 지도가 빨리 뜨지 않는다(915ms → 914ms). 클릭 후에
             시작하는 것은 같기 때문이다. 얻은 것은 중복 없는 초기화와 단순한 코드다.
           </li>
           <li>
-            속도는 &quot;언제 시작하느냐&quot;에서 나온다. 300ms 먼저 시작한 만큼 줄었다({preload.sdkReady}). 초기화를
+            속도는 &quot;언제 시작하느냐&quot;에서 나온다. 300ms 먼저 시작한 만큼 줄었다(592ms). 초기화를
             컴포넌트에서 떼어 낸 덕분에 가능한 일이다.
           </li>
         </ul>

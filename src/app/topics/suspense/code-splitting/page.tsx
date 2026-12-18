@@ -1,20 +1,14 @@
 import Link from "next/link";
-import { Callout, CodeBlock, MetricTable, PostFooter, PostHeader, Section, type Metric, SubSection } from "@/components/post";
+import { Callout, CodeBlock, MeasureNote, MetricTable, PostFooter, PostHeader, Section, type Metric, SubSection } from "@/components/post";
 import { Term } from "@/components/term";
 import { DemoFrame } from "../_components/demo-frame";
 import { ChartOpenWaterfall } from "./_components/chart-open-waterfall";
 import { SuspendDecisionDiagram } from "./_components/suspend-decision-diagram";
-import { MEASURED, METRIC, PAGE_LOAD_ENV } from "../_components/metric-definitions";
+import { MEASURED, METRIC } from "../_components/metric-definitions";
 
-const { static: before, lazy, preload, preloadOnly, transitionOnly } = MEASURED.split;
+const { static: before, preload } = MEASURED.split;
 
-const lazyMetrics: Metric[] = [
-  { ...METRIC.jsBytes, before: before.jsBytes, after: lazy.jsBytes, change: "-46%" },
-  { ...METRIC.interactive, before: before.interactive, after: lazy.interactive, change: "-27%" },
-  { ...METRIC.chartOpen, before: before.chartOpen, after: lazy.chartOpen, change: "+771ms" },
-];
-
-const preloadMetrics: Metric[] = [
+const metrics: Metric[] = [
   { ...METRIC.jsBytes, before: before.jsBytes, after: preload.jsBytes, change: "-46%" },
   { ...METRIC.interactive, before: before.interactive, after: preload.interactive, change: "-27%" },
   { ...METRIC.chartOpen, before: before.chartOpen, after: preload.chartOpen, change: "+33ms" },
@@ -26,7 +20,7 @@ export default function CodeSplittingPage() {
       <PostHeader
         eyebrow="Suspense · 06.1"
         title="코드 스플리팅: 차트 코드를 필요할 때 받기"
-        summary={`Suspense가 기다리는 첫 번째 대상은 데이터가 아니라 코드다. 거의 열지 않는 매출 차트를 lazy로 분리하면 초기 JS가 ${before.jsBytes}에서 ${lazy.jsBytes}로, 버튼이 반응하기 시작하는 시각이 ${before.interactive}에서 ${lazy.interactive}로 줄어든다. 대신 생기는 클릭 후 대기는 미리 받기와 트랜지션으로 메운다.`}
+        summary="Suspense가 기다리는 첫 번째 대상은 데이터가 아니라 코드다. 거의 열지 않는 매출 차트를 lazy로 분리하면 초기 JS가 255.8KB에서 139.2KB로, 버튼이 반응하기 시작하는 시각이 1,956ms에서 1,435ms로 줄어든다. 대신 생기는 클릭 후 대기는 미리 받기와 트랜지션으로 메운다."
       />
 
       <Section label="문제" title="열지도 않은 차트 때문에 버튼이 늦게 반응한다">
@@ -99,7 +93,7 @@ export function ChartPanelLazy() {
             호출한다. <code>lazy</code>가 같은 함수를 쓰므로 클릭 시점에는 이미 받아 둔 모듈을 쓴다.
           </li>
           <li>
-            <strong>트랜지션으로 열기:</strong> 코드를 이미 받았어도 트랜지션 없이 열면 차트가 {preloadOnly.chartOpen}{" "}
+            <strong>트랜지션으로 열기:</strong> 코드를 이미 받았어도 트랜지션 없이 열면 차트가 306ms{" "}
             뒤에 나타났다. <code>lazy</code>는 처음 렌더될 때 한 번은 무조건 suspend하고, React는 한 번 보여 준
             fallback을 약 300ms 동안 유지한 뒤 내용으로 바꾸기 때문이다. 트랜지션으로 열면 fallback을 거치지 않고
             준비되는 즉시 차트를 그린다. 이유는 아래 &quot;왜 트랜지션이면 fallback이 안 보이나&quot;에서 단계별로 본다.
@@ -107,10 +101,9 @@ export function ChartPanelLazy() {
         </ol>
         <p>
           클릭 뒤의 시간을 방식별로 펼쳐 보면 두 장치가 각각 무엇을 없애는지 보인다. 미리 받기는 파란 내려받기 구간을 클릭
-          앞으로 옮기고, 트랜지션은 그 뒤에 남는 빨간 fallback 구간을 없앤다. 미리 받기만 하면 {preloadOnly.chartOpen}가
+          앞으로 옮기고, 트랜지션은 그 뒤에 남는 빨간 fallback 구간을 없앤다. 미리 받기만 하면 306ms가
           남는다. 트랜지션만 쓰면 클릭 후에 코드를 받기 시작하므로, 기다려 봐도 코드가 오지 않아 결국 fallback이 보인다.
-          측정해 보면 클릭 약 12ms 뒤 스켈레톤이 나타나 {transitionOnly.fallbackShown} 동안 보였고, 차트까지{" "}
-          {transitionOnly.chartOpen}로 <code>lazy</code>만 쓴 것({lazy.chartOpen})과 같았다. 트랜지션은 기다리는 시간을
+          측정해 보면 클릭 약 12ms 뒤 스켈레톤이 나타나 774ms 동안 보였고, 차트까지 786ms로 <code>lazy</code>만 쓴 것(777ms)과 같았다. 트랜지션은 기다리는 시간을
           줄이지 않고, 기다리는 동안 무엇을 보여 줄지만 바꾼다. 둘을 함께 써야 대기가 사라진다.
         </p>
         <ChartOpenWaterfall />
@@ -155,29 +148,27 @@ const handleOpen = () => {
         </SubSection>
       </Section>
 
-      <Section label="성과" title="초기 JS 46%, 상호작용 가능 시각 27% 감소">
-        <p>정적 import와 lazy + Suspense를 비교한 결과다.</p>
-        <MetricTable metrics={lazyMetrics} beforeLabel="정적 import" afterLabel="lazy + Suspense" />
-        <p>여기에 미리 받기와 트랜지션을 더한 결과다(버튼에 1.5초 마우스를 올린 뒤 클릭).</p>
-        <MetricTable metrics={preloadMetrics} beforeLabel="정적 import" afterLabel="+ 미리 받기·트랜지션" />
-        <p className="text-xs text-neutral-500">
-          측정 환경: {PAGE_LOAD_ENV} · 페이지를 열고 1.5초 뒤 &quot;매출 차트 열기&quot; 클릭
+      <Section label="성과" title="초기 JS가 46% 줄고, 차트 열기 대기는 미리 받기로 메웠다">
+        <p>
+          페이지를 열고 1.5초 뒤 &quot;매출 차트 열기&quot;를 눌러 쟀다. 오른쪽 열은 lazy와 Suspense에 미리 받기·트랜지션을 더한 코드이고, 미리 받기는 버튼에 1.5초 마우스를 올린 뒤 눌렀다. 느린 4G 수준 네트워크에 CPU를 4배 늦춘 환경이다.
         </p>
+        <MetricTable metrics={metrics} beforeLabel="정적 import" afterLabel="lazy + 미리 받기·트랜지션" />
+        <MeasureNote />
         <ul className="list-disc space-y-1 pl-5">
           <li>
             차트를 열지 않는 대다수 사용자는 116KB를 덜 받고, 버튼이 0.5초 일찍 반응한다. CPU가 느린 기기일수록 차이가
             커진다. 받지 않은 코드는 파싱·실행할 필요도 없기 때문이다.
           </li>
           <li>
-            lazy만 적용하면 차트를 여는 사용자는 대가를 치른다({before.chartOpen} → {lazy.chartOpen}). 미리 받기와
-            트랜지션을 함께 쓰면 {preload.chartOpen}로 거의 메워진다.
+            lazy만 적용하면 차트를 여는 사용자는 대가를 치른다(6ms → 777ms). 미리 받기와 트랜지션을 함께 쓰면
+            39ms로 거의 메워진다.
           </li>
         </ul>
         <Callout title="개선되지 않은 것">
           <ul className="list-disc space-y-1 pl-5">
             <li>
               <strong>미리 받기는 신호가 있을 때만 통한다.</strong> 마우스 없이 바로 탭하는 모바일에서는 hover가
-              없으므로 클릭 후 기다림이 그대로다({lazy.chartOpen}). 자주 여는 기능이라면 화면이 한가할 때 미리 받거나,
+              없으므로 클릭 후 기다림이 그대로다(777ms). 자주 여는 기능이라면 화면이 한가할 때 미리 받거나,
               처음부터 정적 import하는 편이 낫다.
             </li>
             <li>
