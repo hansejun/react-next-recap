@@ -2,24 +2,14 @@ import Link from "next/link";
 import {
   Callout,
   CodeBlock,
-  MetricTable,
+  MeasureNote,
+  OutcomeTable,
   PostFooter,
   PostHeader,
   Section,
-  type Metric,
 } from "@/components/post";
 import { KeyListDemo } from "../_components/key-list";
-import { MEASURED, MEASUREMENT_ENV, METRIC } from "../_components/metric-definitions";
 import { RandomKeyInputs } from "./_components/random-key-inputs";
-
-const KEYS = ["mismatched", "checks", "rowRenders", "mounts", "unmounts", "domMutations", "commitTime"] as const;
-
-// 기준 페이지이므로 두 가지 잘못된 key의 측정값을 나란히 놓는다. 목표는 표 아래에 적는다.
-const metrics: Metric[] = KEYS.map((key) => ({
-  ...METRIC[key],
-  before: MEASURED.index[key],
-  after: MEASURED.random[key],
-}));
 
 export default function KeyIndexPage() {
   return (
@@ -27,7 +17,7 @@ export default function KeyIndexPage() {
       <PostHeader
         eyebrow="key · 04.1"
         title="잘못된 key: index와 Math.random()"
-        summary="가장 흔한 두 가지 잘못된 key를 같은 목록에 적용한다. index는 state를 엉뚱한 항목에 붙이고, Math.random()은 렌더할 때마다 state를 전부 지운다. 개선의 기준이 될 지표를 측정한다."
+        summary="가장 흔한 두 가지 잘못된 key를 같은 목록에 적용한다. index는 state를 엉뚱한 항목에 붙이고, Math.random()은 렌더할 때마다 state를 전부 지운다. 두 key가 만드는 결과를 나란히 놓는다."
       />
 
       <Section label="문제" title="체크한 적 없는 항목이 체크되어 있다">
@@ -125,29 +115,33 @@ const Row = memo(function Row({ todo }) {
         </Callout>
       </Section>
 
-      <Section label="성과" title="기준 지표 (Baseline)">
+      <Section label="비교" title="index는 체크를 엉뚱한 항목에 붙이고, 무작위 key는 전부 지운다">
+        <OutcomeTable
+          columns={["key={index}", "key={Math.random()}"]}
+          rows={[
+            {
+              action: <>위에서 3개를 체크하고 &quot;맨 앞에 추가&quot;를 누른다</>,
+              results: [
+                "체크 3개가 모두 남지만 3개 모두 다른 항목에 붙는다. 틀린 데이터를 정상처럼 보여 준다",
+                "체크 3개가 모두 사라진다",
+              ],
+            },
+            {
+              action: "항목 1개를 추가하는 동안 React가 한 일",
+              results: [
+                "500개 행을 모두 다시 렌더하고 텍스트를 다시 쓴다",
+                "기존 행 500개를 지우고 501개를 새로 만든다. 부모가 다시 렌더될 때마다 같은 일이 일어난다",
+              ],
+            },
+          ]}
+        />
+        <MeasureNote />
         <p>
-          위에서부터 3개를 체크하고 &quot;맨 앞에 추가&quot;를 한 번 눌렀을 때의 측정값이다. 올바른 key라면 체크
-          3개가 원래 항목에 남고, 새 행 1개만 렌더·마운트되어야 한다.
+          위에서부터 3개를 체크한 500개 목록에 항목 하나를 추가해 비교했다. 입력창 데모에서 &quot;hello&quot;를 입력하면
+          무작위 key는 첫 글자 &quot;h&quot;만 들어가고 포커스가 풀려 나머지 네 글자가 입력되지 않았다. 어느 쪽도 쓰면 안 된다. key는 자리나
+          렌더 시점이 아니라 항목 자체에서 나와야 하고, 항목이 이미 가진 <code>id</code>를 그대로 쓰면 된다. 올바른
+          key라면 체크 3개가 원래 항목에 남고 새 행 1개만 렌더·마운트된다.
         </p>
-        <MetricTable metrics={metrics} beforeLabel="key={index}" afterLabel="key={Math.random()}" />
-        <p className="text-xs text-neutral-500">측정 환경: {MEASUREMENT_ENV}</p>
-        <ul className="list-disc space-y-1 pl-5">
-          <li>
-            <strong>index</strong>: 체크 3개가 모두 남았지만 3개 모두 다른 항목에 붙었다. 틀린 데이터를 정상처럼
-            보여 주므로 사라지는 것보다 위험하다. 항목 1개를 추가하는 데 행 {MEASURED.index.rowRenders} 렌더, DOM
-            변경 {MEASURED.index.domMutations}이 들었다.
-          </li>
-          <li>
-            <strong>Math.random()</strong>: 체크가 전부 사라졌다. 기존 행 {MEASURED.random.unmounts}를 버리고{" "}
-            {MEASURED.random.mounts}를 새로 만들어 처리 시간이 index의 약 1.9배다. 이 비용은 목록을 조작할 때만이
-            아니라 부모가 다시 렌더될 때마다 발생한다.
-          </li>
-          <li>
-            입력창 데모에 &quot;hello&quot;를 입력하면 첫 글자 &quot;h&quot;만 들어가고 포커스가 풀려 나머지 네
-            글자는 입력되지 않았다.
-          </li>
-        </ul>
       </Section>
 
       <PostFooter>

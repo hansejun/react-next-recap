@@ -2,9 +2,7 @@
 
 import { memo, useEffect, useRef, useState } from "react";
 import { DEMO_TONE, DemoButton, DemoResult, LiveDemo, type DemoTone } from "@/components/live-demo";
-import { Term } from "@/components/term";
 import { listStats, markOperation, sinceLastOperation } from "./key-stats";
-import { METRIC } from "./metric-definitions";
 
 export type KeyMode = "index" | "random" | "id";
 
@@ -36,9 +34,6 @@ const Row = memo(function Row({ todo }: { todo: Todo }) {
   });
   useEffect(() => {
     listStats.mounts += 1;
-    return () => {
-      listStats.unmounts += 1;
-    };
   }, []);
 
   const checked = checkedId !== null;
@@ -69,57 +64,6 @@ const Row = memo(function Row({ todo }: { todo: Todo }) {
     </li>
   );
 });
-
-const PANEL_KEYS = ["mismatched", "checks", "rowRenders", "mounts", "unmounts", "domMutations"] as const;
-
-/** 마지막 조작 이후의 지표를 보여 주는 패널 */
-function ListMetrics({ listRef }: { listRef: React.RefObject<HTMLUListElement | null> }) {
-  const [values, setValues] = useState({
-    mismatched: 0,
-    checks: 0,
-    rowRenders: 0,
-    mounts: 0,
-    unmounts: 0,
-    domMutations: 0,
-  });
-
-  useEffect(() => {
-    const timer = setInterval(() => {
-      const list = listRef.current;
-      setValues({
-        mismatched: list?.querySelectorAll("[data-mismatch]").length ?? 0,
-        checks: list?.querySelectorAll("[data-checked]").length ?? 0,
-        ...sinceLastOperation(),
-      });
-    }, 250);
-    return () => clearInterval(timer);
-  }, [listRef]);
-
-  return (
-    <div className="rounded-md border border-neutral-200 p-3 dark:border-neutral-800">
-      <p className="mb-2 text-xs text-neutral-600 dark:text-neutral-400">
-        자세한 지표 · 렌더·마운트·DOM 변경은 마지막 조작 이후의 값
-      </p>
-      <dl className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-        {PANEL_KEYS.map((key) => (
-          <div key={key}>
-            <dt className="text-xs text-neutral-600 dark:text-neutral-400">
-              <Term description={METRIC[key].description}>{METRIC[key].name}</Term>
-            </dt>
-            <dd
-              data-metric={key}
-              className={`font-mono text-lg tabular-nums ${
-                key === "mismatched" && values[key] > 0 ? "text-rose-600 dark:text-rose-400" : ""
-              }`}
-            >
-              {values[key].toLocaleString()}
-            </dd>
-          </div>
-        ))}
-      </dl>
-    </div>
-  );
-}
 
 // 마지막으로 한 조작. 결과 문장이 "무엇을 했고, 하기 전에 체크가 몇 개였는지"를 알아야 해서 조작할 때 적어 둔다.
 // 렌더 중이 아니라 이벤트 핸들러에서만 바꾸고, 결과 문장은 주기적으로 읽는다(목록이 다시 렌더되지 않는다).
@@ -242,21 +186,6 @@ export function KeyListDemo({ modes }: { modes: KeyMode[] }) {
     markOperation();
   }, []);
 
-  // 목록 DOM에 실제로 일어난 변경(노드 추가·삭제, 텍스트 변경)을 센다
-  useEffect(() => {
-    const list = listRef.current;
-    if (!list) return;
-    const observer = new MutationObserver((records) => {
-      for (const record of records) {
-        listStats.domMutations +=
-          record.type === "childList" ? record.addedNodes.length + record.removedNodes.length : 1;
-      }
-    });
-    observer.observe(list, { subtree: true, childList: true, characterData: true });
-    return () => observer.disconnect();
-    // key 방식을 바꾸거나 목록을 되돌리면 ul이 새로 만들어지므로 다시 연결한다
-  }, [mode, resetKey]);
-
   const checkedCount = () => listRef.current?.querySelectorAll("[data-checked]").length ?? 0;
 
   const prepend = () => {
@@ -355,7 +284,6 @@ export function KeyListDemo({ modes }: { modes: KeyMode[] }) {
           return <Row key={key} todo={todo} />;
         })}
       </ul>
-      <ListMetrics listRef={listRef} />
     </LiveDemo>
   );
 }

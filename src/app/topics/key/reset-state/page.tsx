@@ -2,30 +2,13 @@ import Link from "next/link";
 import {
   Callout,
   CodeBlock,
-  MetricTable,
+  MeasureNote,
+  OutcomeTable,
   PostFooter,
   PostHeader,
   Section,
-  type Metric,
 } from "@/components/post";
-import { MEASURED, METRIC } from "../_components/metric-definitions";
 import { DraftDemo } from "./_components/draft-demo";
-
-const KEYS = ["leakedDraft", "staleRenders", "switchRenders"] as const;
-const { none, effect, key } = MEASURED.draft;
-
-const fromNone: Metric[] = KEYS.map((k) => ({
-  ...METRIC[k],
-  before: none[k],
-  after: key[k],
-  change: { leakedDraft: "-18자", staleRenders: "-1회", switchRenders: "-" }[k],
-}));
-const fromEffect: Metric[] = KEYS.map((k) => ({
-  ...METRIC[k],
-  before: effect[k],
-  after: key[k],
-  change: { leakedDraft: "-", staleRenders: "-1회", switchRenders: "-50%" }[k],
-}));
 
 export default function KeyResetStatePage() {
   return (
@@ -96,24 +79,31 @@ useEffect(() => {
         </Callout>
       </Section>
 
-      <Section label="성과" title="남는 초안 0자, 잘못된 화면 0회">
-        <p>아무 처리가 없을 때와 비교한 결과다.</p>
-        <MetricTable metrics={fromNone} beforeLabel="처리 없음" afterLabel="key" />
-        <p>useEffect로 초기화할 때와 비교한 결과다.</p>
-        <MetricTable metrics={fromEffect} beforeLabel="useEffect" afterLabel="key" />
-        <p className="text-xs text-neutral-500">
-          측정 환경: macOS(Apple Silicon) · Chrome(headless) · 프로덕션 빌드 · 민지에게 18자를 입력한 뒤 대화
-          상대를 서준으로 변경하고 600ms 뒤 측정
+      <Section label="비교" title="key로 초기화하면 남는 초안도, 이전 초안이 비치는 화면도 없다">
+        <OutcomeTable
+          columns={["처리 없음", "useEffect로 초기화", "key로 초기화"]}
+          rows={[
+            {
+              action: <>민지에게 18자를 쓴 뒤 대화 상대를 서준으로 바꾼다</>,
+              results: [
+                "18자가 입력창에 그대로 남아, 보내기를 누르면 서준에게 전송된다",
+                "입력창이 비워진다. 다만 이전 초안이 든 화면이 한 번 먼저 보인 뒤 지워진다",
+                "처음부터 빈 입력창이 나온다. 이전 초안이 화면에 비친 적이 없다",
+              ],
+            },
+            {
+              action: "전환 한 번에 입력창이 다시 렌더되는 횟수",
+              results: ["렌더 1회", "렌더 2회(이전 초안 화면 + 지운 뒤 화면)", "렌더 1회(새로 마운트)"],
+            },
+          ]}
+        />
+        <MeasureNote />
+        <p>
+          민지에게 18자를 입력한 뒤 대화 상대를 서준으로 바꾸고 입력창을 살폈다. 이전 상대의 초안을 지우는 것이
+          목적이라면 key를 고른다. 초기화할 state를 나열할 필요가 없고 이전 초안이 화면에 비치지도 않는다.
+          초기화할 값이 입력창 하나뿐이고 나머지는 유지해야 한다면 유지할 state를 key가 걸린 컴포넌트 밖으로
+          옮기거나 effect로 필요한 값만 되돌린다.
         </p>
-        <ul className="list-disc space-y-1 pl-5">
-          <li>
-            처리가 없으면 18자가 그대로 남아 다른 사람에게 전송될 수 있는 상태가 계속된다.
-          </li>
-          <li>
-            useEffect는 최종 결과는 맞지만, 이전 초안이 든 화면이 1회 반영되고 전환마다 렌더가 2회 일어난다.
-          </li>
-          <li>key는 전환 1회에 렌더 1회(새 마운트)이고, 이전 초안이 화면에 반영된 적이 없다.</li>
-        </ul>
         <Callout title="개선되지 않은 것">
           <ul className="list-disc space-y-1 pl-5">
             <li>
