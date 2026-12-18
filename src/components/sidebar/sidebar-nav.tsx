@@ -60,7 +60,7 @@ export function SidebarNav({
     <nav
       ref={navRef}
       aria-label="학습 주제"
-      className="min-h-0 flex-1 space-y-4 overflow-y-auto overscroll-contain px-3 pb-8 pt-2 text-sm"
+      className="min-h-0 flex-1 divide-y divide-neutral-200 overflow-y-auto overscroll-contain px-3 pb-8 pt-2 text-sm dark:divide-neutral-800"
     >
       {groups.map((group) => (
         <GroupSection
@@ -133,9 +133,10 @@ function GroupSection({
   const open = groupToggles[group.id] ?? viewing;
 
   return (
-    <section>
+    // 그룹 사이는 구분선으로 나눈다 (첫 그룹은 위 여백 없음)
+    <section className="py-3 first:pt-0">
       <div className="flex items-center gap-0.5 pb-1">
-        <h2 className="min-w-0 flex-1 text-xs font-semibold">
+        <h2 className="min-w-0 flex-1 text-[13px] font-semibold">
           <Link
             href={group.href}
             onClick={() => {
@@ -147,7 +148,8 @@ function GroupSection({
             className={`block rounded-md px-2 py-1.5 transition-colors ${
               groupCurrent
                 ? "bg-neutral-200/70 text-foreground dark:bg-neutral-800"
-                : "text-neutral-500 hover:bg-neutral-200/40 hover:text-foreground dark:hover:bg-neutral-900"
+                : // 그룹 제목은 주제 링크(neutral-600)보다 진하게 써서 한눈에 구분되게 한다
+                  "text-neutral-900 hover:bg-neutral-200/40 dark:text-neutral-100 dark:hover:bg-neutral-900"
             }`}
           >
             {group.label}
