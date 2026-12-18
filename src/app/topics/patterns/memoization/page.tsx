@@ -2,35 +2,15 @@ import Link from "next/link";
 import {
   Callout,
   CodeBlock,
-  MetricTable,
+  MeasureNote,
+  OutcomeTable,
   PostFooter,
   PostHeader,
   Section,
-  type Metric,
 } from "@/components/post";
 import { Term } from "@/components/term";
 import { MemoDemo } from "./_components/memo-demo";
 import { MemoDiagram } from "./_components/memo-diagram";
-import { MEASURED, METRIC } from "./_components/metrics";
-
-const KEYS = ["rowRenders", "processTime"] as const;
-
-function compare(
-  before: keyof typeof MEASURED,
-  after: keyof typeof MEASURED,
-  change: Record<(typeof KEYS)[number], string>,
-): Metric[] {
-  return KEYS.map((k) => ({
-    ...METRIC[k],
-    before: MEASURED[before][k],
-    after: MEASURED[after][k],
-    change: change[k],
-  }));
-}
-
-const noneToBad = compare("none", "badMemo", { rowRenders: "0%", processTime: "-3%" });
-const badToGood = compare("badMemo", "goodMemo", { rowRenders: "-100%", processTime: "-97%" });
-const noneToStructure = compare("none", "structure", { rowRenders: "-100%", processTime: "-99%" });
 
 const thead = "border-b border-neutral-300 text-xs text-neutral-500 dark:border-neutral-700";
 const tbody = "divide-y divide-neutral-200 dark:divide-neutral-800";
@@ -211,18 +191,28 @@ function StructureList() {
         </Callout>
       </Section>
 
-      <Section label="성과" title="행 렌더 횟수를 1,000에서 0으로">
-        <p>메모가 없을 때 대비 잘못된 memo의 결과다.</p>
-        <MetricTable metrics={noneToBad} beforeLabel="메모 없음" afterLabel="memo + 인라인 props" />
-        <p>잘못된 memo를 안정된 props로 고쳤을 때의 결과다.</p>
-        <MetricTable metrics={badToGood} beforeLabel="memo + 인라인 props" afterLabel="memo + 안정된 props" />
-        <p>메모 없이 구조만 바꿨을 때의 결과다.</p>
-        <MetricTable metrics={noneToStructure} beforeLabel="메모 없음" afterLabel="구조 개선" />
-        <p className="text-xs text-neutral-500">
-          측정 환경: macOS(Apple Silicon) · Chrome(headless) · 프로덕션 빌드 · 상품 1,000행, 행 하나의 렌더에
-          sqrt 30,000회 계산을 넣은 인위적 비용 · 입력란에 10글자를 한 글자씩 입력한 중앙값 · 5회 반복. 처리 시간은
-          키 입력 이벤트부터 React 커밋까지이며 페인트는 포함하지 않는다.
+      <Section label="비교" title="props를 안정시키거나 구조를 바꿔야 입력이 가벼워진다">
+        <OutcomeTable
+          columns={["메모 없음", "memo + 인라인 props", "memo + 안정된 props", "구조 개선"]}
+          rows={[
+            {
+              action: "입력란에 글자 하나를 입력한다",
+              results: [
+                "1,000행이 모두 다시 렌더되어 반영까지 약 68ms 걸린다",
+                "memo를 붙였지만 1,000행이 모두 다시 렌더되어 약 66ms 걸린다",
+                "행이 다시 렌더되지 않아 약 2ms 걸린다",
+                "행이 다시 렌더되지 않아 1ms도 걸리지 않는다",
+              ],
+            },
+          ]}
+        />
+        <p>
+          상품 1,000행(행 하나의 렌더에 인위적 비용을 넣었다)에서 입력란에 10글자를 한 글자씩 입력하고, 글자마다 키 입력부터
+          React가 화면에 반영하기까지의 시간을 쟀다. memo만 붙여서는 소용없고, props를 안정시키는 쪽은 비교 비용이
+          남는 대신 기존 구조를 유지하며, state를 내리는 쪽은 비교 자체가 필요 없지만 컴포넌트 구조를 바꿔야 한다.
+          구조를 바꿀 수 있으면 구조 개선을, 바꾸기 어려우면 안정된 props와 memo를 고른다.
         </p>
+        <MeasureNote />
         <Callout title="개선되지 않은 것">
           <ul className="list-disc space-y-1 pl-5">
             <li>

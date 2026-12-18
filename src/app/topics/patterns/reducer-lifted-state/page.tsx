@@ -2,34 +2,18 @@ import Link from "next/link";
 import {
   Callout,
   CodeBlock,
-  MetricTable,
+  MeasureNote,
+  OutcomeTable,
   PostFooter,
   PostHeader,
   Section,
-  type Metric,
+  SubSection,
 } from "@/components/post";
 import { Term } from "@/components/term";
 import { CartSyncDemo } from "./_components/cart-demo";
 import { CheckoutDemo } from "./_components/checkout-demo";
 import { LiftedStateDiagram } from "./_components/lifted-state-diagram";
-import { MEASURED, METRIC } from "./_components/metrics";
 import { StateReducerDemo } from "./_components/state-reducer-demo";
-
-const SYNC_KEYS = ["commitsPerClick", "mismatchedCommits"] as const;
-const syncMetrics: Metric[] = SYNC_KEYS.map((k) => ({
-  ...METRIC[k],
-  before: MEASURED.sync.bad[k],
-  after: MEASURED.sync.good[k],
-  change: ({ commitsPerClick: "-67%", mismatchedCommits: "-100%" } as const)[k],
-}));
-const checkoutMetrics: Metric[] = [
-  {
-    ...METRIC.impossibleRenders,
-    before: MEASURED.checkout.bad.impossibleRenders,
-    after: MEASURED.checkout.good.impossibleRenders,
-    change: "-100%",
-  },
-];
 
 const thead = "border-b border-neutral-300 text-xs text-neutral-500 dark:border-neutral-700";
 const tbody = "divide-y divide-neutral-200 dark:divide-neutral-800";
@@ -225,15 +209,40 @@ describe("checkoutReducer", () => {
 `}</CodeBlock>
       </Section>
 
-      <Section label="성과" title="클릭당 커밋 1회, 어긋난 화면 0회, 불가능한 상태 0회">
-        <p>수량 +버튼을 10번 누른 결과다.</p>
-        <MetricTable metrics={syncMetrics} beforeLabel="effect 동기화" afterLabel="끌어올림" />
-        <p>결제 실패 후 재시도해 성공할 때까지의 결과다.</p>
-        <MetricTable metrics={checkoutMetrics} beforeLabel="useState 여러 개" afterLabel="판별 유니온" />
-        <p className="text-xs text-neutral-500">
-          측정 환경: macOS(Apple Silicon) · Chrome(headless) · 프로덕션 빌드 · 수량은 +를 10번 클릭, 결제는 첫 시도
-          실패 후 재시도 성공 · 5회 중앙값
+      <Section label="성과" title="어긋난 화면과 불가능한 상태가 렌더되지 않았다">
+        <SubSection title="수량 선택기와 주문 요약">
+          <OutcomeTable
+            columns={["effect 동기화", "끌어올림"]}
+            rows={[
+              {
+                action: "수량 +버튼을 10번 누른다",
+                results: [
+                  "클릭 하나에 커밋이 세 번 일어나고, 선택기와 요약이 서로 다른 숫자를 보여 준 채로 그려진 순간이 20번 있었다",
+                  "클릭 하나에 커밋이 한 번이고, 두 영역이 어긋난 순간이 없었다",
+                ],
+              },
+            ]}
+          />
+        </SubSection>
+        <SubSection title="결제 실패 후 재시도">
+          <OutcomeTable
+            columns={["useState 여러 개", "판별 유니온"]}
+            rows={[
+              {
+                action: "첫 시도가 실패한 뒤 다시 시도해 성공한다",
+                results: [
+                  "로딩과 오류, 또는 완료와 오류가 함께 그려진 렌더가 2번 있었다",
+                  "로딩·오류·완료 중 둘 이상이 함께 그려진 렌더가 없었다",
+                ],
+              },
+            ]}
+          />
+        </SubSection>
+        <p>
+          수량은 +버튼을 10번 누르는 동안 선택기와 요약이 서로 다른 수량을 보여 준 순간을 셌고, 결제는 첫 시도가
+          실패한 뒤 재시도해 성공할 때까지 둘 이상의 표시가 동시에 그려진 렌더를 셌다.
         </p>
+        <MeasureNote />
         <Callout title="개선되지 않은 것">
           <ul className="list-disc space-y-1 pl-5">
             <li>

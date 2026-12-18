@@ -175,8 +175,7 @@ function Stat({
 
 function MetricsPanel({ mode, values }: { mode: Mode; values: ListValues }) {
   return (
-    <dl className="grid grid-cols-2 gap-3 sm:grid-cols-5">
-      <Stat mode={mode} id="domRows" metric={METRIC.domRows} value={String(values.rows)} />
+    <dl className="grid grid-cols-2 gap-3 sm:grid-cols-4">
       <Stat mode={mode} id="domNodes" metric={METRIC.domNodes} value={String(values.nodes)} />
       <Stat
         mode={mode}

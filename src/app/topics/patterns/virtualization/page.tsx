@@ -2,6 +2,7 @@ import Link from "next/link";
 import {
   Callout,
   CodeBlock,
+  MeasureNote,
   MetricTable,
   PostFooter,
   PostHeader,
@@ -14,23 +15,13 @@ import { ListDemo } from "./_components/list-demo";
 import { MEASURED, METRIC, type MeasuredKey } from "./_components/metrics";
 import { VariableHeightDiagram, VirtualizationDiagram } from "./_components/virtualization-diagram";
 
-const KEYS: MeasuredKey[] = [
-  "domRows",
-  "domNodes",
-  "initialRender",
-  "initialLongTask",
-  "scrollLongTaskMax",
-  "scrollLongTaskSum",
-];
+const KEYS: MeasuredKey[] = ["domNodes", "initialRender", "scrollLongTaskMax"];
 
 // 변화율 (측정값에서 계산)
 const CHANGE: Record<MeasuredKey, string> = {
-  domRows: "-99.9%",
   domNodes: "-99.9%",
   initialRender: "-93%",
-  initialLongTask: "-100%",
   scrollLongTaskMax: "-100%",
-  scrollLongTaskSum: "-100%",
 };
 
 const metrics: Metric[] = KEYS.map((k) => ({
@@ -263,13 +254,13 @@ return (
         </SubSection>
       </Section>
 
-      <Section label="성과" title="DOM의 행을 10,000개에서 수십 개로">
+      <Section label="성과" title="DOM 노드가 4만 개에서 53개로 줄고 스크롤 중 멈춤이 사라졌다">
         <MetricTable metrics={metrics} beforeLabel="전부 렌더" afterLabel="가상화" />
-        <p className="text-xs text-neutral-500">
-          측정 환경: macOS(Apple Silicon) · Chrome(headless) · 프로덕션 빌드 · 행 10,000개, 행 높이 32px, 뷰포트
-          320px, overscan 3 · 행 수를 1,000에서 10,000으로 바꾼 뒤 1.5초 관찰, 이어서 wheel(400px)을 20번 · 5회
-          반복의 중앙값. 스크롤 Long Task는 위 데모의 지표 패널과 같은 PerformanceObserver로 관찰했다.
+        <p>
+          행 10,000개 목록(행 높이 32px, 화면 높이 320px)에서 행 수를 1,000에서 10,000으로 바꾼 뒤 1.5초를 관찰하고,
+          이어서 400px씩 20번 스크롤하며 가장 긴 Long Task를 쟀다.
         </p>
+        <MeasureNote />
         <Callout title="개선되지 않은 것">
           <ul className="list-disc space-y-1 pl-5">
             <li>

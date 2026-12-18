@@ -140,8 +140,6 @@ function VariantStats({ variant }: { variant: Variant }) {
     return () => clearInterval(timer);
   }, [variant]);
 
-  const perClick = values.clicks > 0 ? (values.commits / values.clicks).toFixed(1) : "-";
-
   const broken = values.mismatched > 0 || values.commits > values.clicks;
   return (
     <div className="space-y-3">
@@ -161,20 +159,12 @@ function VariantStats({ variant }: { variant: Variant }) {
           </p>
         )}
       </DemoResult>
-      <dl className="grid grid-cols-3 gap-2">
+      <dl className="grid grid-cols-2 gap-2">
         <div>
           <dt className="text-xs text-neutral-600 dark:text-neutral-400">클릭 수 / 커밋 수</dt>
           <dd className="font-mono text-base font-semibold tabular-nums">
             <span data-stat={`clicks-${variant}`}>{values.clicks}</span> /{" "}
             <span data-stat={`commits-${variant}`}>{values.commits}</span>
-          </dd>
-        </div>
-        <div>
-          <dt className="text-xs text-neutral-600 dark:text-neutral-400">
-            <Term description={METRIC.commitsPerClick.description}>{METRIC.commitsPerClick.name}</Term>
-          </dt>
-          <dd data-stat={`per-click-${variant}`} className="font-mono text-base font-semibold tabular-nums">
-            {perClick}
           </dd>
         </div>
         <div>

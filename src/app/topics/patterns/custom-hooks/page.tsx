@@ -2,24 +2,15 @@ import Link from "next/link";
 import {
   Callout,
   CodeBlock,
-  MetricTable,
+  MeasureNote,
+  OutcomeTable,
   PostFooter,
   PostHeader,
   Section,
-  type Metric,
 } from "@/components/post";
 import { HookStateDiagram } from "./_components/hook-state-diagram";
-import { MEASURED, METRIC } from "./_components/metrics";
 import { SearchLab } from "./_components/search-lab";
 import { StateIsolationDemo } from "./_components/state-isolation-demo";
-
-const KEYS = ["requests", "stale", "finalMatch", "duplicatedLines"] as const;
-const metrics: Metric[] = KEYS.map((k) => ({
-  ...METRIC[k],
-  before: MEASURED[k].bad,
-  after: MEASURED[k].good,
-  change: MEASURED[k].change,
-}));
 
 const thead = "border-b border-neutral-300 text-xs text-neutral-500 dark:border-neutral-700";
 const tbody = "divide-y divide-neutral-200 dark:divide-neutral-800";
@@ -177,13 +168,42 @@ function usePage() {
         </p>
       </Section>
 
-      <Section label="성과" title="요청은 줄고 입력과 다른 결과는 사라졌다">
-        <MetricTable metrics={metrics} beforeLabel="로직 복붙" afterLabel="useSearch" />
-        <p className="text-xs text-neutral-500">
-          측정 환경: macOS(Apple Silicon) · Chrome(headless) · 프로덕션 빌드 · 헤더 검색창에{" "}
-          <code>coffee grinder</code>를 글자 사이 50ms 간격으로 입력하고 2초 기다린 뒤 측정, 5회 반복한 중앙값.
-          중복된 로직 줄 수는 예제 코드에서 센 값(빈 줄·주석 제외).
+      <Section label="성과" title="입력과 다른 결과가 사라지고 요청은 한 번이 됐다">
+        <OutcomeTable
+          columns={["로직 복붙", "useSearch"]}
+          rows={[
+            {
+              action: (
+                <>
+                  헤더 검색창에 <code>coffee grinder</code>를 빠르게 입력한다
+                </>
+              ),
+              results: [
+                "글자마다 요청이 나가 14번 요청한다",
+                "입력이 멈춘 뒤 한 번만 요청한다",
+              ],
+            },
+            {
+              action: "입력하는 동안 화면을 본다",
+              results: [
+                "입력창과 다른 검색어의 결과가 13번 나타났다 사라진다",
+                "입력과 다른 검색어의 결과가 나타나지 않는다",
+              ],
+            },
+            {
+              action: "입력을 끝내고 2초 기다린다",
+              results: [
+                "늦게 도착한 이전 검색어의 응답이 덮어써 최종 검색어와 다른 결과가 남는다",
+                "최종 검색어 결과가 남는다",
+              ],
+            },
+          ]}
+        />
+        <p>
+          헤더 검색창에 <code>coffee grinder</code>를 글자 사이 50ms 간격으로 입력하고 2초 기다리는 동안 요청 수와
+          화면에 나타난 결과를 셌다.
         </p>
+        <MeasureNote />
         <Callout title="개선되지 않은 것">
           <ul className="list-disc space-y-1 pl-5">
             <li>

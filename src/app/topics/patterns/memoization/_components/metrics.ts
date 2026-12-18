@@ -29,9 +29,5 @@ export const METRIC = {
  *    data-stat="rowRenders-<variant>", data-stat="processTime-<variant>" 값을 읽는다.
  * 3. 10글자 값의 중앙값을 구하고, 5회 반복한 중앙값의 중앙값을 쓴다.
  */
-export const MEASURED: Record<Variant, { rowRenders: string; processTime: string }> = {
-  none: { rowRenders: "1,000회", processTime: "67.7ms" },
-  badMemo: { rowRenders: "1,000회", processTime: "65.6ms" },
-  goodMemo: { rowRenders: "0회", processTime: "1.8ms" },
-  structure: { rowRenders: "0회", processTime: "0.4ms" },
-};
+// 결과(글자당 처리 시간 중앙값, 행 렌더 횟수): 메모 없음 67.7ms·1,000회, memo + 인라인 props 65.6ms·1,000회,
+// memo + 안정된 props 1.8ms·0회, 구조 개선 0.4ms·0회.

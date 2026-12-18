@@ -2,31 +2,18 @@ import Link from "next/link";
 import {
   Callout,
   CodeBlock,
-  MetricTable,
+  MeasureNote,
+  OutcomeTable,
   PostFooter,
   PostHeader,
   Section,
-  type Metric,
   SubSection,
 } from "@/components/post";
 import { Term } from "@/components/term";
 import { ExperimentDemo } from "./_components/experiment-demo";
 import { HocDiagram } from "./_components/hoc-diagram";
 import { ImpressionDemo } from "./_components/impression-demo";
-import { MEASURED, METRIC } from "./_components/metrics";
 import { RemountDemo } from "./_components/remount-demo";
-
-const { remount } = MEASURED;
-
-const remountMetrics: Metric[] = [
-  { ...METRIC.remounts, ...remount.remounts },
-  { ...METRIC.inputKept, ...remount.inputKept },
-];
-
-const resultMetrics: Metric[] = [
-  { ...METRIC.impressions, before: "3", after: MEASURED.impressions, change: "-" },
-  { ...METRIC.variantChanges, before: "0", after: MEASURED.variantChanges, change: "-" },
-];
 
 const PROS_CONS: { kind: string; items: string }[] = [
   { kind: "장점", items: "원본 컴포넌트를 고치지 않고 기능을 덧붙인다. 횡단 관심사를 한 곳에 모은다. 컴포넌트 바깥에서 감싸므로 원본 코드가 단순해진다." },
@@ -261,15 +248,28 @@ function withMountCount<P extends object>(Component: ComponentType<P>) {
         </Callout>
       </Section>
 
-      <Section label="성과" title="리마운트 0회, 입력값 유지">
-        <MetricTable metrics={remountMetrics} beforeLabel="렌더 중 생성" afterLabel="최상위 생성" />
-        <p>HOC가 만든 결과(노출 추적, A/B 배정)는 기대값과 측정값을 비교한다.</p>
-        <MetricTable metrics={resultMetrics} beforeLabel="기대값" afterLabel="측정값" />
-        <p className="text-xs text-neutral-500">
-          측정 환경: macOS(Apple Silicon) · Chrome(headless) · 프로덕션 빌드 · 새 context 5회 반복의 중앙값. 리마운트:
-          입력창에 &quot;hello&quot; 입력 후 관련 없는 버튼 5회 클릭 · 노출: 스크롤 영역을 맨 아래로 내렸다가 맨 위로
-          되돌린 뒤 · A/B: 같은 사용자 id로 새로 그리기 10회
+      <Section label="성과" title="최상위에서 만들자 입력값이 사라지지 않았다">
+        <OutcomeTable
+          columns={["렌더 중 생성", "최상위 생성"]}
+          rows={[
+            {
+              action: (
+                <>
+                  입력창에 <code>hello</code>를 입력하고, 관련 없는 버튼을 5번 누른다
+                </>
+              ),
+              results: [
+                "누를 때마다 입력창이 새로 마운트되어 입력한 글자가 사라진다",
+                "입력창이 다시 마운트되지 않아 글자가 그대로 남는다",
+              ],
+            },
+          ]}
+        />
+        <p>
+          입력창에 <code>hello</code>를 입력하고 관련 없는 버튼을 5번 누르는 동안 입력창이 다시 마운트된 횟수와 입력값을
+          확인했다.
         </p>
+        <MeasureNote />
         <Callout title="개선되지 않은 것">
           <ul className="list-disc space-y-1 pl-5">
             <li>
