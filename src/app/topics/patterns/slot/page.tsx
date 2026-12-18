@@ -2,29 +2,18 @@ import Link from "next/link";
 import {
   Callout,
   CodeBlock,
-  MetricTable,
   PostFooter,
   PostHeader,
   Section, SubSection,
-  type Metric,
 } from "@/components/post";
 import { Term } from "@/components/term";
 import { AsChildDemo } from "./_components/as-child-demo";
 import { CardVariantsDemo } from "./_components/card-variants-demo";
-import { MEASURED, METRIC } from "./_components/metrics";
 import { SlotDiagram } from "./_components/slot-diagram";
 import { TypeCheckDemo } from "./_components/type-check-demo";
 
 const thead = "border-b border-neutral-300 text-xs text-neutral-500 dark:border-neutral-700";
 const tbody = "divide-y divide-neutral-200 dark:divide-neutral-800";
-
-const KEYS = ["propCount", "headerSlot", "buttonElements"] as const;
-const metrics: Metric[] = KEYS.map((key) => ({
-  ...METRIC[key],
-  before: MEASURED[key].bad,
-  after: MEASURED[key].good,
-  change: MEASURED[key].change,
-}));
 
 export default function SlotPage() {
   return (
@@ -234,13 +223,36 @@ function Button({ asChild, ...props }) {
         </SubSection>
       </Section>
 
-      <Section label="성과" title="props 8개가 3개로, 감싸도 자리가 유지된다">
-        <MetricTable metrics={metrics} beforeLabel="설정 props·타입 검사·중첩" afterLabel="슬롯·asChild" />
-        <p className="text-xs text-neutral-500">
-          측정 환경: 카드의 설정 props 수는 예제 코드에서 센 값(children 제외). 나머지는 macOS(Apple Silicon) ·
-          Chrome(headless) · 프로덕션 빌드 · Playwright로 새 context에서 5회 반복한 중앙값. 헤더 슬롯 렌더는 헤더를
-          memo로 감싼 뒤 <code>[data-slot=header]</code> 개수를, DOM 요소 수는 링크 버튼 하나의{" "}
-          <code>[data-btn]</code>과 그 후손 수를 셌다.
+      <Section label="비교" title="자리 이름으로 받으면 무엇으로 감싸도 자리가 유지된다">
+        <p>
+          같은 카드를 설정 props로 쓸 때와 슬롯으로 쓸 때를 사용하는 쪽 코드로 놓고 보자. 아이콘이나 푸터 링크가
+          필요해질 때마다 앞쪽은 prop이 늘고, 뒤쪽은 꽂는 내용만 달라진다.
+        </p>
+        <CodeBlock title="patterns/slot 사용 코드 비교 (예시)">{`
+// 설정 props: 요구가 늘 때마다 prop이 하나씩 는다
+<BadSettingsCard // [!code --]
+  showHeader // [!code --]
+  headerTitle="팀 소개" // [!code --]
+  headerIcon={<Icon />} // [!code --]
+  showFooter // [!code --]
+  footerAlign="right" // [!code --]
+  footerAction={<a href="/team">더 보기</a>} /> // [!code --]
+
+// 슬롯: 자리는 이름이 정하고, 내용은 무엇이든 꽂는다
+<SlotCard // [!code ++]
+  header={<MemoHeader />} // [!code ++]
+  footer={<a href="/team">더 보기</a>} /> // [!code ++]
+`}</CodeBlock>
+        <p>
+          <strong>얻은 것.</strong> 헤더를 <code>memo</code>로 감싸도 헤더 자리에 그대로 그려진다. 자식의{" "}
+          <code>type</code>을 검사하던 방식은 같은 조작에서 헤더가 본문으로 섞여 나왔다. 링크를 버튼처럼 보이게 할
+          때도 <code>asChild</code>를 쓰면 <code>button</code> 안에 <code>a</code>를 넣은 이중 요소 대신 <code>a</code>{" "}
+          하나만 그려진다. 두 결과는 위 데모에서 직접 확인할 수 있다.
+        </p>
+        <p>
+          <strong>치른 대가.</strong> 슬롯 내용의 타입을 좁히기 어렵고, 슬롯끼리 상태를 나누려면 Context가 필요하며,{" "}
+          <code>asChild</code>는 props 병합 규칙을 직접 정해야 한다. 자세한 내용은 아래 &quot;개선되지 않은 것&quot;과
+          트레이드오프에 적었다.
         </p>
         <Callout title="개선되지 않은 것">
           <ul className="list-disc space-y-1 pl-5">

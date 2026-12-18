@@ -2,15 +2,14 @@ import Link from "next/link";
 import {
   Callout,
   CodeBlock,
-  MetricTable,
+  MeasureNote,
+  OutcomeTable,
   PostFooter,
   PostHeader,
   Section, SubSection,
-  type Metric,
 } from "@/components/post";
 import { Term } from "@/components/term";
 import { CompoundDiagram } from "./_components/compound-diagram";
-import { MEASURED, METRIC } from "./_components/metrics";
 import { TabsDemo } from "./_components/tabs-demo";
 
 const thead = "border-b border-neutral-300 text-xs text-neutral-500 dark:border-neutral-700";
@@ -49,33 +48,6 @@ const NAMESPACE: { name: string; code: string; shaking: string; types: string; r
     types: "반환 타입이 Root & Subs로 추론되어 수동 타입 선언이 필요 없다.",
     rsc: "(a)와 같은 제약이 있다.",
     autocomplete: "(a)와 같다. 붙이는 규칙을 한 군데에 모아 둘 수 있다.",
-  },
-];
-
-const metrics: Metric[] = [
-  {
-    ...METRIC.propCount,
-    before: MEASURED.propCount.bad,
-    after: MEASURED.propCount.good,
-    change: MEASURED.propCount.change,
-  },
-  {
-    ...METRIC.wrapCorrect,
-    before: MEASURED.wrapCorrect.bad,
-    after: MEASURED.wrapCorrect.good,
-    change: MEASURED.wrapCorrect.change,
-  },
-  {
-    ...METRIC.selectionKept,
-    before: MEASURED.selectionKept.bad,
-    after: MEASURED.selectionKept.good,
-    change: MEASURED.selectionKept.change,
-  },
-  {
-    ...METRIC.lastTabCorrect,
-    before: MEASURED.lastTabCorrect.bad,
-    after: MEASURED.lastTabCorrect.good,
-    change: MEASURED.lastTabCorrect.change,
   },
 ];
 
@@ -368,20 +340,38 @@ it("Provider 밖에서 쓰면 에러를 던진다", () => {
         </SubSection>
       </Section>
 
-      <Section label="성과" title="props 7개가 3개로, 감싸도 정상 동작">
-        <MetricTable metrics={metrics} beforeLabel="모놀리식/cloneElement" afterLabel="Context compound" />
-        <p className="text-xs text-neutral-500">
-          측정 환경: 설정 props 수는 예제 코드에서 센 값(children 제외). 나머지는 macOS(Apple Silicon) ·
-          Chrome(headless) · 프로덕션 빌드 · Playwright로 새 context에서 5회 반복한 중앙값. 시나리오는 (1) 트리거 감싸기를
-          켜고 개요·스펙·리뷰를 차례로 클릭, (2) 리뷰 선택 후 맨 앞에 탭 추가, (3) 탭 추가 직후 마지막 탭 클릭이며, 각
-          조작 300ms 뒤 보이는 패널을 읽었다.
+      <Section label="비교" title="감싸거나 순서가 바뀌어도 Context 방식만 올바른 패널을 연다">
+        <p>
+          같은 조작을 두 구현에 해 보고 화면에서 일어난 일을 적었다. 트리거를 감싼 뒤에는 개요·스펙·리뷰 탭을 차례로
+          눌렀다. 공개 API 크기는 모놀리식이 설정 props 7개, compound가 3개다. 새 요구가 올 때 모놀리식은 prop이
+          늘고 compound는 부품을 조합해서 푼다. 고르는 기준은 아래 트레이드오프에 적었다.
         </p>
+        <OutcomeTable
+          columns={["cloneElement + index", "Context + value"]}
+          rows={[
+            {
+              action: "트리거를 Badge로 감싸고 탭 세 개를 차례로 누른다",
+              results: [
+                "세 번 중 두 번은 누른 탭이 아니라 엉뚱한 패널이 보인다",
+                "누른 탭의 패널이 매번 열린다",
+              ],
+            },
+            {
+              action: "리뷰 탭을 고른 뒤 맨 앞에 탭을 추가한다",
+              results: [
+                "선택이 리뷰가 아니라 같은 자리의 다른 탭으로 옮겨 간다",
+                "리뷰 탭이 계속 선택되어 있다",
+              ],
+            },
+          ]}
+        />
+        <MeasureNote />
         <Callout title="개선되지 않은 것">
           <ul className="list-disc space-y-1 pl-5">
             <li>
-              <strong>&quot;탭 추가 직후 마지막 탭 클릭&quot;은 두 방식 모두 정상이었다.</strong> index 기반 구현도 클릭한
+              <strong>탭을 추가한 직후 마지막 탭을 누르는 경우는 두 방식 모두 정상이었다.</strong> index 기반 구현도 클릭한
               위치의 index로 다시 선택하므로, 추가 직후 새로 클릭하는 경우에는 어긋나지 않는다. index 방식이 깨지는 것은
-              &quot;이미 선택된 상태가 유지되어야 할 때&quot;(시나리오 2)와 &quot;자식이 감싸질 때&quot;(시나리오 1)다.
+              이미 선택된 상태가 유지되어야 할 때와 자식이 감싸질 때다.
             </li>
             <li>
               <strong>Context 리렌더.</strong> 값이 바뀌면 Context를 읽는 모든 부품이 다시 렌더된다. 탭이 수백 개거나

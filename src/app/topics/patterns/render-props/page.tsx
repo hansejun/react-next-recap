@@ -2,38 +2,17 @@ import Link from "next/link";
 import {
   Callout,
   CodeBlock,
-  MetricTable,
+  MeasureNote,
+  OutcomeTable,
   PostFooter,
   PostHeader,
   Section,
-  type Metric,
 } from "@/components/post";
 import { Term } from "@/components/term";
-import { MEASURED, METRIC } from "./_components/metrics";
+import { METRIC } from "./_components/metrics";
 import { NestingDemo } from "./_components/nesting-demo";
 import { RenderPropsDiagram } from "./_components/render-props-diagram";
 import { RowsDemo } from "./_components/rows-demo";
-
-const { nesting, rows } = MEASURED;
-
-const metrics: Metric[] = [
-  { ...METRIC.wrapperDepth, before: nesting.wrapperDepth.before, after: nesting.wrapperDepth.after, change: nesting.wrapperDepth.change },
-  { ...METRIC.indentSteps, before: nesting.indentSteps.before, after: nesting.indentSteps.after, change: nesting.indentSteps.change },
-  {
-    ...METRIC.rowRenders,
-    name: "행 렌더 횟수 (useCallback)",
-    before: rows.inline,
-    after: rows.callback,
-    change: rows.changeCallback,
-  },
-  {
-    ...METRIC.rowRenders,
-    name: "행 렌더 횟수 (rowComponent)",
-    before: rows.inline,
-    after: rows.component,
-    change: rows.changeComponent,
-  },
-];
 
 const COMPARE: { name: string; position: string; typing: string; rerender: string; readability: string }[] = [
   {
@@ -203,13 +182,30 @@ function Row({ item }: { item: Item }) {
         </Callout>
       </Section>
 
-      <Section label="성과" title="래퍼 3개와 1,000행 재렌더를 없앴다">
-        <MetricTable metrics={metrics} beforeLabel="render props" afterLabel="개선" />
-        <p className="text-xs text-neutral-500">
-          측정 환경: macOS(Apple Silicon) · Chrome(headless) · 프로덕션 빌드 · 래퍼 깊이와 들여쓰기는 예제 코드에서 센
-          값(래퍼 깊이는 데모가 Context로 센 값과 일치 확인) · 행 렌더 횟수는 각 변형에서 카운터 버튼을 1회 누른 뒤
-          다시 렌더된 행 수, 새 context 5회 반복의 중앙값
+      <Section label="성과" title="래퍼가 사라지고, 카운터를 올려도 목록이 다시 그려지지 않는다">
+        <p>
+          목록과 상관없는 카운터 버튼을 한 번 누르고, 다시 렌더된 행이 몇 개인지 셌다.
         </p>
+        <OutcomeTable
+          columns={["render props, 인라인 함수", "훅, 고정한 참조"]}
+          rows={[
+            {
+              action: "마우스·창 너비·온라인 여부 로직을 한 화면에서 쓴다",
+              results: [
+                "로직마다 컴포넌트와 함수가 한 겹씩 쌓여 코드가 오른쪽으로 밀린다",
+                "훅 세 줄이면 래퍼 없이 같은 값을 얻는다",
+              ],
+            },
+            {
+              action: "1,000행 목록 옆의 카운터를 한 번 누른다",
+              results: [
+                "목록 데이터가 그대로인데 1,000행이 모두 다시 렌더된다",
+                "useCallback으로 고정하거나 rowComponent로 넘기면 다시 렌더되는 행이 없다",
+              ],
+            },
+          ]}
+        />
+        <MeasureNote />
         <Callout title="개선되지 않은 것">
           <ul className="list-disc space-y-1 pl-5">
             <li>
@@ -217,8 +213,8 @@ function Row({ item }: { item: Item }) {
               칸에 JSX를 끼우는 일은 여전히 render prop이나 컴포넌트 props의 몫이다.
             </li>
             <li>
-              <strong>참조를 고정해도 목록 데이터가 바뀌면 행은 다시 렌더된다.</strong> 지표는 &quot;관련 없는
-              state&quot;를 올렸을 때만 0이다. 행 자체의 렌더 비용은 08.8(메모이제이션), 08.9(가상화)의 몫이다.
+              <strong>참조를 고정해도 목록 데이터가 바뀌면 행은 다시 렌더된다.</strong> 행이 다시 렌더되지 않는 것은 &quot;관련 없는
+              state&quot;를 올렸을 때뿐이다. 행 자체의 렌더 비용은 08.8(메모이제이션), 08.9(가상화)의 몫이다.
             </li>
             <li>
               <strong>useCallback은 의존성을 직접 관리해야 한다.</strong> 의존성이 늘면 고정이 쉽게 깨진다.

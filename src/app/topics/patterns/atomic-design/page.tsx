@@ -2,24 +2,13 @@ import Link from "next/link";
 import {
   Callout,
   CodeBlock,
-  MetricTable,
   PostFooter,
   PostHeader,
   Section,
-  type Metric,
 } from "@/components/post";
 import { Term } from "@/components/term";
 import { AtomicDiagram } from "./_components/atomic-diagram";
-import { MEASURED, METRIC } from "./_components/metrics";
 import { AtomicViewer } from "./_components/tree-viewer";
-
-const KEYS = ["domainMixed", "reusableRatio", "followedDeps", "duplicateVariants"] as const;
-const metrics: Metric[] = KEYS.map((k) => ({
-  ...METRIC[k],
-  before: MEASURED.bad[k],
-  after: MEASURED.good[k],
-  change: MEASURED.change[k],
-}));
 
 const thead = "border-b border-neutral-300 text-xs text-neutral-500 dark:border-neutral-700";
 const tbody = "divide-y divide-neutral-200 dark:divide-neutral-800";
@@ -187,11 +176,26 @@ export function ProductSearchBar() {
         </Callout>
       </Section>
 
-      <Section label="성과" title="하위 단계의 도메인 로직이 사라지고 재사용이 쉬워진다">
-        <MetricTable metrics={metrics} beforeLabel="도메인이 섞인 구조" afterLabel="순수 UI 구조" />
-        <p className="text-xs text-neutral-500">
-          측정 환경: 예제 코드에서 센 값. 위 뷰어가 읽는 컴포넌트 목록(<code>_components/manifest.ts</code>)에서
-          atoms·molecules의 도메인 의존과 SearchField의 하위 조합을 센 결과이며, 브라우저 측정이 아니다.
+      <Section label="비교" title="하위 단계가 도메인을 몰라야 어느 화면에서나 그대로 가져간다">
+        <p>
+          관리자 페이지에서 검색 입력창을 재사용하는 코드를 나란히 놓았다. 도메인이 섞인 구조는 가져오는 순간 상품
+          검색 API와 장바구니 store가 함께 딸려 오고, 순수 UI 구조는 필요한 값과 콜백만 넘기면 된다. 위 뷰어의 버튼을
+          눌렀을 때 딸려 온 의존이 따로 나타난 것과 같은 결과다.
+        </p>
+        <CodeBlock title="관리자 페이지에서 SearchField를 재사용하는 코드 비교 (예시)">{`
+// 도메인이 섞인 구조: 상품 API와 장바구니 store가 같이 딸려 온다
+<SearchField /> // [!code --]
+
+// 순수 UI 구조: 관리자 페이지가 원하는 동작만 넘긴다
+<SearchField value={keyword} onChange={setKeyword} onSearch={searchUsers} /> // [!code ++]
+`}</CodeBlock>
+        <p>
+          <strong>얻은 것.</strong> atoms·molecules를 어느 화면에서나 그대로 가져갈 수 있고, 버튼 종류는{" "}
+          <code>variant</code> 하나로 풀려 복사한 변형을 고치러 다닐 일이 없다.
+        </p>
+        <p>
+          <strong>치른 대가.</strong> 도메인 로직은 사라진 것이 아니라 organisms로 올라갔고, 값과 콜백을 내려 주는
+          props가 늘었다. 자세한 내용은 아래 &quot;개선되지 않은 것&quot;에 적었다.
         </p>
         <Callout title="개선되지 않은 것">
           <ul className="list-disc space-y-1 pl-5">

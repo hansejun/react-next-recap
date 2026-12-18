@@ -84,17 +84,3 @@ export function transitiveDomain(structure: Structure, name: string): Domain[] {
 
 /** 재사용 대상으로 삼는 컴포넌트 (관리자 페이지에서 그대로 쓰고 싶은 검색 필드) */
 export const REUSE_TARGET = "SearchField";
-
-export function countMetrics(structure: Structure) {
-  const nodes = TREE[structure];
-  const lowLevel = nodes.filter((node) => isLowLevel(node.level));
-  const reusable = lowLevel.filter((node) => transitiveDomain(structure, node.name).length === 0);
-  return {
-    domainMixed: lowLevel.filter((node) => node.domain.length > 0).length,
-    lowLevelTotal: lowLevel.length,
-    reusableCount: reusable.length,
-    reusableRatio: Math.round((reusable.length / lowLevel.length) * 100),
-    followedDeps: transitiveDomain(structure, REUSE_TARGET).length,
-    duplicateVariants: nodes.filter((node) => node.variantOf).length,
-  };
-}

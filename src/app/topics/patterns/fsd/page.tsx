@@ -2,23 +2,12 @@ import Link from "next/link";
 import {
   Callout,
   CodeBlock,
-  MetricTable,
   PostFooter,
   PostHeader,
   Section,
-  type Metric,
 } from "@/components/post";
 import { FsdDiagram } from "./_components/fsd-diagram";
 import { FsdViewer } from "./_components/fsd-viewer";
-import { MEASURED, METRIC } from "./_components/metrics";
-
-const KEYS = ["touchedFolders", "reverseImports", "deepImports", "deleteLocations"] as const;
-const metrics: Metric[] = KEYS.map((k) => ({
-  ...METRIC[k],
-  before: MEASURED.bad[k],
-  after: MEASURED.good[k],
-  change: MEASURED.change[k],
-}));
 
 const thead = "border-b border-neutral-300 text-xs text-neutral-500 dark:border-neutral-700";
 const tbody = "divide-y divide-neutral-200 dark:divide-neutral-800";
@@ -195,12 +184,32 @@ export default [
         </Callout>
       </Section>
 
-      <Section label="성과" title="수정 범위가 한 폴더로 모이고 규칙 위반이 사라진다">
-        <MetricTable metrics={metrics} beforeLabel="타입 기준 폴더" afterLabel="FSD" />
-        <p className="text-xs text-neutral-500">
-          측정 환경: 예제 코드에서 센 값. 위 뷰어가 읽는 파일·import 목록(<code>_components/manifest.ts</code>)에서
-          &quot;장바구니 담기&quot; 기능에 속한 파일, 레이어 규칙 위반 import, 공개 API를 거치지 않은 import를 센
-          결과이며 브라우저 측정이 아니다. 폴더는 bad에서 최상위 폴더, good에서 슬라이스 폴더 기준이다.
+      <Section label="비교" title="기능을 고치거나 지울 때 한 폴더만 보면 된다">
+        <p>
+          &quot;장바구니 담기&quot; 한 기능이 놓이는 자리를 두 구조로 나란히 놓았다. 타입 기준 폴더는 기능의 파일이
+          종류별 폴더에 흩어지고, FSD는 한 슬라이스에 모인다. 위 뷰어에서 &quot;장바구니 담기 수정&quot;과
+          &quot;지우기&quot;를 눌렀을 때 건드릴 곳이 달라지는 것이 이 차이다.
+        </p>
+        <CodeBlock title="장바구니 담기 기능의 위치 비교 (예시)">{`
+// 타입 기준: 기능의 파일이 종류별 폴더에 흩어진다
+components/AddToCartButton.tsx // [!code --]
+hooks/useAddToCart.ts // [!code --]
+api/cart.ts // [!code --]
+utils/cartLimit.ts // [!code --]
+
+// FSD: 기능의 UI · 상태 · API가 한 슬라이스에 모이고, 바깥에는 index.ts만 열린다
+features/add-to-cart/ui/add-to-cart-button.tsx // [!code ++]
+features/add-to-cart/model/use-add-to-cart.ts // [!code ++]
+features/add-to-cart/api/add-item.ts // [!code ++]
+features/add-to-cart/index.ts // [!code ++]
+`}</CodeBlock>
+        <p>
+          <strong>얻은 것.</strong> 기능을 고치거나 지울 때 한 폴더에서 끝나고, 레이어 규칙과 공개 API 덕분에 아래
+          레이어가 위 레이어를 부르거나 슬라이스 내부 파일을 직접 가져오는 import가 생기지 않는다.
+        </p>
+        <p>
+          <strong>치른 대가.</strong> 슬라이스마다 <code>index.ts</code>가 필요해 파일과 폴더 깊이가 늘고, 규칙을
+          지키게 하려면 린터가 필요하다. 자세한 내용은 아래 &quot;개선되지 않은 것&quot;에 적었다.
         </p>
         <Callout title="개선되지 않은 것">
           <ul className="list-disc space-y-1 pl-5">
@@ -209,7 +218,7 @@ export default [
               깊어진다.
             </li>
             <li>
-              <strong>위 수치는 이 예제의 시나리오에 한정된다.</strong> 기능이 entities 데이터 구조까지 바꾸면 그
+              <strong>이 이득은 기능이 한 슬라이스에 머무를 때에 한정된다.</strong> 기능이 entities 데이터 구조까지 바꾸면 그
               슬라이스도 함께 고쳐야 한다.
             </li>
             <li>

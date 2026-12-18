@@ -2,22 +2,13 @@ import Link from "next/link";
 import {
   Callout,
   CodeBlock,
-  MetricTable,
   PostFooter,
   PostHeader,
   Section,
-  type Metric,
 } from "@/components/post";
-import { MEASURED, METRIC } from "./_components/metrics";
 import { ScenarioDemo } from "./_components/live-demo";
 import { PreviewGallery } from "./_components/preview-gallery";
 import { StructureDiagram } from "./_components/structure-diagram";
-
-const metrics: Metric[] = [
-  { ...METRIC.previewable, before: MEASURED.previewable.bad, after: MEASURED.previewable.good, change: MEASURED.previewable.change },
-  { ...METRIC.fakeCalls, before: MEASURED.fakeCalls.bad, after: MEASURED.fakeCalls.good, change: MEASURED.fakeCalls.change },
-  { ...METRIC.files, before: MEASURED.files.bad, after: MEASURED.files.good, change: MEASURED.files.change },
-];
 
 const thead = "border-b border-neutral-300 text-xs text-neutral-500 dark:border-neutral-700";
 const tbody = "divide-y divide-neutral-200 dark:divide-neutral-800";
@@ -160,17 +151,32 @@ export function TeamMemberFilter({ members }: { members: Member[] }) {
         </Callout>
       </Section>
 
-      <Section label="성과" title="미리볼 수 있는 상태가 늘고 호출은 사라졌다">
-        <MetricTable metrics={metrics} beforeLabel="직접 fetch" afterLabel="props로 렌더" />
-        <p className="text-xs text-neutral-500">
-          측정 환경: macOS(Apple Silicon) · Chrome(headless) · 프로덕션 빌드 · 위 갤러리에서 두 탭 각각 호출 수를
-          0으로 초기화한 뒤 네 상태를 모두 띄우고 5회 반복한 중앙값. 파일 수는 예제 코드에서 센 값.
+      <Section label="비교" title="어떤 화면 상태든 값만 넘기면 바로 띄울 수 있다">
+        <p>
+          같은 팀원 목록의 에러 화면을 확인하려는 코드를 나란히 놓았다. 직접 fetch하는 컴포넌트는 서버를 실패시켜야
+          하고, props로 받는 화면은 값을 넘기면 끝난다. 갤러리에서 보았듯 앞쪽은 상태 네 개를 보려면 가짜 호출이
+          네 번 일어나고, 뒤쪽은 호출 없이 네 상태가 한꺼번에 그려진다.
+        </p>
+        <CodeBlock title="에러 화면을 미리 보는 코드 비교 (예시)">{`
+// 직접 fetch: 에러 화면은 호출이 실패해야만 나온다
+<BadTeamList /> // [!code --]
+
+// props로 렌더: 상태를 값으로 넘기면 호출 없이 바로 그려진다
+<TeamMemberList status="error" members={[]} filter="all" onFilterChange={noop} onRetry={noop} /> // [!code ++]
+`}</CodeBlock>
+        <p>
+          <strong>얻은 것.</strong> 로딩·빈 목록·에러·정상 네 화면을 네트워크 없이 띄울 수 있어 상태별 미리보기,
+          Storybook, 화면 단위 테스트가 쉬워진다.
+        </p>
+        <p>
+          <strong>치른 대가.</strong> 하나였던 컴포넌트가 훅과 화면 둘로 나뉘고, 화면은 props를 여럿 받는다. 아래
+          &quot;개선되지 않은 것&quot;에 적은 것처럼 상태가 단순한 작은 컴포넌트에서는 이 대가가 이득보다 크다.
         </p>
         <Callout title="개선되지 않은 것">
           <ul className="list-disc space-y-1 pl-5">
             <li>
-              <strong>파일과 props가 늘었다.</strong> 하나였던 컴포넌트가 훅과 화면 둘로 나뉘었고 화면은 props
-              5개를 받는다. 이 비용은 줄지 않는다.
+              <strong>파일과 props가 늘었다.</strong> 하나였던 컴포넌트가 훅과 화면 둘로 나뉘었고 화면은 props를
+              여럿 받는다. 이 비용은 줄지 않는다.
             </li>
             <li>
               <strong>실제 동작이 더 안전해진 것은 아니다.</strong> 같은 요청, 같은 렌더가 일어난다. 좋아진 것은

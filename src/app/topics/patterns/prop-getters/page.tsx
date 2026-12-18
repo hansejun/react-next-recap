@@ -2,32 +2,15 @@ import Link from "next/link";
 import {
   Callout,
   CodeBlock,
-  MetricTable,
+  MeasureNote,
+  OutcomeTable,
   PostFooter,
   PostHeader,
   Section,
-  type Metric,
 } from "@/components/post";
 import { Term } from "@/components/term";
 import { FaqDemo } from "./_components/faq-demo";
-import { MEASURED, METRIC } from "./_components/metrics";
 import { PropGettersDiagram } from "./_components/prop-getters-diagram";
-
-const KEYS = ["opened", "logs", "missingAria"] as const;
-const { plain, collection, getter } = MEASURED;
-
-const fromPlain: Metric[] = KEYS.map((k) => ({
-  ...METRIC[k],
-  before: plain[k],
-  after: getter[k],
-  change: ({ opened: "-", logs: "-", missingAria: "-100%" } as const)[k],
-}));
-const fromCollection: Metric[] = KEYS.map((k) => ({
-  ...METRIC[k],
-  before: collection[k],
-  after: getter[k],
-  change: ({ opened: "+3개", logs: "-", missingAria: "-" } as const)[k],
-}));
 
 const thead = "border-b border-neutral-300 text-xs text-neutral-500 dark:border-neutral-700";
 const tbody = "divide-y divide-neutral-200 dark:divide-neutral-800";
@@ -175,15 +158,33 @@ function getTogglerProps({ onClick, ref, ...rest }: TogglerProps = {}) {
         </p>
       </Section>
 
-      <Section label="성과" title="토글 3/3, 로그 3/3, 누락 aria 0">
-        <p>상태만 돌려주는 훅과 비교한 결과다.</p>
-        <MetricTable metrics={fromPlain} beforeLabel="useToggle" afterLabel="Prop Getter" />
-        <p>Props Collection과 비교한 결과다.</p>
-        <MetricTable metrics={fromCollection} beforeLabel="Props Collection" afterLabel="Prop Getter" />
-        <p className="text-xs text-neutral-500">
-          측정 환경: macOS(Apple Silicon) · Chrome(headless) · 프로덕션 빌드 · 변형마다 FAQ 3개를 위에서부터 한 번씩
-          클릭하고 400ms 뒤 측정 · 5회 중앙값
+      <Section label="성과" title="세 방식 중 Prop Getter만 토글과 접근성 속성이 함께 살아 있다">
+        <p>
+          세 가지 구현에서 같은 FAQ 세 항목을 위에서부터 한 번씩 눌러 패널이 열리는지, 클릭 분석 로그가 남는지,
+          토글 버튼에 aria 속성이 붙어 있는지 확인했다.
         </p>
+        <OutcomeTable
+          columns={["useToggle", "Props Collection", "Prop Getter"]}
+          rows={[
+            {
+              action: "세 항목을 차례로 누른다",
+              results: [
+                "세 패널이 모두 열리고 분석 로그도 남는다",
+                "분석 로그는 남지만 내부 토글이 사라져 패널이 하나도 열리지 않는다",
+                "세 패널이 모두 열리고 분석 로그도 남는다",
+              ],
+            },
+            {
+              action: "토글 버튼의 aria-expanded, aria-controls를 본다",
+              results: [
+                "사용처가 직접 붙이므로 항목에 따라 빠져 있어도 오류가 나지 않는다",
+                "묶음이 붙여 주므로 빠지지 않는다",
+                "getter가 붙여 주므로 빠지지 않는다",
+              ],
+            },
+          ]}
+        />
+        <MeasureNote />
         <Callout title="개선되지 않은 것">
           <ul className="list-disc space-y-1 pl-5">
             <li>
