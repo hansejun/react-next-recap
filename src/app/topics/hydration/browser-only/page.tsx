@@ -1,30 +1,13 @@
 import Link from "next/link";
-import { Callout, CodeBlock, MetricTable, PostFooter, PostHeader, Section, type Metric, SubSection } from "@/components/post";
+import { Callout, CodeBlock, MeasureNote, OutcomeTable, PostFooter, PostHeader, Section, SubSection } from "@/components/post";
 import { Term } from "@/components/term";
-import { METRIC as SHARED } from "../_components/metric-definitions";
 import { DemoFrame } from "../_components/demo-frame";
 import { FlashTimeline } from "./_components/flash-timeline";
-import { CHANGE, MEASURED, MEASURE_ENV, METRIC } from "./_components/metrics";
-
-const { bad, effect, good, suspense, viewportBad, viewportGood } = MEASURED;
-
-const metrics: Metric[] = [
-  { ...SHARED.hydrationErrors, before: bad.hydrationErrors, after: good.hydrationErrors, change: CHANGE.hydrationErrors },
-  { ...SHARED.discardedNodes, before: bad.discardedNodes, after: good.discardedNodes, change: CHANGE.discardedNodes },
-  { ...METRIC.flash, before: bad.flash, after: good.flash, change: CHANGE.flash },
-  { ...METRIC.commits, before: bad.commits, after: good.commits, change: CHANGE.commits },
-];
+import { METRIC } from "./_components/metrics";
 
 const themeExtra = [
   { stat: "flash", ...METRIC.flash },
   { stat: "commits", ...METRIC.commits },
-];
-
-const variants = [
-  { name: "렌더 중 읽기", ...bad },
-  { name: "useEffect로 옮기기", ...effect },
-  { name: "인라인 스크립트", ...good },
-  { name: "use(browser())", ...suspense },
 ];
 
 export default function BrowserOnlyPage() {
@@ -33,7 +16,7 @@ export default function BrowserOnlyPage() {
       <PostHeader
         eyebrow="Hydration · 09.2"
         title="브라우저에만 있는 값: typeof window와 localStorage"
-        summary={`서버에는 window도 localStorage도 없다. 렌더 중에 이 값을 읽으면 서버는 기본값으로, 브라우저는 실제 값으로 그려 불일치가 생긴다. 저장된 테마를 렌더 중에 읽던 카드는 하이드레이션 오류 ${bad.hydrationErrors}, 테마 깜빡임 ${bad.flash}였고, 인라인 스크립트로 바꾸자 오류 ${good.hydrationErrors}, 깜빡임 ${good.flash}가 되었다.`}
+        summary={`서버에는 window도 localStorage도 없다. 렌더 중에 이 값을 읽으면 서버는 기본값으로, 브라우저는 실제 값으로 그려 불일치가 생긴다. 저장된 테마를 렌더 중에 읽던 카드는 하이드레이션 오류가 났고 다크 테마를 저장해 둔 사용자에게 라이트 테마가 먼저 보였다. 인라인 스크립트로 바꾸자 오류도 깜빡임도 사라졌다.`}
       />
 
       <Section label="문제" title="저장된 다크 테마가 서버 HTML과 어긋난다">
@@ -287,59 +270,36 @@ export function ThemeCardBrowserOnly() {
       </Section>
 
       <Section label="성과" title="오류와 깜빡임이 함께 사라졌다">
-        <MetricTable metrics={metrics} beforeLabel="렌더 중 읽기" afterLabel="인라인 스크립트" />
-        <p className="text-xs text-neutral-500">
-          측정 환경: {MEASURE_ENV} · 서버는 항상 라이트 테마로 렌더 · 깜빡임은 첫 페인트 시각부터 카드의 data-theme이
-          저장된 값과 같아진 시각까지.
-        </p>
-        <p>접근별로 나란히 보면 오류 수와 사용자가 보는 화면이 서로 다른 지표라는 점이 드러난다.</p>
-        <div className="overflow-x-auto">
-          <table className="w-full text-left text-sm">
-            <thead className="border-b border-neutral-300 text-xs text-neutral-500 dark:border-neutral-700">
-              <tr>
-                <th className="py-2 pr-4 font-medium">방법</th>
-                <th className="py-2 pr-4 text-right font-medium">{SHARED.hydrationErrors.name}</th>
-                <th className="py-2 pr-4 text-right font-medium">{SHARED.discardedNodes.name}</th>
-                <th className="py-2 pr-4 text-right font-medium">{METRIC.flash.name}</th>
-                <th className="py-2 text-right font-medium">{METRIC.commits.name}</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-neutral-200 dark:divide-neutral-800">
-              {variants.map((v) => (
-                <tr key={v.name}>
-                  <td className="py-3 pr-4 font-medium text-foreground">{v.name}</td>
-                  <td className="py-3 pr-4 text-right font-mono tabular-nums">{v.hydrationErrors}</td>
-                  <td className="py-3 pr-4 text-right font-mono tabular-nums">{v.discardedNodes}</td>
-                  <td className="py-3 pr-4 text-right font-mono tabular-nums">{v.flash}</td>
-                  <td className="py-3 text-right font-mono tabular-nums">{v.commits}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+        <p>서버는 항상 라이트 테마로 렌더하고 브라우저에는 다크 테마가 저장된 상태에서 느린 네트워크로 카드를 열고, 하이드레이션 오류가 났는지와 첫 페인트 뒤 라이트 테마가 얼마나 보였는지를 봤다.</p>
+        <OutcomeTable
+          columns={["렌더 중 읽기", "useEffect로 옮기기", "인라인 스크립트", "use(browser())"]}
+          rows={[
+            {
+              action: "저장된 다크 테마로 카드를 연다",
+              results: [
+                "하이드레이션 오류가 나고, 테마와 상관없는 영역까지 서버 HTML이 버려진 뒤 다시 그려진다",
+                "오류 없이 넘어간다",
+                "오류 없이 서버 HTML이 그대로 쓰인다",
+                "오류 없이 넘어간다. fallback이 실제 카드로 교체된다",
+              ],
+            },
+            {
+              action: "화면의 테마를 본다",
+              results: [
+                "라이트 테마가 약 0.7초 보이다가 다크로 바뀐다",
+                "라이트 테마가 약 0.7초 보이다가 다크로 바뀐다",
+                "처음 보이는 화면부터 다크다. 깜빡임이 없다",
+                "fallback이 약 0.7초 보이다가 다크 카드로 바뀐다",
+              ],
+            },
+          ]}
+        />
+        <MeasureNote />
         <p>
-          화면 크기·온라인 여부 데모(viewport)는 렌더 중 읽기에서 오류 {viewportBad.hydrationErrors}, 버려진 서버 요소{" "}
-          {viewportBad.discardedNodes}였고, <code>useSyncExternalStore</code>에서는 오류 {viewportGood.hydrationErrors}, 버려진
-          요소 {viewportGood.discardedNodes}였다.
+          <code>useEffect</code>와 <code>use(browser())</code>는 불일치만 없앨 뿐 깜빡임은 그대로이므로, 오류가 사라졌다고
+          화면까지 맞아진 것은 아니다. 화면 크기·온라인 여부는 렌더 중에 읽으면 오류가 났고{" "}
+          <code>useSyncExternalStore</code>로 읽으면 나지 않았다.
         </p>
-        <ul className="list-disc space-y-1 pl-5">
-          <li>
-            <strong>useEffect로 옮기기는 오류만 없앴다</strong>: 오류는 {effect.hydrationErrors}이지만 깜빡임이{" "}
-            {effect.flash}로 남고 카드가 한 번 더 커밋된다({effect.commits}).
-          </li>
-          <li>
-            <strong>렌더 중 읽기는 서버 HTML까지 버린다</strong>: 버려진 서버 요소 {bad.discardedNodes}에는 테마와 상관없는 영역이
-            포함된다. 카드 커밋은 {bad.commits}로 effect({effect.commits})보다 적다. 복구 렌더가 서버 HTML을 버리고 처음부터
-            한 번에 그리기 때문이다. 커밋 수는 적어도 서버 HTML 전체를 다시 만든 비용이고, 깜빡임은 {bad.flash}로
-            effect({effect.flash})와 비슷하다.
-          </li>
-          <li>
-            <strong>use(browser())의 버려진 서버 요소 {suspense.discardedNodes}는 오류가 아니다</strong>: 오류는{" "}
-            {suspense.hydrationErrors}이다. 서버 HTML의 fallback이 실제 카드로 교체되면서 측정 영역 안의 요소가 DOM에서
-            제거된 것을 센 값이다. 깜빡임 {suspense.flash}는 fallback이 보인 시간이라 effect와 비슷하다. 이 방법의 목적은
-            깜빡임 제거가 아니라 불일치 제거다.
-          </li>
-        </ul>
         <Callout title="개선되지 않은 것">
           <ul className="list-disc space-y-1 pl-5">
             <li>
@@ -348,7 +308,7 @@ export function ThemeCardBrowserOnly() {
               낫다.
             </li>
             <li>
-              <code>use(browser())</code>는 깜빡임({suspense.flash})을 없애지 못하고 fallback을 먼저 보여 준다. 해당 영역은 서버 HTML에 없으므로 검색
+              <code>use(browser())</code>는 깜빡임을 없애지 못하고 fallback을 먼저 보여 준다. 해당 영역은 서버 HTML에 없으므로 검색
               노출이 필요한 내용에는 쓰지 않는다.
             </li>
             <li>

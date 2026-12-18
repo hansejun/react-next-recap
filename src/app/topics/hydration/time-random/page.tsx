@@ -1,9 +1,8 @@
 import Link from "next/link";
-import { Callout, CodeBlock, MetricTable, PostFooter, PostHeader, Section, SubSection } from "@/components/post";
+import { Callout, CodeBlock, MeasureNote, OutcomeTable, PostFooter, PostHeader, Section, SubSection } from "@/components/post";
 import { Term } from "@/components/term";
 import { DemoFrame } from "../_components/demo-frame";
-import { METRIC as SHARED } from "../_components/metric-definitions";
-import { MEASURE_ENV, MEASURED, METRIC, mainMetrics, randomMetrics } from "./_components/metrics";
+import { METRIC } from "./_components/metrics";
 import { SameInputDiagram } from "./_components/same-input-diagram";
 
 const WRONG_EXTRA = [{ stat: "wrong", name: METRIC.wrongShown.name, description: METRIC.wrongShown.description }];
@@ -18,7 +17,7 @@ export default function TimeRandomPage() {
       <PostHeader
         eyebrow="Hydration · 09.1"
         title="시간·난수·로케일: 서버와 브라우저가 다른 값을 계산한다"
-        summary={`같은 코드가 서버와 브라우저에서 각자의 시계, 시간대, 로케일로 실행되면 다른 문자열이 나온다. 작성 시각 하나가 하이드레이션 오류 ${MEASURED.bad.errors}과 버려진 서버 요소 ${MEASURED.bad.discardedNodes}를 만들었다. 시각을 prop으로 받고 로케일·시간대를 명시하거나 인라인 스크립트로 맞추면 둘 다 ${MEASURED.prop.errors}, ${MEASURED.prop.discardedNodes}이 된다.`}
+        summary={`같은 코드가 서버와 브라우저에서 각자의 시계, 시간대, 로케일로 실행되면 다른 문자열이 나온다. 작성 시각 하나가 하이드레이션 오류를 내고 서버 요소를 버리게 했다. 시각을 prop으로 받고 로케일·시간대를 명시하거나 인라인 스크립트로 맞추면 둘 다 사라진다.`}
       />
 
       <Section label="문제" title="서버는 UTC, 브라우저는 서울이다">
@@ -245,45 +244,35 @@ export function PostedAtBrowser({ iso }: { iso: string }) {
         </SubSection>
       </Section>
 
-      <Section label="성과" title="오류와 버려진 서버 HTML이 사라지고, 잘못된 시각이 보이던 시간도 없어진다">
-        <p>{MEASURE_ENV}</p>
-        <MetricTable metrics={mainMetrics} beforeLabel="개선 전" afterLabel="1. prop + 옵션" />
-        <p>방법별로 비교한 값이다. 2번의 버려진 서버 요소는 오류로 인한 복구가 아니라, fallback(UTC 라벨)이 실제 값으로 바뀌며 측정 영역 안 요소가 제거된 것이다(오류는 0건). 이때 &quot;내 시간대가 아닌 시각이 보인 시간&quot;은 fallback이 화면에 머문 시간이다. 오류·버려진 요소는 {SHARED.hydrationErrors.name}, {SHARED.discardedNodes.name} 지표와 같다.</p>
-        <div className="overflow-x-auto">
-          <table className="w-full min-w-[520px] text-left text-sm">
-            <thead className="border-b border-neutral-300 text-xs text-neutral-500 dark:border-neutral-700">
-              <tr>
-                <th className="py-2 pr-4 font-medium">지표</th>
-                <th className="py-2 pr-4 text-right font-medium">개선 전</th>
-                <th className="py-2 pr-4 text-right font-medium">1. prop</th>
-                <th className="py-2 pr-4 text-right font-medium">2. browser()</th>
-                <th className="py-2 text-right font-medium">3. 스크립트</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-neutral-200 font-mono tabular-nums dark:divide-neutral-800">
-              {(
-                [
-                  [SHARED.hydrationErrors.name, "errors"],
-                  [SHARED.discardedNodes.name, "discardedNodes"],
-                  [METRIC.wrongShown.name, "wrongMs"],
-                ] as const
-              ).map(([name, key]) => (
-                <tr key={key}>
-                  <td className="py-2 pr-4 font-sans">{name}</td>
-                  <td className="py-2 pr-4 text-right">{MEASURED.bad[key]}</td>
-                  <td className="py-2 pr-4 text-right">{MEASURED.prop[key]}</td>
-                  <td className="py-2 pr-4 text-right">{MEASURED.browser[key]}</td>
-                  <td className="py-2 text-right">{MEASURED.script[key]}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-        <p>난수 사례다. 불일치 오류는 두 쪽 모두 나지 않는다. 차이는 서버가 보낸 HTML에 배너가 있느냐다(클라이언트에서 뽑으면 fallback만 있고 배너는 브라우저가 처음 그린다).</p>
-        <MetricTable metrics={randomMetrics} beforeLabel="클라이언트에서 뽑기" afterLabel="서버에서 뽑기" />
+      <Section label="성과" title="오류가 사라지고, 방법에 따라 잘못된 시각이 보이던 순간도 사라진다">
+        <p>서버는 UTC, 브라우저는 서울 시간대인 상태에서 느린 네트워크로 작성 시각이 있는 페이지를 열고, 하이드레이션 오류가 났는지와 화면에 어떤 시각이 얼마나 머물렀는지를 봤다.</p>
+        <OutcomeTable
+          columns={["개선 전", "1. prop + 명시적 옵션", "2. browser() + Suspense", "3. 인라인 스크립트"]}
+          rows={[
+            {
+              action: "페이지를 연다",
+              results: [
+                "하이드레이션 오류가 나고 서버가 보낸 요소가 버려진다",
+                "오류 없이 서버 HTML이 그대로 쓰인다",
+                "오류 없이 넘어간다. 시각 글자가 들어갈 영역만 다시 그려진다",
+                "오류 없이 서버 HTML이 그대로 쓰인다",
+              ],
+            },
+            {
+              action: "작성 시각을 본다",
+              results: [
+                "서버(UTC) 기준 시각이 약 0.8초 보이다가 내 시간대의 시각으로 바뀐다",
+                "처음 보이는 화면부터 명시한 시간대의 시각이다. 바뀌는 순간이 없다",
+                "fallback 글자가 약 0.8초 보이다가 내 시간대의 시각으로 바뀐다",
+                "처음 보이는 화면부터 내 시간대의 시각이다. 바뀌는 순간이 없다",
+              ],
+            },
+          ]}
+        />
+        <MeasureNote />
+        <p>난수 사례는 오류가 아니라 서버 HTML의 내용이 달랐다. 클라이언트에서 뽑으면 서버 HTML에는 fallback만 있고 배너는 브라우저가 처음 그린다. 서버에서 한 번 뽑아 내려 주면 배너가 서버 HTML에 처음부터 들어 있다. 두 경우 모두 하이드레이션 오류는 나지 않았다.</p>
         <Callout title="개선되지 않은 것">
-          1번은 사용자의 시간대를 반영하지 못한다. 서울 시간대로 고정한 값이 다른 나라 사용자에게도 같게 보인다(이
-          측정이 {MEASURED.prop.wrongMs}인 것은 측정 브라우저가 서울이기 때문이다). 2번은 fallback이 잠깐 보이고 크롤러는 fallback만 본다. 3번은
+          1번은 사용자의 시간대를 반영하지 못한다. 서울 시간대로 고정한 값이 다른 나라 사용자에게도 같게 보인다(측정에서 바뀌는 순간이 없던 것은 측정 브라우저가 서울이기 때문이다). 2번은 fallback이 잠깐 보이고 크롤러는 fallback만 본다. 3번은
           서버 값이 HTML에 남지만 값 자체는 서버 시간대 기준이고, 스크립트와 억제 속성을 유지해야 한다. 또 &quot;3분 전&quot; 같은
           상대 시간은 시간이 흐르므로 처음 값을 맞추더라도 이후 갱신은 별도로 관리해야 한다.
         </Callout>

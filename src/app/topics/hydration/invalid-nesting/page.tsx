@@ -1,24 +1,8 @@
 import Link from "next/link";
-import { Callout, CodeBlock, MetricTable, PostFooter, PostHeader, Section, type Metric } from "@/components/post";
-import { Term } from "@/components/term";
+import { Callout, CodeBlock, MeasureNote, OutcomeTable, PostFooter, PostHeader, Section } from "@/components/post";
 import { DemoFrame } from "../_components/demo-frame";
-import { METRIC as SHARED } from "../_components/metric-definitions";
-import { MEASURED, METRIC } from "./_components/metrics";
+import { METRIC } from "./_components/metrics";
 import { ParserDiagram } from "./_components/parser-diagram";
-
-const { card, table, listDiv } = MEASURED;
-
-const cardMetrics: Metric[] = [
-  { ...SHARED.hydrationErrors, before: card.before.hydrationErrors, after: card.after.hydrationErrors, change: card.change.hydrationErrors },
-  { ...SHARED.discardedNodes, before: card.before.discardedNodes, after: card.after.discardedNodes, change: card.change.discardedNodes },
-  { ...METRIC.reshaped, before: card.before.reshaped, after: card.after.reshaped, change: card.change.reshaped },
-];
-
-const tableMetrics: Metric[] = [
-  { ...SHARED.hydrationErrors, before: table.before.hydrationErrors, after: table.after.hydrationErrors, change: table.change.hydrationErrors },
-  { ...SHARED.discardedNodes, before: table.before.discardedNodes, after: table.after.discardedNodes, change: table.change.discardedNodes },
-  { ...METRIC.reshaped, before: table.before.reshaped, after: table.after.reshaped, change: table.change.reshaped },
-];
 
 const EXTRA = [{ stat: "reshaped", ...METRIC.reshaped }];
 
@@ -28,7 +12,7 @@ export default function InvalidNestingPage() {
       <PostHeader
         eyebrow="Hydration · 09.3"
         title="잘못된 HTML 중첩: 브라우저 파서가 바꿔 놓은 DOM"
-        summary={`JSX는 어떤 중첩이든 받아 주지만 브라우저의 HTML 파서는 규칙에 어긋난 중첩을 조용히 고친다. 서버가 보낸 문자열이 React의 트리와 다른 DOM이 되면 하이드레이션 오류 ${card.before.hydrationErrors}과 서버 요소 ${card.before.discardedNodes} 폐기가 일어나고, 중첩을 올바르게 고치면 둘 다 ${card.after.hydrationErrors}, ${card.after.discardedNodes}가 된다.`}
+        summary="JSX는 어떤 중첩이든 받아 주지만 브라우저의 HTML 파서는 규칙에 어긋난 중첩을 조용히 고친다. 서버가 보낸 문자열이 React의 트리와 다른 DOM이 되면 하이드레이션 오류가 나고 서버 HTML이 버려지며, 중첩을 올바르게 고치면 둘 다 일어나지 않는다."
       />
 
       <Section label="문제" title="p 안의 div, a 안의 a: 서버 HTML이 파싱되면서 달라진다">
@@ -221,19 +205,30 @@ export default function InvalidNestingPage() {
         </Callout>
       </Section>
 
-      <Section label="성과" title="하이드레이션 오류와 폐기된 서버 요소를 0으로, 파서가 바꾼 요소를 0으로">
-        <MetricTable metrics={cardMetrics} beforeLabel="잘못된 중첩" afterLabel="올바른 중첩" />
-        <p className="text-xs text-neutral-500">
-          측정 환경: 프로덕션 빌드(서버 TZ=UTC), Playwright Chromium, 데모 페이지를 5번 열어 networkidle 후 1초 대기한
-          중앙값. 구조가 달라진 요소는 하이드레이션 전에 인라인 스크립트로 센다. bad 카드의 2는 배지 div와 판매자 a다(
-          <Term description={METRIC.reshaped.description}>{METRIC.reshaped.name}</Term>).
-        </p>
-        <p>같은 측정을 tbody 없는 표와 있는 표, ul 안의 div에 했다.</p>
-        <MetricTable metrics={tableMetrics} beforeLabel="tbody 생략" afterLabel="tbody 명시" />
-        <p className="text-xs text-neutral-500">
-          ul 안의 div는 하이드레이션 오류 {listDiv.hydrationErrors}, 버려진 서버 요소 {listDiv.discardedNodes}, 구조가
-          달라진 요소 {listDiv.reshaped}였다. 파서가 고치지 않으면 하이드레이션은 통과한다.
-        </p>
+      <Section label="성과" title="올바르게 중첩하면 오류도 버려지는 서버 HTML도 없었다">
+        <p>상품 카드와 표를 각각 고치기 전과 후로 열어, 하이드레이션 오류가 났는지와 서버 HTML이 버려졌는지를 확인했다. <code>ul</code> 안의 <code>div</code>는 파서가 고치지 않아 처음부터 오류가 나지 않았다.</p>
+        <OutcomeTable
+          columns={["잘못된 중첩", "올바른 중첩"]}
+          rows={[
+            {
+              action: "상품 카드를 연다",
+              results: [
+                "하이드레이션 오류가 나고 서버가 보낸 요소가 버려지고 클라이언트에서 다시 그려진다",
+                "오류 없이 서버 HTML이 그대로 쓰인다",
+              ],
+            },
+            {
+              action: <>tbody 없는 표를 연다</>,
+              results: [
+                "하이드레이션 오류가 나고 서버가 보낸 요소가 버려지고 클라이언트에서 다시 그려진다",
+                <>
+                  <code>{"<tbody>"}</code>를 명시하면 오류 없이 서버 HTML이 그대로 쓰인다
+                </>,
+              ],
+            },
+          ]}
+        />
+        <MeasureNote />
         <Callout title="개선되지 않은 것">
           <ul className="list-disc space-y-1 pl-5">
             <li>

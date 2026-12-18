@@ -1,25 +1,8 @@
 import Link from "next/link";
-import { Callout, CodeBlock, MetricTable, PostFooter, PostHeader, Section, type Metric, SubSection } from "@/components/post";
+import { Callout, CodeBlock, MeasureNote, OutcomeTable, PostFooter, PostHeader, Section, SubSection } from "@/components/post";
 import { Term } from "@/components/term";
 import { DemoFrame } from "../_components/demo-frame";
-import { METRIC as SHARED } from "../_components/metric-definitions";
-import { MEASURED, METRIC } from "./_components/metrics";
-
-const { bad, boundary, fixed, change } = MEASURED;
-
-const boundaryMetrics: Metric[] = [
-  { ...SHARED.hydrationErrors, before: bad.hydrationErrors, after: boundary.hydrationErrors },
-  { ...SHARED.discardedNodes, before: bad.discardedNodes, after: boundary.discardedNodes, change: change.discardedNodes },
-  { ...METRIC.lostChars, before: bad.lostChars, after: boundary.lostChars, change: change.lostChars },
-  { ...METRIC.longTask, before: bad.longTask, after: boundary.longTask, change: change.longTask },
-];
-
-const fixedMetrics: Metric[] = [
-  { ...SHARED.hydrationErrors, before: bad.hydrationErrors, after: fixed.hydrationErrors },
-  { ...SHARED.discardedNodes, before: bad.discardedNodes, after: fixed.discardedNodes },
-  { ...METRIC.lostChars, before: bad.lostChars, after: fixed.lostChars },
-  { ...METRIC.longTask, before: bad.longTask, after: fixed.longTask },
-];
+import { METRIC } from "./_components/metrics";
 
 export default function BlastRadiusPage() {
   return (
@@ -27,7 +10,7 @@ export default function BlastRadiusPage() {
       <PostHeader
         eyebrow="Hydration · 09.6"
         title="불일치의 비용: 작은 차이가 페이지 전체를 다시 그린다"
-        summary={`헤더 구석의 글자 하나만 달라도 React는 그 글자만 고치지 않고 가장 가까운 Suspense 경계(없으면 페이지 전체)의 서버 HTML을 버리고 처음부터 다시 그린다. 불일치를 Suspense로 격리하면 버려진 서버 요소가 ${bad.discardedNodes}에서 ${boundary.discardedNodes}로, 사라진 입력 글자가 ${bad.lostChars}에서 ${boundary.lostChars}로 줄고, 불일치를 없애면 오류 자체가 사라진다. 다만 가장 긴 작업은 줄지 않는다.`}
+        summary={`헤더 구석의 글자 하나만 달라도 React는 그 글자만 고치지 않고 가장 가까운 Suspense 경계(없으면 페이지 전체)의 서버 HTML을 버리고 처음부터 다시 그린다. 불일치를 Suspense로 격리하면 버려지는 서버 HTML이 페이지 전체에서 그 요소 하나로, 사라지던 입력 글자가 0으로 줄고, 불일치를 없애면 오류 자체가 사라진다. 다만 가장 긴 작업은 줄지 않는다.`}
       />
 
       <Section label="문제" title="글자 하나가 입력창과 긴 목록까지 지운다">
@@ -37,7 +20,7 @@ export default function BlastRadiusPage() {
             09.2 브라우저에만 있는 값
           </Link>
           에서 다룬다), 그 아래에 입력창과 600행짜리 목록이 있다. 이 글자는 입력창과 아무 관계가 없다. 그런데 느린
-          기기에서 페이지가 보이자마자 입력창에 글자를 치면 하이드레이션이 끝난 뒤 입력창이 비어 있다(측정에서는 친 12글자가 모두 사라졌다).
+          기기에서 페이지가 보이자마자 입력창에 글자를 치면 하이드레이션이 끝난 뒤 입력창이 비어 있다(측정에서는 친 글자가 모두 사라졌다).
         </p>
         <CodeBlock title="demo/hydration/blast-radius/_components/badges.tsx">{`
 export function MismatchBadge() {
@@ -249,27 +232,36 @@ window.addEventListener("error", (event) => {
       </Section>
 
       <Section label="성과" title="피해 범위를 줄이고, 불일치를 없애면 비용이 사라진다">
-        <p>같은 페이지에서 불일치를 Suspense로 격리했을 때와 불일치를 없앴을 때를 경계 없는 기준과 비교했다.</p>
-        <SubSection title="경계 없음 → 불일치만 Suspense로 격리">
-          <MetricTable metrics={boundaryMetrics} beforeLabel="경계 없음" afterLabel="Suspense 격리" />
-        </SubSection>
-        <SubSection title="경계 없음 → 불일치 제거">
-          <MetricTable metrics={fixedMetrics} beforeLabel="경계 없음" afterLabel="불일치 제거" />
-          <p className="text-xs text-neutral-500">
-            측정 환경: 프로덕션 빌드, Chromium(Playwright), CPU 4배 감속 · 지연 150ms/1.6Mbps 네트워크 · 600행 목록(행당
-            계산 포함) · 페이지가 보이자마자(domcontentloaded) 입력창에 12글자를 60ms 간격으로 입력 · 각 variant 5회 중앙값
-          </p>
-          <Callout title="개선되지 않은 것">
-            <ul className="list-disc space-y-1 pl-5">
-              <li>최장 Long Task는 거의 줄지 않았다({change.longTask}). 이 목록은 하이드레이션 자체가 1.1초 가까이 걸려서, 서버 HTML을 버리고 다시 그리는 비용이 최장 값에 드러나지 않았다. 불일치를 없애도(불일치 제거) 같은 값이다. 이 글의 개선은 &quot;작업이 짧아졌다&quot;가 아니라 &quot;입력과 상태를 잃지 않는다&quot;이고, 목록 하이드레이션이 무거운 문제는 06.2의 경계 분할이 따로 해결한다.</li>
-              <li>경계로 격리해도 하이드레이션 오류는 1건 그대로 보고된다. 줄어든 것은 피해 범위뿐이고, 격리한 부분은 여전히
-                서버 HTML 없이 다시 그려져 깜빡일 수 있다.</li>
-              <li>경계 안에 입력창이 들어 있으면 그 입력창은 똑같이 비워진다. 경계는 &quot;불일치와 가까운 최소 단위&quot;로 좁게 잡아야 한다.</li>
-              <li>하이드레이션이 오래 걸려서 생기는 입력 유실은 불일치와 별개로 남는다. 입력창이 하이드레이션되기 전에
-                친 글자는 React가 모르는 값이라, 불일치가 없어도 상태와 어긋날 수 있다.</li>
-            </ul>
-          </Callout>
-        </SubSection>
+        <p>같은 페이지(600행 목록)를 느린 네트워크와 CPU 4배 감속에서 열고, 페이지가 보이자마자 입력창에 12글자를 쳐서 하이드레이션이 끝난 뒤 얼마나 남았는지 확인했다.</p>
+        <OutcomeTable
+          actionLabel="상황"
+          columns={["경계 없음", "Suspense 격리", "불일치 제거"]}
+          rows={[
+            {
+              action: "하이드레이션 전에 입력창에 글자를 친다",
+              results: ["친 글자가 모두 사라지고 입력창이 비어 있다", "친 글자가 모두 남는다", "친 글자가 모두 남는다"],
+            },
+            {
+              action: "버려진 서버 HTML의 범위",
+              results: ["입력창과 목록을 포함한 페이지 전체가 버려지고 다시 그려진다", "불일치한 요소 하나만 다시 그려진다", "버려지는 것이 없다"],
+            },
+            {
+              action: "하이드레이션 오류",
+              results: ["1건 보고된다", "1건 그대로 보고된다", "나지 않는다"],
+            },
+          ]}
+        />
+        <MeasureNote />
+        <Callout title="개선되지 않은 것">
+          <ul className="list-disc space-y-1 pl-5">
+            <li>최장 Long Task는 거의 줄지 않았다(세 경우 모두 1.1초 안팎). 이 목록은 하이드레이션 자체가 1.1초 가까이 걸려서, 서버 HTML을 버리고 다시 그리는 비용이 최장 값에 드러나지 않았다. 불일치를 없애도(불일치 제거) 같은 값이다. 이 글의 개선은 &quot;작업이 짧아졌다&quot;가 아니라 &quot;입력과 상태를 잃지 않는다&quot;이고, 목록 하이드레이션이 무거운 문제는 06.2의 경계 분할이 따로 해결한다.</li>
+            <li>경계로 격리해도 하이드레이션 오류는 1건 그대로 보고된다. 줄어든 것은 피해 범위뿐이고, 격리한 부분은 여전히
+              서버 HTML 없이 다시 그려져 깜빡일 수 있다.</li>
+            <li>경계 안에 입력창이 들어 있으면 그 입력창은 똑같이 비워진다. 경계는 &quot;불일치와 가까운 최소 단위&quot;로 좁게 잡아야 한다.</li>
+            <li>하이드레이션이 오래 걸려서 생기는 입력 유실은 불일치와 별개로 남는다. 입력창이 하이드레이션되기 전에
+              친 글자는 React가 모르는 값이라, 불일치가 없어도 상태와 어긋날 수 있다.</li>
+          </ul>
+        </Callout>
       </Section>
 
       <PostFooter>

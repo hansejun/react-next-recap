@@ -1,10 +1,9 @@
 import Link from "next/link";
-import { Callout, CodeBlock, MetricTable, PostFooter, PostHeader, Section, type Metric } from "@/components/post";
+import { Callout, CodeBlock, MeasureNote, OutcomeTable, PostFooter, PostHeader, Section } from "@/components/post";
 import { Term } from "@/components/term";
 import { DemoFrame } from "../_components/demo-frame";
-import { METRIC as SHARED } from "../_components/metric-definitions";
 import { IdCounterDiagram } from "./_components/id-counter-diagram";
-import { MEASURED, METRIC } from "./_components/metrics";
+import { METRIC } from "./_components/metrics";
 
 const extra = (["inputLookup", "ariaLookup", "gradientLookup", "labelLink"] as const).map((stat) => ({
   stat,
@@ -12,22 +11,13 @@ const extra = (["inputLookup", "ariaLookup", "gradientLookup", "labelLink"] as c
   description: METRIC[stat].description,
 }));
 
-const metrics: Metric[] = [
-  { ...SHARED.hydrationErrors, ...MEASURED.hydrationErrors },
-  { ...SHARED.discardedNodes, ...MEASURED.discardedNodes },
-  ...(["inputLookup", "ariaLookup", "gradientLookup", "labelLink"] as const).map((key) => ({
-    ...METRIC[key],
-    ...MEASURED[key],
-  })),
-].map((m) => ({ name: m.name, description: m.description, before: m.before, after: m.after, change: m.change }));
-
 export default function UnstableIdPage() {
   return (
     <article className="space-y-12">
       <PostHeader
         eyebrow="Hydration · 09.5"
         title="렌더마다 달라지는 ID: 모듈 카운터와 useId"
-        summary={`모듈 카운터나 Math.random으로 만든 id는 서버와 브라우저가 서로 다른 값을 만든다. 그런데 속성이 다를 뿐이라 프로덕션 React는 오류도 내지 않고 고치지도 않는다. 조용히 틀린 채 남아서 오히려 더 위험하다. useId로 바꾸면 React가 id로 못 찾은 입력이 ${MEASURED.inputLookup.before}에서 ${MEASURED.inputLookup.after}로 줄어든다(필드 3개 중 실패 수). 하이드레이션 오류는 두 경우 모두 0건이라 오류 로그로는 알 수 없다.`}
+        summary={`모듈 카운터나 Math.random으로 만든 id는 서버와 브라우저가 서로 다른 값을 만든다. 그런데 속성이 다를 뿐이라 프로덕션 React는 오류도 내지 않고 고치지도 않는다. 조용히 틀린 채 남아서 오히려 더 위험하다. useId로 바꾸면 React가 id로 못 찾던 입력을 모두 찾게 된다. 하이드레이션 오류는 두 경우 모두 나지 않아 오류 로그로는 알 수 없다.`}
       />
 
       <Section label="문제" title="오류도 없는데 id로 요소를 찾을 수 없다">
@@ -202,10 +192,31 @@ hydrateRoot(container, <Widget />, {
 
       <Section label="성과" title="id가 가리키는 요소를 항상 찾는다">
         <p>
-          같은 폼(입력 3개, 그라데이션 아이콘 2개)을 프로덕션 빌드에서 Playwright로 5번씩 열어 중앙값을 냈다.
-          서버는 <code>TZ=UTC</code>, 개선 전은 서버 카운터가 0이 아닌 상태(먼저 한 번 요청한 뒤)에서 측정했다.
+          같은 폼(입력 3개, 그라데이션 아이콘 2개)을 열고, 하이드레이션이 끝난 뒤 React가 렌더에 쓴 id로 DOM에서 요소를 찾을 수
+          있는지 확인했다. 개선 전은 서버 카운터가 0이 아닌 상태(먼저 한 번 요청한 뒤)에서 열었다.
         </p>
-        <MetricTable metrics={metrics} />
+        <OutcomeTable
+          columns={["모듈 카운터 id", "useId"]}
+          rows={[
+            {
+              action: "페이지를 연다",
+              results: ["하이드레이션 오류가 나지 않는다. 서버 HTML도 그대로 쓰인다", "하이드레이션 오류가 나지 않는다"],
+            },
+            {
+              action: "React가 가진 id로 입력창을 찾는다",
+              results: ["입력창을 모두 찾지 못한다", "입력창을 모두 찾는다"],
+            },
+            {
+              action: <>id로 <code>aria-describedby</code> 도움말을 찾는다</>,
+              results: ["도움말 요소를 모두 찾지 못한다", "도움말 요소를 모두 찾는다"],
+            },
+            {
+              action: <>id로 SVG 그라데이션(<code>url(#id)</code>)을 찾는다</>,
+              results: ["그라데이션을 모두 찾지 못한다", "그라데이션을 모두 찾는다"],
+            },
+          ]}
+        />
+        <MeasureNote />
         <Callout title="개선되지 않은 것">
           <ul className="list-disc space-y-1 pl-5">
             <li>

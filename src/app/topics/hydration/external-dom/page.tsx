@@ -1,33 +1,9 @@
 import Link from "next/link";
-import { Callout, CodeBlock, MetricTable, PostFooter, PostHeader, Section, type Metric, SubSection } from "@/components/post";
+import { Callout, CodeBlock, MeasureNote, OutcomeTable, PostFooter, PostHeader, Section, SubSection } from "@/components/post";
 import { Term } from "@/components/term";
 import { DemoFrame } from "../_components/demo-frame";
-import { METRIC as SHARED } from "../_components/metric-definitions";
 import { ExternalDomTimeline } from "./_components/external-dom-timeline";
-import { MEASURED, METRIC } from "./_components/metrics";
-
-const { inject, isolated, translate, translateNo, bodyPrepend, bodyAttrs, translateAfter, translateSafe, change } = MEASURED;
-
-const injectMetrics: Metric[] = [
-  { ...SHARED.hydrationErrors, before: inject.hydrationErrors, after: isolated.hydrationErrors, change: change.injectHydrationErrors },
-  { ...SHARED.discardedNodes, before: inject.discardedNodes, after: isolated.discardedNodes, change: change.injectDiscardedNodes },
-  { ...METRIC.widgetSurvived, before: inject.widgetSurvived, after: isolated.widgetSurvived, change: change.injectWidgetSurvived },
-];
-
-const translateMetrics: Metric[] = [
-  { ...SHARED.hydrationErrors, before: translate.hydrationErrors, after: translateNo.hydrationErrors, change: change.translateHydrationErrors },
-  { ...SHARED.discardedNodes, before: translate.discardedNodes, after: translateNo.discardedNodes, change: change.translateDiscardedNodes },
-];
-
-const bodyMetrics: Metric[] = [
-  { ...SHARED.hydrationErrors, before: bodyPrepend.hydrationErrors, after: bodyAttrs.hydrationErrors, change: change.bodyHydrationErrors },
-  { ...SHARED.discardedNodes, before: bodyPrepend.discardedNodes, after: bodyAttrs.discardedNodes, change: change.bodyDiscardedNodes },
-  { ...METRIC.extensionAttrs, before: bodyPrepend.extensionAttrs, after: bodyAttrs.extensionAttrs, change: change.bodyExtensionAttrs },
-];
-
-const lostClickMetrics: Metric[] = [
-  { ...METRIC.lostClicks, before: translateAfter.lostClicks, after: translateSafe.lostClicks, change: change.lostClicks },
-];
+import { METRIC } from "./_components/metrics";
 
 export default function ExternalDomPage() {
   return (
@@ -35,7 +11,7 @@ export default function ExternalDomPage() {
       <PostHeader
         eyebrow="Hydration · 09.4"
         title="하이드레이션 전에 DOM을 바꾸는 외부 코드"
-        summary={`우리 코드는 맞는데 React보다 먼저 누군가 서버 HTML을 바꾸면 하이드레이션이 실패한다. 서드파티 요소가 React 영역 안에 있으면 오류 ${inject.hydrationErrors}와 함께 사라지고(생존: ${inject.widgetSurvived}), React가 모르는 빈 자리에서 하이드레이션 후에 붙이면 오류 ${isolated.hydrationErrors}, 생존: ${isolated.widgetSurvived}이다.`}
+        summary={`우리 코드는 맞는데 React보다 먼저 누군가 서버 HTML을 바꾸면 하이드레이션이 실패한다. 서드파티 요소가 React 영역 안에 있으면 오류와 함께 사라지고, React가 모르는 빈 자리에서 하이드레이션 후에 붙이면 오류도 없고 요소도 남는다.`}
       />
 
       <Section label="문제" title="코드는 그대로인데 어떤 사용자에게만 오류가 난다">
@@ -276,50 +252,73 @@ export const metadata = {
       </Section>
 
       <Section label="성과" title="외부 요소가 살아남고, 번역해도 화면이 갱신된다">
+        <p>외부 코드가 서버 HTML을 건드리는 네 상황을 개선 전과 개선 후 구조로 각각 열고, 하이드레이션 오류가 났는지와 화면에서 일어난 일을 봤다.</p>
+        <OutcomeTable
+          actionLabel="상황"
+          columns={["개선 전", "개선 후"]}
+          rows={[
+            {
+              action: "서드파티 위젯이 하이드레이션 전에 React 영역 안에 요소를 넣는다",
+              results: [
+                "하이드레이션 오류가 나고 서버 HTML이 버려지면서 위젯 요소도 함께 사라진다",
+                "빈 슬롯을 두고 하이드레이션 후에 붙이면 오류 없이 위젯이 남는다",
+              ],
+            },
+            {
+              action: "번역 확장이 하이드레이션 전에 글자를 바꾼다",
+              results: [
+                "하이드레이션 오류가 나고 서버 HTML이 버려진다",
+                <>
+                  <code>translate=&quot;no&quot;</code>를 단 영역은 번역되지 않아 오류가 나지 않는다
+                </>,
+              ],
+            },
+            {
+              action: "하이드레이션 후 번역되고 +1을 누른다",
+              results: [
+                "텍스트가 p의 직접 자식이면 눌러도 화면 숫자가 그대로다",
+                <>
+                  텍스트를 <code>{"<span>"}</code>로 감싸면 누를 때마다 숫자가 바뀐다
+                </>,
+              ],
+            },
+            {
+              action: "확장이 body에 요소를 붙인다",
+              results: [
+                "body 맨 앞에 끼어들면 오류가 나고 확장이 붙인 요소도 사라진다",
+                "html·body 속성이나 body 끝에 붙이면 오류 없이 그대로 남는다",
+              ],
+            },
+          ]}
+        />
+        <MeasureNote />
         <p>
-          측정 환경은 프로덕션 빌드(<code>next start</code>), 서버 <code>TZ=UTC</code>, Playwright Chromium이다. 각
-          페이지를 새 브라우저 context로 5번 열어 하이드레이션이 끝난 뒤 중앙값을 썼다. 하이드레이션 후 번역 시나리오는
-          &quot;번역 확장 실행&quot;을 누르고 +1을 5번 누른 결과다.
+          html·body 속성과 body 끝·head에 붙은 요소는 React 19가 건너뛰지만, React가 그린 형제들 사이에 끼어든 요소는
+          불일치로 처리한다. 마지막 행은 개선 전후가 아니라 어디까지 견디는지 비교한 것이다.
         </p>
-        <SubSection title="서드파티 요소: 영역 안에 삽입 vs 빈 슬롯에 하이드레이션 후 삽입">
-          <MetricTable metrics={injectMetrics} />
-        </SubSection>
-        <SubSection title="하이드레이션 전 번역: 번역 대상 vs translate=&quot;no&quot;">
-          <MetricTable metrics={translateMetrics} />
-        </SubSection>
-        <SubSection title="하이드레이션 후 번역: p의 직접 자식 텍스트 vs span으로 감싼 텍스트">
-          <MetricTable metrics={lostClickMetrics} />
-        </SubSection>
-        <SubSection title="html·body에 속성·요소를 붙이는 확장: body 맨 앞에 끼움 vs 속성과 body 끝에 붙임">
-          <MetricTable metrics={bodyMetrics} beforeLabel="맨 앞에 끼움" afterLabel="속성·끝에 붙임" />
-          <p>
-            html·body 속성과 body 끝·head에 붙은 요소는 React 19가 건너뛰지만, React가 그린 형제들 사이(body 앞쪽)에 끼어든
-            요소는 불일치로 처리한다. 이 구분은 직접 측정한 결과다. 이 표는 개선 전후가 아니라 어디까지 견디는지 비교한 것이다.
-          </p>
-          <Callout title="개선되지 않은 것">
-            <ul className="list-disc space-y-1 pl-5">
-              <li>
-                <strong>확장 자체는 막을 수 없다.</strong> 사용자가 하이드레이션 전에 번역을 켜면 <code>translate=&quot;no&quot;</code>가
-                없는 영역은 여전히 불일치가 난다.
-              </li>
-              <li>
-                <strong>시뮬레이션이다.</strong> 데모는 확장의 DOM 조작을 단순화해 흉내 낸 것이다. 실제 확장은 종류와 버전마다
-                동작이 달라 같은 결과를 보장하지 않는다.
-              </li>
-              <li>
-                <strong>suppressHydrationWarning은 숨길 뿐이다.</strong> 자식 요소가 달라지는 불일치는 이 속성으로 복구되지
-                않는다.
-              </li>
-            </ul>
-          </Callout>
-          <p className="text-sm text-neutral-500">
-            하이드레이션 오류가 일어났을 때 React가 하는 일은{" "}
-            <Link href="/topics/hydration" className="underline underline-offset-4">
-              Hydration 개요
-            </Link>
-            에서 다뤘다.
-          </p>
-        </SubSection>
+        <Callout title="개선되지 않은 것">
+          <ul className="list-disc space-y-1 pl-5">
+            <li>
+              <strong>확장 자체는 막을 수 없다.</strong> 사용자가 하이드레이션 전에 번역을 켜면 <code>translate=&quot;no&quot;</code>가
+              없는 영역은 여전히 불일치가 난다.
+            </li>
+            <li>
+              <strong>시뮬레이션이다.</strong> 데모는 확장의 DOM 조작을 단순화해 흉내 낸 것이다. 실제 확장은 종류와 버전마다
+              동작이 달라 같은 결과를 보장하지 않는다.
+            </li>
+            <li>
+              <strong>suppressHydrationWarning은 숨길 뿐이다.</strong> 자식 요소가 달라지는 불일치는 이 속성으로 복구되지
+              않는다.
+            </li>
+          </ul>
+        </Callout>
+        <p className="text-sm text-neutral-500">
+          하이드레이션 오류가 일어났을 때 React가 하는 일은{" "}
+          <Link href="/topics/hydration" className="underline underline-offset-4">
+            Hydration 개요
+          </Link>
+          에서 다뤘다.
+        </p>
       </Section>
 
       <PostFooter>
