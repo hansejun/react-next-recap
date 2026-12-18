@@ -2,12 +2,21 @@
 
 import { createContext, Fragment, useContext, useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { createComponentImplementation, type ReactComponentImplementation } from "@a2ui/react";
+import { CheckIcon, ChevronDownIcon, ChevronUpIcon } from "lucide-react";
+import { Button as UiButton } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
+import { Separator } from "@/components/ui/separator";
+import { Tabs as UiTabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Textarea } from "@/components/ui/textarea";
 import { AgentMarkdown } from "./agent-markdown";
 import { HighlightedCode } from "./highlighted-code";
 import { BASIC_API, CodeBlockApi, OrderListApi, chatCatalog } from "./a2ui-catalog";
 
-// A2UI 컴포넌트의 화면 구현. 기본 카탈로그와 같은 스키마(이름·속성)에 이 사이트의 neutral 톤으로 직접 그린다.
-// 상자는 최상위 Card 한 겹만 두고, 글은 패널 본문(14px/24px)과 같은 크기를 쓴다.
+// A2UI 컴포넌트의 화면 구현. 기본 카탈로그와 같은 스키마(이름·속성)에 shadcn/ui(radix-luma) 컴포넌트로 그린다.
+// 위계: 패널 배경 < 최상위 Card(bg-card) < 입력 부품(bg-input 채움). 상자는 최상위 Card 한 겹만 둔다.
 
 /** 화면(surface) 하나의 잠금 상태. 독자가 제출하면 값을 못 바꾸게 하고, 누른 버튼은 "제출함"으로 보여 준다 */
 export const SurfaceStateContext = createContext<{ locked: boolean; submittedBy?: string }>({ locked: false });
@@ -28,8 +37,8 @@ function Children({ children, buildChild }: { children?: ChildRef[]; buildChild:
   );
 }
 
-const INLINE_CODE =
-  "rounded-[5px] border border-black/10 bg-[#f2f2f2] px-[3px] py-[2px] font-mono text-[0.8125em] dark:border-white/15 dark:bg-[#1a1a1a]";
+// 카드 위의 선택지·라벨 안 인라인 코드. 테두리 없이 한 단계 밝은 바탕으로 구분한다(답변 글의 .agent-a2ui 규칙과 같은 모양)
+const INLINE_CODE = "rounded-[5px] bg-foreground/[0.07] px-[3px] py-[2px] font-mono text-[0.8125em]";
 
 /** `코드`와 **굵게** 표시만 처리하는 한 줄 글. 선택지·라벨처럼 짧은 글에 쓴다 */
 function InlineText({ text }: { text?: string }) {
@@ -79,13 +88,9 @@ const ALIGN: Record<string, string> = {
   stretch: "items-stretch",
 };
 
-const focusRing = "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neutral-500";
-const fieldBox =
-  "w-full rounded-lg border border-neutral-300 bg-background px-3 py-2 text-base leading-6 outline-none focus:border-neutral-500 sm:text-sm dark:border-neutral-700 dark:focus:border-neutral-400";
-
 const Text = createComponentImplementation(BASIC_API.Text, ({ props }) =>
   props.variant === "caption" ? (
-    <p className="text-xs leading-5 text-neutral-500">
+    <p className="text-xs leading-5 text-muted-foreground">
       <InlineText text={props.text} />
     </p>
   ) : (
@@ -117,47 +122,48 @@ const Card = createComponentImplementation(BASIC_API.Card, ({ props, buildChild 
   const depth = useContext(CardDepthContext);
   return (
     <CardDepthContext.Provider value={depth + 1}>
-      <div className={depth === 0 ? "rounded-[10px] border border-neutral-200 p-4 dark:border-neutral-800" : "py-1"}>
+      <div className={depth === 0 ? "rounded-3xl border border-border bg-card p-5 text-card-foreground shadow-xs" : "py-1"}>
         {props.child ? buildChild(props.child) : null}
       </div>
     </CardDepthContext.Provider>
   );
 });
 
-const Divider = createComponentImplementation(BASIC_API.Divider, ({ props }) =>
-  props.axis === "vertical" ? (
-    <div role="separator" aria-orientation="vertical" className="w-px self-stretch bg-neutral-200 dark:bg-neutral-800" />
-  ) : (
-    <hr className="border-neutral-200 dark:border-neutral-800" />
-  ),
-);
+const Divider = createComponentImplementation(BASIC_API.Divider, ({ props }) => (
+  <Separator orientation={props.axis === "vertical" ? "vertical" : "horizontal"} className="my-1 data-vertical:self-stretch" />
+));
 
-const BUTTON_VARIANT: Record<string, string> = {
-  primary: "bg-foreground text-background hover:opacity-85",
-  borderless: "text-foreground underline-offset-4 hover:underline",
-  default: "border border-neutral-300 hover:bg-neutral-100 dark:border-neutral-700 dark:hover:bg-neutral-800",
-};
+/** A2UI 버튼 종류 → shadcn 버튼 종류. 제출(primary)은 채운 버튼, 기본은 회색 버튼, borderless는 링크 */
+const BUTTON_VARIANT = { primary: "default", default: "secondary", borderless: "link" } as const;
 
 const Button = createComponentImplementation(BASIC_API.Button, ({ props, buildChild, context }) => {
   const { locked, submittedBy } = useContext(SurfaceStateContext);
   const submitted = locked && submittedBy === context.componentModel.id;
-  const variant = props.variant ?? "default";
   return (
-    <button
+    <UiButton
       type="button"
+      variant={submitted ? "outline" : BUTTON_VARIANT[props.variant ?? "default"]}
       disabled={locked || props.isValid === false}
       onClick={() => void props.action?.()}
-      className={`h-8 shrink-0 self-start rounded-md text-xs font-medium transition-colors disabled:pointer-events-none disabled:opacity-40 ${variant === "borderless" ? "" : "px-3"} ${submitted ? "border border-neutral-300 text-foreground disabled:opacity-100 dark:border-neutral-700" : BUTTON_VARIANT[variant]} ${focusRing}`}
+      // 제출한 버튼은 잠겨도 흐리지 않고 "제출함"으로 또렷하게 남긴다
+      className={`self-start ${submitted ? "disabled:opacity-100" : ""}`}
     >
-      {submitted ? "제출함" : props.child ? buildChild(props.child) : null}
-    </button>
+      {submitted ? (
+        <>
+          <CheckIcon data-icon="inline-start" />
+          제출함
+        </>
+      ) : props.child ? (
+        buildChild(props.child)
+      ) : null}
+    </UiButton>
   );
 });
 
 function FieldErrors({ errors, errorsRef }: { errors?: string[]; errorsRef?: (element: Element | null) => void }) {
   if (!errors?.length) return null;
   return (
-    <p ref={errorsRef} className="text-xs text-red-600 dark:text-red-400">
+    <p ref={errorsRef} className="text-xs text-destructive">
       {errors.join(" ")}
     </p>
   );
@@ -172,21 +178,20 @@ const TextField = createComponentImplementation(
       id,
       disabled: locked,
       value: props.value ?? "",
-      placeholder: props.placeholder,
+      placeholder: props.placeholder ?? "답을 입력하세요",
       onChange: (event: { target: { value: string } }) => props.setValue(event.target.value),
-      className: fieldBox,
     };
     return (
-      <div className="flex flex-col gap-1.5">
+      <div className="flex flex-col gap-2">
         {props.label && (
-          <label htmlFor={id} className="text-sm font-medium">
+          <Label htmlFor={id}>
             <InlineText text={props.label} />
-          </label>
+          </Label>
         )}
         {props.variant === "longText" ? (
-          <textarea {...common} ref={accessibilityRef} rows={3} className={`${fieldBox} field-sizing-content min-h-20 resize-none`} />
+          <Textarea {...common} ref={accessibilityRef} rows={3} className="min-h-24 leading-6" />
         ) : (
-          <input
+          <Input
             {...common}
             ref={accessibilityRef}
             type={props.variant === "number" ? "number" : props.variant === "obscured" ? "password" : "text"}
@@ -198,49 +203,27 @@ const TextField = createComponentImplementation(
   },
 );
 
-/** 선택지 한 줄. 줄 전체가 눌리고, 고르면 테두리와 표시가 또렷해진다. 실제 input을 써서 방향키와 화면 낭독기가 동작한다 */
-function ChoiceRow({
-  type,
-  name,
-  checked,
-  disabled,
-  onChange,
-  children,
-}: {
-  type: "radio" | "checkbox";
-  name?: string;
-  checked: boolean;
-  disabled: boolean;
-  onChange: () => void;
-  children: ReactNode;
-}) {
-  return (
-    <label
-      className={`group relative flex items-start gap-3 rounded-lg border border-neutral-200 px-3 py-2.5 text-sm leading-6 transition-colors has-checked:border-foreground has-checked:bg-neutral-100 has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-neutral-500 dark:border-neutral-800 dark:has-checked:bg-neutral-900 ${disabled ? "" : "cursor-pointer hover:bg-neutral-100 dark:hover:bg-neutral-900"}`}
-    >
-      <input type={type} name={name} checked={checked} disabled={disabled} onChange={onChange} className="peer sr-only" />
-      <span
-        aria-hidden
-        className={`mt-1 grid size-4 shrink-0 place-items-center border border-neutral-400 text-background transition-colors group-has-checked:border-foreground group-has-checked:bg-foreground ${type === "radio" ? "rounded-full group-has-checked:shadow-[inset_0_0_0_3px_var(--background)]" : "rounded"}`}
-      >
-        {type === "checkbox" && (
-          <svg viewBox="0 0 16 16" className="size-3 opacity-0 group-has-checked:opacity-100" fill="none" stroke="currentColor" strokeWidth="2">
-            <path d="m3.5 8.5 3 3 6-6.5" />
-          </svg>
-        )}
-      </span>
-      <span className="min-w-0 flex-1 break-words">{children}</span>
-    </label>
-  );
-}
+/**
+ * 선택지 한 줄(선택 카드). 줄 전체가 눌리고, 고르면 테두리와 바탕이 또렷해진다.
+ * 표시(RadioGroupItem·Checkbox)는 Radix 컴포넌트라 방향키와 화면 낭독기가 동작한다.
+ */
+const choiceCard =
+  "flex items-start gap-3 rounded-2xl border border-transparent bg-input/30 px-4 py-3 text-sm leading-6 font-normal transition-colors has-[[data-state=checked]]:border-primary/40 has-[[data-state=checked]]:bg-primary/5 has-[:focus-visible]:ring-3 has-[:focus-visible]:ring-ring/30 has-[:disabled]:cursor-default has-[:disabled]:not-has-[[data-state=checked]]:text-muted-foreground dark:has-[[data-state=checked]]:bg-primary/10";
+/** 제출해서 잠긴 뒤에도 고른 표시는 흐리지 않는다. 고르지 않은 선택지만 글자를 옅게 한다(choiceCard) */
+const choiceMark = "mt-1 disabled:opacity-100";
+const choiceHover = "cursor-pointer hover:bg-input/50";
 
 const CheckBox = createComponentImplementation(BASIC_API.CheckBox, ({ props, accessibilityRef }) => {
   const { locked } = useContext(SurfaceStateContext);
+  const id = useId();
   return (
     <div ref={accessibilityRef as (element: HTMLDivElement | null) => void}>
-      <ChoiceRow type="checkbox" checked={!!props.value} disabled={locked} onChange={() => props.setValue(!props.value)}>
-        <InlineText text={props.label} />
-      </ChoiceRow>
+      <Label htmlFor={id} className={`${choiceCard} ${locked ? "" : choiceHover}`}>
+        <Checkbox id={id} checked={!!props.value} disabled={locked} onCheckedChange={(checked) => props.setValue(checked === true)} className={choiceMark} />
+        <span className="min-w-0 flex-1 break-words">
+          <InlineText text={props.label} />
+        </span>
+      </Label>
     </div>
   );
 });
@@ -249,34 +232,59 @@ const ChoicePicker = createComponentImplementation(
   BASIC_API.ChoicePicker,
   ({ props, accessibilityRef, validationErrorsRef }) => {
     const { locked } = useContext(SurfaceStateContext);
-    const name = useId();
+    const id = useId();
     const multiple = props.variant === "multipleSelection";
     const selected: string[] = Array.isArray(props.value) ? props.value : [];
+    const options = props.options ?? [];
     const toggle = (value: string) =>
-      props.setValue(
-        multiple ? (selected.includes(value) ? selected.filter((item) => item !== value) : [...selected, value]) : [value],
-      );
+      props.setValue(selected.includes(value) ? selected.filter((item) => item !== value) : [...selected, value]);
+
+    // 선택지 한 줄의 글. 표시(라디오·체크박스)만 단일/복수 선택에 따라 다르다
+    const row = (value: string, label: string, mark: ReactNode) => (
+      <Label key={value} htmlFor={`${id}-${value}`} className={`${choiceCard} ${locked ? "" : choiceHover}`}>
+        {mark}
+        <span className="min-w-0 flex-1 break-words">
+          <InlineText text={label} />
+        </span>
+      </Label>
+    );
+
     return (
-      <div role={multiple ? "group" : "radiogroup"} aria-label={props.label} ref={accessibilityRef as (element: HTMLDivElement | null) => void} className="flex flex-col gap-1.5">
+      <div ref={accessibilityRef as (element: HTMLDivElement | null) => void} className="flex flex-col gap-2">
         {props.label && (
           <p className="text-sm font-medium">
             <InlineText text={props.label} />
           </p>
         )}
-        <div className="flex flex-col gap-1.5">
-          {(props.options ?? []).map((option) => (
-            <ChoiceRow
-              key={option.value}
-              type={multiple ? "checkbox" : "radio"}
-              name={name}
-              checked={selected.includes(option.value)}
-              disabled={locked}
-              onChange={() => toggle(option.value)}
-            >
-              <InlineText text={option.label} />
-            </ChoiceRow>
-          ))}
-        </div>
+        {multiple ? (
+          <div role="group" aria-label={props.label} className="flex flex-col gap-2">
+            {options.map((option) =>
+              row(
+                option.value,
+                option.label,
+                <Checkbox
+                  id={`${id}-${option.value}`}
+                  checked={selected.includes(option.value)}
+                  disabled={locked}
+                  onCheckedChange={() => toggle(option.value)}
+                  className={choiceMark}
+                />,
+              ),
+            )}
+          </div>
+        ) : (
+          <RadioGroup
+            aria-label={props.label}
+            value={selected[0] ?? ""}
+            disabled={locked}
+            onValueChange={(value) => props.setValue([value])}
+            className="gap-2"
+          >
+            {options.map((option) =>
+              row(option.value, option.label, <RadioGroupItem id={`${id}-${option.value}`} value={option.value} className={choiceMark} />),
+            )}
+          </RadioGroup>
+        )}
         <FieldErrors errors={props.validationErrors} errorsRef={validationErrorsRef} />
       </div>
     );
@@ -288,12 +296,12 @@ const Slider = createComponentImplementation(BASIC_API.Slider, ({ props, accessi
   const min = props.min ?? 0;
   const step = props.steps ? (props.max - min) / props.steps : "any";
   return (
-    <div className="flex flex-col gap-1.5">
+    <div className="flex flex-col gap-2">
       <div className="flex items-baseline justify-between text-sm">
         <span className="font-medium">
           <InlineText text={props.label} />
         </span>
-        <span className="text-neutral-500">{props.value ?? min}</span>
+        <span className="text-muted-foreground">{props.value ?? min}</span>
       </div>
       <input
         ref={accessibilityRef as (element: HTMLInputElement | null) => void}
@@ -305,56 +313,28 @@ const Slider = createComponentImplementation(BASIC_API.Slider, ({ props, accessi
         disabled={locked}
         aria-label={props.label}
         onChange={(event) => props.setValue(Number(event.target.value))}
-        className={`w-full accent-neutral-900 dark:accent-neutral-100 ${focusRing}`}
+        className="w-full accent-primary outline-none focus-visible:ring-3 focus-visible:ring-ring/30"
       />
     </div>
   );
 });
 
 const Tabs = createComponentImplementation(BASIC_API.Tabs, ({ props, buildChild }) => {
-  const id = useId();
   const tabs = props.tabs ?? [];
-  const [active, setActive] = useState(0);
-  const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
-  const current = Math.min(active, tabs.length - 1);
-  const move = (index: number) => {
-    const next = (index + tabs.length) % tabs.length;
-    setActive(next);
-    tabRefs.current[next]?.focus();
-  };
+  const [active, setActive] = useState("0");
+  const current = String(Math.min(Number(active), tabs.length - 1));
   return (
-    <div className="flex flex-col gap-3">
-      <div role="tablist" className="flex gap-4 overflow-x-auto border-b border-neutral-200 dark:border-neutral-800">
+    <UiTabs value={current} onValueChange={setActive} className="gap-3">
+      <TabsList className="max-w-full justify-start overflow-x-auto">
         {tabs.map((tab, index) => (
-          <button
-            key={index}
-            ref={(element) => {
-              tabRefs.current[index] = element;
-            }}
-            type="button"
-            role="tab"
-            id={`${id}-tab-${index}`}
-            aria-selected={index === current}
-            aria-controls={`${id}-panel`}
-            tabIndex={index === current ? 0 : -1}
-            onClick={() => setActive(index)}
-            onKeyDown={(event) => {
-              const keys: Record<string, number> = { ArrowRight: index + 1, ArrowLeft: index - 1, Home: 0, End: tabs.length - 1 };
-              if (event.key in keys) {
-                event.preventDefault();
-                move(keys[event.key]);
-              }
-            }}
-            className={`-mb-px shrink-0 border-b-2 py-1.5 text-sm transition-colors ${index === current ? "border-foreground font-medium" : "border-transparent text-neutral-500 hover:text-foreground"} ${focusRing}`}
-          >
+          <TabsTrigger key={index} value={String(index)} className="flex-none">
             <InlineText text={tab.title} />
-          </button>
+          </TabsTrigger>
         ))}
-      </div>
-      <div role="tabpanel" id={`${id}-panel`} aria-labelledby={`${id}-tab-${current}`}>
-        {tabs[current] && buildChild(tabs[current].child as string)}
-      </div>
-    </div>
+      </TabsList>
+      {/* 고른 탭의 내용만 만든다. 모델이 만든 하위 화면을 탭마다 미리 그려 두지 않는다 */}
+      <div role="tabpanel">{tabs[Number(current)] && buildChild(tabs[Number(current)].child as string)}</div>
+    </UiTabs>
   );
 });
 
@@ -402,19 +382,19 @@ const OrderList = createComponentImplementation(OrderListApi, ({ props }) => {
   }, [moved, order.length]);
 
   return (
-    <div className="flex flex-col gap-1.5">
+    <div className="flex flex-col gap-2">
       {props.label && (
         <p className="text-sm font-medium">
           <InlineText text={props.label} />
         </p>
       )}
-      <ol className="flex flex-col gap-1.5">
+      <ol className="flex flex-col gap-2">
         {order.map((value, index) => (
           <li
             key={value}
-            className="flex min-h-11 items-center gap-3 rounded-lg border border-neutral-200 py-1.5 pl-3 pr-1.5 text-sm leading-6 dark:border-neutral-800"
+            className="flex min-h-12 items-center gap-3 rounded-2xl bg-input/30 py-1.5 pl-3 pr-1.5 text-sm leading-6"
           >
-            <span aria-hidden className="w-4 shrink-0 text-center text-xs text-neutral-500">
+            <span aria-hidden className="grid size-6 shrink-0 place-items-center rounded-full bg-secondary text-xs font-medium text-secondary-foreground">
               {index + 1}
             </span>
             <span className="min-w-0 flex-1 break-words">
@@ -422,21 +402,21 @@ const OrderList = createComponentImplementation(OrderListApi, ({ props }) => {
             </span>
             {/* 제출해서 잠긴 뒤에는 옮길 수 없으므로 버튼을 감추고 고른 순서만 또렷하게 남긴다 */}
             {(locked ? [] : (["up", "down"] as const)).map((direction) => (
-              <button
+              <UiButton
                 key={direction}
                 ref={(element) => {
                   buttons.current.set(`${value}:${direction}`, element);
                 }}
                 type="button"
+                variant="ghost"
+                size="icon-sm"
                 disabled={locked || (direction === "up" ? index === 0 : index === order.length - 1)}
                 aria-label={`${direction === "up" ? "위로" : "아래로"} 이동: ${labelOf.get(value)}`}
                 onClick={() => move(value, direction)}
-                className={`inline-flex size-8 shrink-0 items-center justify-center rounded-md text-neutral-500 transition-colors hover:bg-neutral-100 hover:text-foreground disabled:pointer-events-none disabled:opacity-30 dark:hover:bg-neutral-800 ${focusRing}`}
+                className="text-muted-foreground disabled:opacity-30"
               >
-                <svg aria-hidden viewBox="0 0 16 16" className="size-4" fill="none" stroke="currentColor" strokeWidth="1.5">
-                  <path d={direction === "up" ? "m4 10 4-4 4 4" : "m4 6 4 4 4-4"} />
-                </svg>
-              </button>
+                {direction === "up" ? <ChevronUpIcon /> : <ChevronDownIcon />}
+              </UiButton>
             ))}
           </li>
         ))}

@@ -136,9 +136,9 @@ function SurfaceView({
 
 function SurfaceError({ detail }: { detail?: string }) {
   return (
-    <p role="alert" className="rounded-md border border-red-300 px-3 py-2 text-xs text-red-600 dark:border-red-900 dark:text-red-400">
+    <p role="alert" className="rounded-2xl border border-destructive/30 bg-destructive/5 px-4 py-2.5 text-xs text-destructive">
       화면을 표시하지 못했습니다.
-      {detail && <span className="mt-1 block break-words text-neutral-500">{detail}</span>}
+      {detail && <span className="mt-1 block break-words text-muted-foreground">{detail}</span>}
     </p>
   );
 }

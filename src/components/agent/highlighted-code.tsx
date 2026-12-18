@@ -69,7 +69,7 @@ export const HighlightedCode = memo(function HighlightedCode({ code, lang }: { c
   };
 
   return (
-    <figure className="min-w-0 overflow-hidden rounded-lg border border-neutral-800 bg-[#24292e] text-[#e1e4e8]">
+    <figure className="min-w-0 overflow-hidden rounded-2xl border border-neutral-800 bg-[#24292e] text-[#e1e4e8]">
       <figcaption className="flex h-8 items-center justify-between gap-2 border-b border-white/10 pl-4 pr-1.5 text-xs text-neutral-400">
         <span className="truncate">{lang || "text"}</span>
         <button

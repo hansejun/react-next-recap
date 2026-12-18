@@ -1,6 +1,9 @@
 "use client";
 
 import { useEffect, useLayoutEffect, useRef, type KeyboardEvent } from "react";
+import { ArrowUpIcon, PlusIcon, SquareIcon, XIcon } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
 import { AgentIcon } from "./agent-icon";
 import { AnswerSurface } from "./a2ui-surface";
 import { AgentMarkdown } from "./agent-markdown";
@@ -16,9 +19,6 @@ import {
   type ChatMessage,
 } from "./agent-store";
 import { MAX_MESSAGE_LENGTH, MODELS, isModelId, type A2uiActionMessage, type PageContext } from "./protocol";
-
-const iconButton =
-  "inline-flex size-9 items-center justify-center rounded-md text-neutral-500 transition-colors hover:bg-neutral-200/60 hover:text-foreground disabled:pointer-events-none disabled:opacity-40 dark:hover:bg-neutral-800";
 
 const SUGGESTIONS = ["이 페이지의 핵심을 세 줄로 요약해 줘", "처음 배우는 사람에게 설명하듯 풀어 줘", "이해했는지 확인할 퀴즈를 내 줘"];
 
@@ -84,13 +84,14 @@ export function AgentPanel({
       onKeyDown={(event) => {
         if (event.key === "Escape" && !event.nativeEvent.isComposing) onClose();
       }}
-      className="fixed inset-y-0 right-0 z-30 flex h-dvh w-full flex-col border-l border-neutral-200 bg-neutral-50 shadow-xl sm:w-md 2xl:w-lg xl:sticky xl:top-0 xl:z-0 xl:shrink-0 xl:shadow-none dark:border-neutral-800 dark:bg-neutral-950"
+      className="fixed inset-y-0 right-0 z-30 flex h-dvh w-full flex-col border-l border-border bg-neutral-50 shadow-xl sm:w-md 2xl:w-lg xl:sticky xl:top-0 xl:z-0 xl:shrink-0 xl:shadow-none dark:bg-neutral-950"
     >
       <header className="flex h-14 shrink-0 items-center gap-1 pl-4 pr-3 xl:h-15">
-        <AgentIcon className="size-4 text-neutral-500" />
+        <AgentIcon className="size-4 text-muted-foreground" />
         <h2 className="ml-1 flex-1 text-sm font-semibold">AI 대화</h2>
-        <button
-          type="button"
+        <Button
+          variant="ghost"
+          size="icon"
           aria-label="새 대화"
           title="새 대화"
           disabled={messages.length === 0}
@@ -98,17 +99,13 @@ export function AgentPanel({
             startNewConversation();
             inputRef.current?.focus();
           }}
-          className={iconButton}
+          className="text-muted-foreground"
         >
-          <svg aria-hidden viewBox="0 0 20 20" className="size-5" fill="none" stroke="currentColor" strokeWidth="1.5">
-            <path d="M10 4v12M4 10h12" />
-          </svg>
-        </button>
-        <button type="button" aria-label="AI 대화 닫기" title="AI 대화 닫기" onClick={onClose} className={iconButton}>
-          <svg aria-hidden viewBox="0 0 20 20" className="size-5" fill="none" stroke="currentColor" strokeWidth="1.5">
-            <path d="m5 5 10 10M15 5 5 15" />
-          </svg>
-        </button>
+          <PlusIcon className="size-5" />
+        </Button>
+        <Button variant="ghost" size="icon" aria-label="AI 대화 닫기" title="AI 대화 닫기" onClick={onClose} className="text-muted-foreground">
+          <XIcon className="size-5" />
+        </Button>
       </header>
 
       <div
@@ -121,14 +118,14 @@ export function AgentPanel({
       >
         {messages.length === 0 ? (
           <div className="flex min-h-full flex-col justify-end gap-3">
-            <p className="text-neutral-500">보고 있는 페이지에 대해 물어보세요. 답변에 이어서 계속 질문할 수 있습니다.</p>
+            <p className="text-muted-foreground">보고 있는 페이지에 대해 물어보세요. 답변에 이어서 계속 질문할 수 있습니다.</p>
             <ul className="space-y-2">
               {SUGGESTIONS.map((suggestion) => (
                 <li key={suggestion}>
                   <button
                     type="button"
                     onClick={() => send(suggestion)}
-                    className="w-full rounded-md border border-neutral-200 bg-background px-3 py-2 text-left transition-colors hover:bg-neutral-100 dark:border-neutral-800 dark:hover:bg-neutral-900"
+                    className="w-full rounded-2xl border border-border bg-card px-4 py-2.5 text-left transition-colors hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/30 focus-visible:outline-none"
                   >
                     {suggestion}
                   </button>
@@ -162,7 +159,8 @@ export function AgentPanel({
         }}
         className="shrink-0 px-4 pb-4 pt-2"
       >
-        <div className="rounded-lg border border-neutral-300 bg-background focus-within:border-neutral-500 dark:border-neutral-700">
+        {/* 입력 상자: 패널 배경 위에 한 단계 떠 있는 카드. 포커스되면 테두리와 링으로 알린다 */}
+        <div className="rounded-3xl border border-border bg-card shadow-xs transition-[border-color,box-shadow] focus-within:border-ring/60 focus-within:ring-3 focus-within:ring-ring/15">
           <textarea
             ref={inputRef}
             aria-label="질문"
@@ -173,39 +171,32 @@ export function AgentPanel({
             onChange={(event) => setDraft(event.target.value)}
             onKeyDown={handleInputKeyDown}
             // 16px보다 작으면 iOS가 포커스할 때 화면을 확대한다
-            className="field-sizing-content block max-h-40 min-h-11 w-full resize-none bg-transparent px-3 pt-2.5 text-base leading-6 outline-none placeholder:text-neutral-400 sm:text-sm sm:leading-6"
+            className="field-sizing-content block max-h-40 min-h-12 w-full resize-none bg-transparent px-4 pt-3.5 text-base leading-6 outline-none placeholder:text-muted-foreground sm:text-sm sm:leading-6"
           />
-          <div className="flex items-center gap-2 py-1.5 pl-3 pr-1.5">
-            <select
+          <div className="flex items-center gap-2 p-2 pl-2.5">
+            <NativeSelect
+              size="sm"
               aria-label="모델"
               value={model}
               onChange={(event) => isModelId(event.target.value) && setModel(event.target.value)}
               // 16px보다 작으면 iOS가 포커스할 때 화면을 확대한다
-              className="h-8 min-w-0 cursor-pointer rounded-md bg-transparent py-0 pl-1.5 pr-1 text-base text-neutral-600 scheme-light-dark transition-colors hover:bg-neutral-100 hover:text-foreground sm:text-xs dark:text-neutral-400 dark:hover:bg-neutral-800"
+              className="min-w-0 [&_select]:cursor-pointer [&_select]:text-base [&_select]:text-muted-foreground [&_select]:hover:text-foreground sm:[&_select]:text-xs"
             >
               {MODELS.map((item) => (
-                <option key={item.id} value={item.id}>
+                <NativeSelectOption key={item.id} value={item.id}>
                   {item.label}
-                </option>
+                </NativeSelectOption>
               ))}
-            </select>
+            </NativeSelect>
             <span className="flex-1" />
             {streaming ? (
-              <button
-                type="button"
-                onClick={stopAnswer}
-                className="h-8 shrink-0 rounded-md border border-neutral-300 px-3 text-xs font-medium transition-colors hover:bg-neutral-100 dark:border-neutral-700 dark:hover:bg-neutral-800"
-              >
-                중지
-              </button>
+              <Button type="button" variant="secondary" size="icon-sm" aria-label="중지" title="중지" onClick={stopAnswer}>
+                <SquareIcon className="size-3.5 fill-current" />
+              </Button>
             ) : (
-              <button
-                type="submit"
-                disabled={!draft.trim()}
-                className="h-8 shrink-0 rounded-md bg-foreground px-3 text-xs font-medium text-background transition-opacity disabled:opacity-30"
-              >
-                보내기
-              </button>
+              <Button type="submit" size="icon-sm" aria-label="보내기" title="보내기 (Enter)" disabled={!draft.trim()}>
+                <ArrowUpIcon />
+              </Button>
             )}
           </div>
         </div>
@@ -216,7 +207,7 @@ export function AgentPanel({
 
 function Question({ text }: { text: string }) {
   return (
-    <p className="ml-auto w-fit max-w-[85%] whitespace-pre-wrap break-words rounded-lg bg-neutral-200/70 px-3 py-2 dark:bg-neutral-800">
+    <p className="ml-auto w-fit max-w-[85%] whitespace-pre-wrap break-words rounded-2xl rounded-br-md bg-secondary px-4 py-2.5 text-secondary-foreground">
       {text}
     </p>
   );
@@ -248,21 +239,21 @@ function Answer({
           );
         }
         return message.retrying ? (
-          <p key={index} role="status" className="animate-pulse text-xs text-neutral-500">
+          <p key={index} role="status" className="animate-pulse text-xs text-muted-foreground">
             화면을 다시 만드는 중…
           </p>
         ) : (
-          <p key={index} className="text-xs text-neutral-500">
+          <p key={index} className="text-xs text-muted-foreground">
             화면 블록 하나를 표시하지 못했습니다.
           </p>
         );
       })}
       {message.status === "streaming" && message.parts.length === 0 && (
-        <p className="animate-pulse text-neutral-500">답변을 준비하고 있습니다…</p>
+        <p className="animate-pulse text-muted-foreground">답변을 준비하고 있습니다…</p>
       )}
-      {message.status === "stopped" && <p className="text-xs text-neutral-500">답변을 중지했습니다.</p>}
+      {message.status === "stopped" && <p className="text-xs text-muted-foreground">답변을 중지했습니다.</p>}
       {message.status === "error" && (
-        <p role="alert" className="break-words text-red-600 dark:text-red-400">
+        <p role="alert" className="break-words text-destructive">
           {message.error}
         </p>
       )}
