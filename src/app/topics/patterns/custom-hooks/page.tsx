@@ -169,6 +169,7 @@ function usePage() {
       </Section>
 
       <Section label="성과" title="입력과 다른 결과가 사라지고 요청은 한 번이 됐다">
+        <p>헤더 검색창에 <code>coffee grinder</code>를 글자 사이 50ms 간격으로 입력하고 2초 기다리는 동안 요청 수와 화면에 나타난 결과를 셌다.</p>
         <OutcomeTable
           columns={["로직 복붙", "useSearch"]}
           rows={[
@@ -199,10 +200,6 @@ function usePage() {
             },
           ]}
         />
-        <p>
-          헤더 검색창에 <code>coffee grinder</code>를 글자 사이 50ms 간격으로 입력하고 2초 기다리는 동안 요청 수와
-          화면에 나타난 결과를 셌다.
-        </p>
         <MeasureNote />
         <Callout title="개선되지 않은 것">
           <ul className="list-disc space-y-1 pl-5">

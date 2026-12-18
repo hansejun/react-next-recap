@@ -78,11 +78,8 @@ for await (const event of logEvents()) {
       </Section>
 
       <Section label="성과" title="대기열이 쌓이지 않고, 이벤트가 바로 처리된다">
+        <p>생산자가 5ms마다 이벤트를 만들고 전송에 20ms가 걸리는 상태로 3초 동안 실행했다. 대기열의 최댓값과, 실행을 멈추기 직전에 처리된 이벤트가 만들어진 뒤 처리되기까지 기다린 시간을 쟀다.</p>
         <MetricTable metrics={metrics} beforeLabel="push (배열 대기열)" afterLabel="pull (비동기 제너레이터)" />
-        <p>
-          생산자가 5ms마다 이벤트를 만들고 전송에 20ms가 걸리는 상태로 3초 동안 실행했다. 대기열의 최댓값과, 실행을 멈추기 직전에
-          처리된 이벤트가 만들어진 뒤 처리되기까지 기다린 시간을 쟀다.
-        </p>
         <MeasureNote />
         <ul className="list-disc space-y-1 pl-5">
           <li>push는 3초 동안 593건을 만들었지만 143건만 보냈다. 나머지는 메모리에 남아 있다.</li>

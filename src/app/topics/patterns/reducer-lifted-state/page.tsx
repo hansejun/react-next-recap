@@ -210,6 +210,7 @@ describe("checkoutReducer", () => {
       </Section>
 
       <Section label="성과" title="어긋난 화면과 불가능한 상태가 렌더되지 않았다">
+        <p>수량은 +버튼을 10번 누르는 동안 선택기와 요약이 서로 다른 수량을 보여 준 순간을 셌고, 결제는 첫 시도가 실패한 뒤 재시도해 성공할 때까지 둘 이상의 표시가 동시에 그려진 렌더를 셌다.</p>
         <SubSection title="수량 선택기와 주문 요약">
           <OutcomeTable
             columns={["effect 동기화", "끌어올림"]}
@@ -238,10 +239,6 @@ describe("checkoutReducer", () => {
             ]}
           />
         </SubSection>
-        <p>
-          수량은 +버튼을 10번 누르는 동안 선택기와 요약이 서로 다른 수량을 보여 준 순간을 셌고, 결제는 첫 시도가
-          실패한 뒤 재시도해 성공할 때까지 둘 이상의 표시가 동시에 그려진 렌더를 셌다.
-        </p>
         <MeasureNote />
         <Callout title="개선되지 않은 것">
           <ul className="list-disc space-y-1 pl-5">

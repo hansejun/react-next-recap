@@ -89,12 +89,8 @@ export function firstErrorsPipeline(logs: string[]) {
       </Section>
 
       <Section label="성과" title="첫 에러 10개를 찾는 데 16ms가 0.1ms로 줄었다">
+        <p>로그 10만 줄(50줄에 한 줄꼴로 ERROR)에서 첫 ERROR 10개를 찾았다. <code>parse</code>가 몇 번 불렸는지는 한 번 실행해서 세고, 처리 시간은 20번 되풀이한 값의 중앙값을 적었다. 첫 에러 10개가 488번째 줄 안에 있으므로 그 뒤 99,512줄은 읽지도 않았다.</p>
         <MetricTable metrics={metrics} beforeLabel="배열 체이닝" afterLabel="제너레이터 파이프라인" />
-        <p>
-          로그 10만 줄(50줄에 한 줄꼴로 ERROR)에서 첫 ERROR 10개를 찾았다. <code>parse</code>가 몇 번 불렸는지는 한 번 실행해서
-          세고, 처리 시간은 20번 되풀이한 값의 중앙값을 적었다. 첫 에러 10개가 488번째 줄 안에 있으므로 그 뒤 99,512줄은 읽지도
-          않았다.
-        </p>
         <MeasureNote />
         <Callout title="개선되지 않은 것">
           <ul className="list-disc space-y-1 pl-5">

@@ -105,11 +105,8 @@ const page = (n: number) => primes.slice((n - 1) * PAGE_SIZE, n * PAGE_SIZE);
       </Section>
 
       <Section label="성과" title="마지막 페이지의 계산이 4.3ms에서 0.5ms로 줄었다">
+        <p>페이지를 열고 &quot;20페이지까지 넘기기&quot;를 눌러 소수 500개씩 20페이지(10,000개)를 차례로 넘기며, 마지막 페이지 하나를 보여 주는 데 걸린 계산 시간을 쟀다.</p>
         <MetricTable metrics={metrics} beforeLabel="매번 처음부터" afterLabel="제너레이터 + 캐시" />
-        <p>
-          페이지를 열고 &quot;20페이지까지 넘기기&quot;를 눌러 소수 500개씩 20페이지(10,000개)를 차례로 넘기며, 마지막 페이지 하나를
-          보여 주는 데 걸린 계산 시간을 쟀다.
-        </p>
         <MeasureNote />
         <ul className="list-disc space-y-1 pl-5">
           <li>매번 처음부터 계산하면 비용이 페이지 번호에 비례해 커진다. 20페이지 하나에 4.3ms가 들고, 페이지가 뒤로 갈수록 더 느려진다.</li>

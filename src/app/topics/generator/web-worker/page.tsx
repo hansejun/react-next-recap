@@ -121,8 +121,8 @@ for await (const progress of streamPrimeCount(LIMIT)) {
       </Section>
 
       <Section label="성과" title="화면은 멈추지 않고, 첫 결과는 훨씬 일찍 나타난다">
-        <MetricTable metrics={fromMain} beforeLabel="메인 스레드" afterLabel="워커 + 제너레이터" />
         <p>3,000,000보다 작은 소수를 세면서, 10만 개를 확인할 때마다 진행 상황을 보고하게 하고 Long Task와 첫 결과가 나타나는 시간을 쟀다.</p>
+        <MetricTable metrics={fromMain} beforeLabel="메인 스레드" afterLabel="워커 + 제너레이터" />
         <MeasureNote />
         <ul className="list-disc space-y-1 pl-5">
           <li>메인 스레드 계산은 351ms짜리 Long Task 하나다. 그동안 클릭도, 애니메이션도 멈춘다.</li>

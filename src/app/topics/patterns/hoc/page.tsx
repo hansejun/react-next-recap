@@ -249,6 +249,7 @@ function withMountCount<P extends object>(Component: ComponentType<P>) {
       </Section>
 
       <Section label="성과" title="최상위에서 만들자 입력값이 사라지지 않았다">
+        <p>입력창에 <code>hello</code>를 입력하고 관련 없는 버튼을 5번 누르는 동안 입력창이 다시 마운트된 횟수와 입력값을 확인했다.</p>
         <OutcomeTable
           columns={["렌더 중 생성", "최상위 생성"]}
           rows={[
@@ -265,10 +266,6 @@ function withMountCount<P extends object>(Component: ComponentType<P>) {
             },
           ]}
         />
-        <p>
-          입력창에 <code>hello</code>를 입력하고 관련 없는 버튼을 5번 누르는 동안 입력창이 다시 마운트된 횟수와 입력값을
-          확인했다.
-        </p>
         <MeasureNote />
         <Callout title="개선되지 않은 것">
           <ul className="list-disc space-y-1 pl-5">

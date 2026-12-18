@@ -255,11 +255,8 @@ return (
       </Section>
 
       <Section label="성과" title="DOM 노드가 4만 개에서 53개로 줄고 스크롤 중 멈춤이 사라졌다">
+        <p>행 10,000개 목록(행 높이 32px, 화면 높이 320px)에서 행 수를 1,000에서 10,000으로 바꾼 뒤 1.5초를 관찰하고, 이어서 400px씩 20번 스크롤하며 가장 긴 Long Task를 쟀다.</p>
         <MetricTable metrics={metrics} beforeLabel="전부 렌더" afterLabel="가상화" />
-        <p>
-          행 10,000개 목록(행 높이 32px, 화면 높이 320px)에서 행 수를 1,000에서 10,000으로 바꾼 뒤 1.5초를 관찰하고,
-          이어서 400px씩 20번 스크롤하며 가장 긴 Long Task를 쟀다.
-        </p>
         <MeasureNote />
         <Callout title="개선되지 않은 것">
           <ul className="list-disc space-y-1 pl-5">

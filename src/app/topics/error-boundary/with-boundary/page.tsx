@@ -138,6 +138,7 @@ export function reportError(error: unknown, info: { componentStack?: string | nu
       </Section>
 
       <Section label="성과" title="추천 글만 폴백으로 바뀌고, 메모는 남았고, 에러는 수집됐다">
+        <p>메모에 22자를 적고 추천 API가 깨진 응답을 보내게 한 뒤 추천 글을 새로고침해 비교했다.</p>
         <OutcomeTable
           columns={["바운더리 미사용", "위젯별 바운더리"]}
           rows={[
@@ -169,7 +170,6 @@ export function reportError(error: unknown, info: { componentStack?: string | nu
           ]}
         />
         <MeasureNote />
-        <p>메모에 22자를 적고 추천 API가 깨진 응답을 보내게 한 뒤 추천 글을 새로고침해 비교했다.</p>
         <Callout title="개선되지 않은 것">
           <ul className="list-disc space-y-1 pl-5">
             <li>

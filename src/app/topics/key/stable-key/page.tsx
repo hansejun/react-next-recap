@@ -70,6 +70,7 @@ const prepend = () => {
       </Section>
 
       <Section label="성과" title="체크가 모두 원래 항목에 남고, 추가 한 번에 새 행 하나만 렌더한다">
+        <p>위에서부터 3개를 체크한 500개 목록에 항목 하나를 추가해 비교했다.</p>
         <OutcomeTable
           columns={["key={index}", "key={Math.random()}", "key={todo.id}"]}
           rows={[
@@ -100,7 +101,6 @@ const prepend = () => {
           ]}
         />
         <MeasureNote />
-        <p>위에서부터 3개를 체크한 500개 목록에 항목 하나를 추가해 비교했다.</p>
         <Callout title="개선되지 않은 것">
           <ul className="list-disc space-y-1 pl-5">
             <li>

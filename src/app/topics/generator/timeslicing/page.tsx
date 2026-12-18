@@ -105,11 +105,8 @@ export async function runSliced<T>(task: Generator<void, T>, budgetMs = 5): Prom
       </Section>
 
       <Section label="성과" title="입력은 바로 반응하고, 색인은 조금 늦게 끝난다">
+        <p>CPU를 4배 느리게 한 상태에서 상품 5만 개의 색인을 만들기 시작하고, 곧바로 입력창에 &quot;kenya berry&quot;를 글자 사이 40ms 간격으로 쳐서 입력 반응 지연과 가장 긴 Long Task를 쟀다.</p>
         <MetricTable metrics={metrics} beforeLabel="한 번에 끝까지" afterLabel="5ms씩 나눠서" />
-        <p>
-          CPU를 4배 느리게 한 상태에서 상품 5만 개의 색인을 만들기 시작하고, 곧바로 입력창에 &quot;kenya berry&quot;를 글자 사이
-          40ms 간격으로 쳐서 입력 반응 지연과 가장 긴 Long Task를 쟀다.
-        </p>
         <MeasureNote />
         <Callout title="개선되지 않은 것">
           <ul className="list-disc space-y-1 pl-5">

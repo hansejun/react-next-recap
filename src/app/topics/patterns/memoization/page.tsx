@@ -192,6 +192,7 @@ function StructureList() {
       </Section>
 
       <Section label="비교" title="props를 안정시키거나 구조를 바꿔야 입력이 가벼워진다">
+        <p>상품 1,000행(행 하나의 렌더에 인위적 비용을 넣었다)에서 입력란에 10글자를 한 글자씩 입력하고, 글자마다 키 입력부터 React가 화면에 반영하기까지의 시간을 쟀다.</p>
         <OutcomeTable
           columns={["메모 없음", "memo + 인라인 props", "memo + 안정된 props", "구조 개선"]}
           rows={[
@@ -206,13 +207,8 @@ function StructureList() {
             },
           ]}
         />
-        <p>
-          상품 1,000행(행 하나의 렌더에 인위적 비용을 넣었다)에서 입력란에 10글자를 한 글자씩 입력하고, 글자마다 키 입력부터
-          React가 화면에 반영하기까지의 시간을 쟀다. memo만 붙여서는 소용없고, props를 안정시키는 쪽은 비교 비용이
-          남는 대신 기존 구조를 유지하며, state를 내리는 쪽은 비교 자체가 필요 없지만 컴포넌트 구조를 바꿔야 한다.
-          구조를 바꿀 수 있으면 구조 개선을, 바꾸기 어려우면 안정된 props와 memo를 고른다.
-        </p>
         <MeasureNote />
+        <p>memo만 붙여서는 소용없고, props를 안정시키는 쪽은 비교 비용이 남는 대신 기존 구조를 유지하며, state를 내리는 쪽은 비교 자체가 필요 없지만 컴포넌트 구조를 바꿔야 한다. 구조를 바꿀 수 있으면 구조 개선을, 바꾸기 어려우면 안정된 props와 memo를 고른다.</p>
         <Callout title="개선되지 않은 것">
           <ul className="list-disc space-y-1 pl-5">
             <li>

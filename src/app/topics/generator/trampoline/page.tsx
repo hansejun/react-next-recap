@@ -96,12 +96,8 @@ export function trampoline<T, R>(input: T, step: (input: T) => Generator<T, R, R
       </Section>
 
       <Section label="성과" title="처리할 수 있는 깊이가 크게 늘고, 대신 2.4배 느리다">
+        <p>답글이 한 줄로 이어진 댓글 트리의 깊이를 두 배씩 늘리다 오류가 나면 그 사이를 좁혀, 오류 없이 셀 수 있는 가장 깊은 깊이를 찾았다. 200만 단계에서는 측정을 멈췄다. 두 방식이 모두 처리하는 깊이 5,000 트리는 200번 되풀이한 평균 시간을 비교했다.</p>
         <MetricTable metrics={metrics} beforeLabel="재귀" afterLabel="트램펄린" />
-        <p>
-          답글이 한 줄로 이어진 댓글 트리의 깊이를 두 배씩 늘리다 오류가 나면 그 사이를 좁혀, 오류 없이 셀 수 있는 가장 깊은
-          깊이를 찾았다. 200만 단계에서는 측정을 멈췄다. 두 방식이 모두 처리하는 깊이 5,000 트리는 200번 되풀이한 평균 시간을
-          비교했다.
-        </p>
         <MeasureNote />
         <ul className="list-disc space-y-1 pl-5">
           <li>재귀는 약 6천 단계에서 멈췄다. 트램펄린은 측정 상한인 200만 단계까지 문제없이 셌다.</li>

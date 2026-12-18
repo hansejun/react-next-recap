@@ -133,6 +133,7 @@ const [isPending, startTransition] = useTransition();
       </Section>
 
       <Section label="성과" title="조용히 실패하던 이벤트 핸들러·비동기 에러가 폴백으로 이어졌다">
+        <p>세 버튼을 하나씩 누르고 폴백이 표시되는지 확인했다.</p>
         <OutcomeTable
           actionLabel="일으킨 에러"
           columns={["그냥 던짐", "바운더리에 연결"]}
@@ -158,10 +159,7 @@ const [isPending, startTransition] = useTransition();
           ]}
         />
         <MeasureNote />
-        <p>
-          세 버튼을 하나씩 누르고 폴백이 표시되는지 확인했다. 연결하고 나면 사용자 안내와 에러 수집이 한 경로로
-          모인다.
-        </p>
+        <p>연결하고 나면 사용자 안내와 에러 수집이 한 경로로 모인다.</p>
         <Callout title="개선되지 않은 것">
           연결은 자동이 아니다. <code>try/catch</code>나 트랜지션으로 감싸지 않은 핸들러는 여전히 조용히 실패한다.
           빠뜨린 곳을 찾으려면 전역 <code>error</code>, <code>unhandledrejection</code> 이벤트를 수집 도구에 연결해

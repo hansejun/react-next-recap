@@ -116,6 +116,7 @@ const Row = memo(function Row({ todo }) {
       </Section>
 
       <Section label="비교" title="index는 체크를 엉뚱한 항목에 붙이고, 무작위 key는 전부 지운다">
+        <p>위에서부터 3개를 체크한 500개 목록에 항목 하나를 추가해 비교했다.</p>
         <OutcomeTable
           columns={["key={index}", "key={Math.random()}"]}
           rows={[
@@ -136,12 +137,7 @@ const Row = memo(function Row({ todo }) {
           ]}
         />
         <MeasureNote />
-        <p>
-          위에서부터 3개를 체크한 500개 목록에 항목 하나를 추가해 비교했다. 입력창 데모에서 &quot;hello&quot;를 입력하면
-          무작위 key는 첫 글자 &quot;h&quot;만 들어가고 포커스가 풀려 나머지 네 글자가 입력되지 않았다. 어느 쪽도 쓰면 안 된다. key는 자리나
-          렌더 시점이 아니라 항목 자체에서 나와야 하고, 항목이 이미 가진 <code>id</code>를 그대로 쓰면 된다. 올바른
-          key라면 체크 3개가 원래 항목에 남고 새 행 1개만 렌더·마운트된다.
-        </p>
+        <p>입력창 데모에서 &quot;hello&quot;를 입력하면 무작위 key는 첫 글자 &quot;h&quot;만 들어가고 포커스가 풀려 나머지 네 글자가 입력되지 않았다. 어느 쪽도 쓰면 안 된다. key는 자리나 렌더 시점이 아니라 항목 자체에서 나와야 하고, 항목이 이미 가진 <code>id</code>를 그대로 쓰면 된다. 올바른 key라면 체크 3개가 원래 항목에 남고 새 행 1개만 렌더·마운트된다.</p>
       </Section>
 
       <PostFooter>
