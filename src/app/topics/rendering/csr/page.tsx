@@ -1,11 +1,11 @@
 import Link from "next/link";
-import { Callout, CodeBlock, MetricTable, PostFooter, PostHeader, Section } from "@/components/post";
+import { Callout, CodeBlock, MeasureNote, MetricTable, PostFooter, PostHeader, Section } from "@/components/post";
 import { Term } from "@/components/term";
 import { DemoFrame } from "../_components/demo-frame";
 import { MeasuredTimeline } from "../_components/measured-timeline";
-import { MEASUREMENT_ENV, RAW, bytes, compareMetrics, ms } from "../_components/metric-definitions";
+import { RAW, bytes, compareMetrics, ms } from "../_components/metric-definitions";
 
-const metrics = compareMetrics("csr", "csrShell", ["htmlStart", "fcp", "price", "reviews", "lcp", "interactive", "htmlBytes"]);
+const metrics = compareMetrics("csr", "csrShell", ["fcp", "reviews", "interactive"]);
 
 export default function RenderingCsrPage() {
   return (
@@ -125,20 +125,17 @@ export function ClientProduct() {
         </Callout>
       </Section>
 
-      <Section label="성과" title="첫 화면 표시 58% 단축">
+      <Section label="성과" title="빈 화면을 보는 시간이 1.6초에서 0.7초로 줄었다">
+        <p>느린 네트워크(Slow 4G 수준)와 CPU 4배 감속 조건에서, 가격 300ms·리뷰 1,500ms가 걸리는 상품 페이지를 열어 각 시각을 쟀다.</p>
         <MeasuredTimeline variants={["csr", "csrShell"]} />
         <MetricTable metrics={metrics} beforeLabel="CSR" afterLabel="CSR + 프리렌더 셸" />
-        <p className="text-xs text-neutral-500">측정 환경: {MEASUREMENT_ENV}</p>
+        <MeasureNote />
         <ul className="list-disc space-y-1 pl-5">
           <li>
-            <strong>
-              첫 화면 표시 {ms(RAW.csr.fcp)} → {ms(RAW.csrShell.fcp)}
-            </strong>
-            : 빈 화면을 보는 시간이 약 0.9초 줄었다. 헤더와 스켈레톤이 JS를 기다리지 않게 됐기 때문이다.
+            <strong>첫 화면 표시 1.6초 → 0.7초</strong>: 빈 화면을 보는 시간이 약 0.9초 줄었다. 헤더와 스켈레톤이 JS를 기다리지 않게 됐기 때문이다.
           </li>
           <li>
-            <strong>HTML은 {bytes(RAW.csr.htmlBytes)} → {bytes(RAW.csrShell.htmlBytes)}</strong>: 셸을 담는 비용은
-            0.2KB 남짓이다.
+            <strong>HTML은 3.4KB → 3.6KB</strong>: 셸을 담는 비용은 0.2KB 남짓이다.
           </li>
           <li>
             가격·리뷰·상호작용 시각이 0.2초쯤 당겨진 것은 <code>ssr: false</code>로 분리된 청크를 따로 받는 단계가
@@ -148,8 +145,7 @@ export function ClientProduct() {
         <Callout title="개선되지 않은 것">
           <ul className="list-disc space-y-1 pl-5">
             <li>
-              <strong>실제 콘텐츠가 나타나는 시각은 거의 그대로다</strong>({ms(RAW.csr.reviews)} →{" "}
-              {ms(RAW.csrShell.reviews)}). 데이터 요청이 여전히 JS 실행 뒤에 출발하기 때문이다. LCP도 2.9초로
+              <strong>실제 콘텐츠가 나타나는 시각은 거의 그대로다</strong>(3.1초 → 2.9초). 데이터 요청이 여전히 JS 실행 뒤에 출발하기 때문이다. LCP도 2.9초로
               &apos;좋음&apos; 기준(2.5초)을 넘는다.
             </li>
             <li>

@@ -1,27 +1,14 @@
 import Link from "next/link";
-import { Callout, CodeBlock, MetricTable, PostFooter, PostHeader, Section } from "@/components/post";
+import { Callout, CodeBlock, MeasureNote, OutcomeTable, PostFooter, PostHeader, Section } from "@/components/post";
 import { Term } from "@/components/term";
 import { DemoFrame } from "../_components/demo-frame";
 import { MeasuredTimeline } from "../_components/measured-timeline";
-import { MEASUREMENT_ENV, METRIC, RAW, bytes, compareMetrics, ms } from "../_components/metric-definitions";
+import { RAW, ms } from "../_components/metric-definitions";
 import { StreamViewer } from "../_components/stream-viewer";
 
-const STALE_METRIC = {
-  name: "실제 가격과 다른 응답",
-  description:
-    "응답에 담긴 가격이 그 순간의 실제 가격과 달랐던 횟수. 실제 가격은 10초마다 바뀐다. 60초 동안 2초 간격으로 30번 요청했다.",
-};
-
-const vsStreaming = [
-  ...compareMetrics("ssrStreaming", "ppr", ["fcp", "price", "reviews", "lcp", "interactive", "htmlBytes"]),
-  { ...STALE_METRIC, before: "0 / 30", after: "0 / 30" },
-];
-
-const vsIsr = [
-  { ...STALE_METRIC, before: "22 / 30", after: "0 / 30" },
-  { ...METRIC.dataAge, name: "가격 데이터 나이 (중앙값)", before: "7.4초", after: "0초" },
-  ...compareMetrics("isr", "ppr", ["fcp", "price", "reviews", "lcp", "htmlBytes"]),
-];
+const columns = ["스트리밍 SSR", "ISR (10초)", "부분 프리렌더링"];
+const variants = ["ssrStreaming", "isr", "ppr"] as const;
+const timing = (key: "fcp" | "price" | "reviews") => variants.map((variant) => ms(RAW[variant][key]));
 
 export default function RenderingPprPage() {
   return (
@@ -156,47 +143,55 @@ export default function PprPage() {
         </Callout>
       </Section>
 
-      <Section label="성과" title="리뷰는 ISR처럼 빠르게, 가격은 SSR처럼 정확하게">
-        <MeasuredTimeline variants={["ssrStreaming", "isr", "ppr"]} />
-        <p>스트리밍 SSR과 비교하면 정확도는 그대로 두고 느린 리뷰를 기다리지 않게 됐다.</p>
-        <MetricTable metrics={vsStreaming} beforeLabel="스트리밍 SSR" afterLabel="부분 프리렌더링" />
-        <p>ISR과 비교하면 가격이 0.07초 늦게 나타나는 대신 항상 맞는다.</p>
-        <MetricTable metrics={vsIsr} beforeLabel="ISR (10초)" afterLabel="부분 프리렌더링" />
-        <p className="text-xs text-neutral-500">
-          측정 환경: {MEASUREMENT_ENV}. 가격 정확도는 60초 동안 2초 간격으로 30번 요청해 응답의 가격과 그 순간의
-          실제 가격을 비교했다.
+      <Section label="비교" title="리뷰는 ISR만큼 빠르고 가격은 스트리밍 SSR만큼 정확하다">
+        <p>
+          리뷰처럼 조금 낡아도 되는 부분이 크고 느리다면 부분 프리렌더링을, 페이지 전체가 최신이어야 하면 스트리밍
+          SSR을, 가격이 조금 낡아도 되면 ISR을 고른다.
         </p>
+        <p>
+          느린 네트워크(Slow 4G 수준)와 CPU 4배 감속 조건에서 세 방식의 시각을 쟀다. 가격 정확도는 60초 동안 2초
+          간격으로 30번 요청해, 응답에 담긴 가격이 그 순간의 실제 가격(10초마다 바뀐다)과 같은지 비교했다.
+        </p>
+        <MeasuredTimeline variants={["ssrStreaming", "isr", "ppr"]} />
+        <OutcomeTable
+          actionLabel="지표"
+          columns={columns}
+          rows={[
+            { action: "첫 화면 표시", results: timing("fcp") },
+            { action: "가격 표시", results: timing("price") },
+            { action: "리뷰 표시", results: timing("reviews") },
+            { action: "가격 데이터 나이", results: ["0초", "7.4초", "0초"] },
+            { action: "실제 가격과 다른 응답", results: ["30번 중 0번", "30번 중 22번", "30번 중 0번"] },
+          ]}
+        />
+        <MeasureNote />
         <ul className="list-disc space-y-1 pl-5">
           <li>
-            <strong>
-              리뷰 표시 {ms(RAW.ssrStreaming.reviews)} → {ms(RAW.ppr.reviews)}
-            </strong>
-            : 가장 큰 콘텐츠가 셸에 들어가면서 LCP도 {ms(RAW.ssrStreaming.lcp)}에서 {ms(RAW.ppr.lcp)}로 줄었다.
+            <strong>리뷰 표시 1.5초 → 0.5초</strong>: 가장 큰 콘텐츠가 셸에 들어가면서 LCP도 1.5초에서 0.7초로 줄었다.
           </li>
           <li>
             <strong>서버가 요청마다 하는 일이 줄었다.</strong> 1,500ms짜리 리뷰 조회는 한 시간에 한 번이고, 요청마다
             실행되는 것은 300ms짜리 가격 조회뿐이다.
           </li>
           <li>
-            <strong>실제 가격과 다른 응답 22 → 0</strong>: 가격은 캐시를 거치지 않는다.
+            <strong>ISR에서 30번 중 22번이던 낡은 가격이 0번이 됐다</strong>: 가격은 캐시를 거치지 않는다.
           </li>
         </ul>
         <Callout title="개선되지 않은 것">
           <ul className="list-disc space-y-1 pl-5">
             <li>
-              <strong>가격 자체는 빨라지지 않았다</strong>({ms(RAW.ssrStreaming.price)} → {ms(RAW.ppr.price)}). 요청
+              <strong>가격 자체는 빨라지지 않았다</strong>(0.6초 → 0.6초). 요청
               시 데이터는 여전히 조회 시간만큼 걸리고, 그동안 스켈레톤이 보인다. 동적 구멍은 작을수록 좋다.
             </li>
             <li>
-              <strong>상호작용 가능 시점은 같다</strong>({ms(RAW.ssrStreaming.interactive)} →{" "}
-              {ms(RAW.ppr.interactive)}). JS를 받아 하이드레이션하는 비용은 렌더링 방식과 무관하다.
+              <strong>상호작용 가능 시점은 같다</strong>(1.4초 → 1.4초). JS를 받아 하이드레이션하는 비용은 렌더링 방식과 무관하다.
             </li>
             <li>
               <strong>리뷰는 최대 1시간 낡는다.</strong> 캐시한 부분에는 ISR의 한계가 그대로 적용된다. 새 리뷰가
               등록될 때 <code>updateTag</code>로 무효화하는 식으로 보완한다.
             </li>
             <li>
-              <strong>HTML 크기는 스트리밍 SSR과 비슷하다</strong>({bytes(RAW.ppr.htmlBytes)}). 스켈레톤과 교체
+              <strong>HTML 크기는 스트리밍 SSR과 비슷하다</strong>(9.2KB). 스켈레톤과 교체
               스크립트가 붙는 것은 같다.
             </li>
             <li>

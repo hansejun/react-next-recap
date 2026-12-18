@@ -1,9 +1,9 @@
 import Link from "next/link";
-import { Callout, CodeBlock, MetricTable, PostFooter, PostHeader, Section } from "@/components/post";
+import { Callout, CodeBlock, MeasureNote, MetricTable, PostFooter, PostHeader, Section } from "@/components/post";
 import { Term } from "@/components/term";
 import { DemoFrame } from "../_components/demo-frame";
 import { MeasuredTimeline } from "../_components/measured-timeline";
-import { FRESHNESS, MEASUREMENT_ENV, METRIC, RAW, change, ms } from "../_components/metric-definitions";
+import { FRESHNESS, METRIC, RAW, change, ms } from "../_components/metric-definitions";
 
 const speedMetrics = (["htmlStart", "fcp", "reviews", "lcp", "interactive"] as const).map((key) => ({
   ...METRIC[key],
@@ -14,13 +14,6 @@ const speedMetrics = (["htmlStart", "fcp", "reviews", "lcp", "interactive"] as c
 
 const freshnessMetrics = [
   { ...METRIC.dataAge, before: FRESHNESS.ssg, after: FRESHNESS.isr },
-  {
-    name: "실제 가격과 다른 응답",
-    description:
-      "응답에 담긴 가격이 그 순간의 실제 가격과 달랐던 횟수. 실제 가격은 10초마다 바뀐다. 60초 동안 2초 간격으로 30번 요청했다.",
-    before: "25 / 30",
-    after: "22 / 30",
-  },
   {
     ...METRIC.onDemandAge,
     before: "갱신 불가 (다시 빌드)",
@@ -203,13 +196,12 @@ export async function revalidateProduct() {
         </Callout>
       </Section>
 
-      <Section label="성과" title="속도는 그대로, 데이터 나이는 203초에서 7.4초로">
-        <MetricTable metrics={freshnessMetrics} beforeLabel="SSG" afterLabel="ISR (10초)" />
-        <p className="text-xs text-neutral-500">
-          측정 환경: {MEASUREMENT_ENV}. 데이터 나이는 빌드 약 3분 뒤부터 60초 동안 2초 간격으로 30번 요청해 응답에
-          담긴 생성 시각으로 계산했다. 수정 직후 데이터 나이는 12초 대기 후 페이지에 표시된 값과 &quot;지금
-          재검증&quot;을 누른 뒤 표시된 값이다.
+      <Section label="성과" title="속도는 그대로, 데이터 나이는 203초에서 7.4초로 줄었다">
+        <p>
+          빌드 약 3분 뒤부터 60초 동안 2초 간격으로 30번 요청해 응답에 담긴 데이터의 나이를 쟀다. 수정 직후 값은 12초를 기다린 뒤 페이지에 표시된 값과 &quot;지금 재검증&quot;을 누른 뒤 표시된 값이다.
         </p>
+        <MetricTable metrics={freshnessMetrics} beforeLabel="SSG" afterLabel="ISR (10초)" />
+        <MeasureNote />
         <ul className="list-disc space-y-1 pl-5">
           <li>
             <strong>속도는 SSG와 같다.</strong> 첫 화면 표시와 콘텐츠 완성 시각의 차이는 측정 오차 수준이다. 재생성은
@@ -219,8 +211,7 @@ export async function revalidateProduct() {
             <strong>데이터 나이가 재검증 주기 근처에 묶인다.</strong> SSG는 빌드 후 지난 시간만큼 계속 늘어난다.
           </li>
           <li>
-            <strong>온디맨드 재검증은 주기와 무관하게 즉시 반영된다</strong>({FRESHNESS.onDemandBefore} →{" "}
-            {FRESHNESS.onDemandAfter}).
+            <strong>온디맨드 재검증은 주기와 무관하게 즉시 반영된다</strong>(20초 → 2초).
           </li>
         </ul>
         <Callout title="개선되지 않은 것">
@@ -232,7 +223,7 @@ export async function revalidateProduct() {
             </li>
             <li>
               <strong>방문이 뜸한 페이지는 주기보다 훨씬 낡는다.</strong> 재생성은 요청이 와야 시작된다. 측정에서도
-              한동안 요청이 없다가 온 첫 요청은 {FRESHNESS.isrIdleFirst} 전 데이터를 받았다.
+              한동안 요청이 없다가 온 첫 요청은 46.8초 전 데이터를 받았다.
             </li>
             <li>
               <strong>사용자별 내용을 담을 수 없다.</strong> 캐시된 페이지는 모든 사용자에게 같다. 로그인 정보,

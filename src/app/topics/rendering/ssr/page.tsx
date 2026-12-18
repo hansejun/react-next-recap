@@ -1,20 +1,12 @@
 import Link from "next/link";
-import { Callout, CodeBlock, MetricTable, PostFooter, PostHeader, Section } from "@/components/post";
+import { Callout, CodeBlock, MeasureNote, MetricTable, PostFooter, PostHeader, Section } from "@/components/post";
 import { Term } from "@/components/term";
 import { DemoFrame } from "../_components/demo-frame";
 import { MeasuredTimeline } from "../_components/measured-timeline";
-import { MEASUREMENT_ENV, RAW, bytes, compareMetrics, ms } from "../_components/metric-definitions";
+import { RAW, compareMetrics, ms } from "../_components/metric-definitions";
 import { StreamViewer } from "../_components/stream-viewer";
 
-const metrics = compareMetrics("ssrBlocking", "ssrStreaming", [
-  "htmlStart",
-  "fcp",
-  "price",
-  "reviews",
-  "lcp",
-  "interactive",
-  "htmlBytes",
-]);
+const metrics = compareMetrics("ssrBlocking", "ssrStreaming", ["fcp", "price", "interactive"]);
 
 export default function RenderingSsrPage() {
   return (
@@ -170,40 +162,31 @@ export default function SsrStreamingPage() {
         />
       </Section>
 
-      <Section label="성과" title="첫 화면 58%, 상호작용 가능 43% 단축">
+      <Section label="성과" title="첫 화면은 1.6초에서 0.7초로, 버튼은 2.4초에서 1.4초로 빨라졌다">
+        <p>느린 네트워크(Slow 4G 수준)와 CPU 4배 감속 조건에서, 가격 300ms·리뷰 1,500ms가 걸리는 상품 페이지를 열어 각 시각을 쟀다.</p>
         <MeasuredTimeline variants={["ssrBlocking", "ssrStreaming"]} />
         <MetricTable metrics={metrics} beforeLabel="SSR (blocking)" afterLabel="스트리밍 SSR" />
-        <p className="text-xs text-neutral-500">측정 환경: {MEASUREMENT_ENV}</p>
+        <MeasureNote />
         <ul className="list-disc space-y-1 pl-5">
           <li>
-            <strong>
-              HTML 본문 도착 {ms(RAW.ssrBlocking.htmlStart)} → {ms(RAW.ssrStreaming.htmlStart)}
-            </strong>
-            : 헤더와 스켈레톤이 데이터를 기다리지 않는다.
+            <strong>첫 화면 표시 1.6초 → 0.7초</strong>: 헤더와 스켈레톤이 데이터를 기다리지 않는다.
           </li>
           <li>
-            <strong>
-              가격 표시 {ms(RAW.ssrBlocking.price)} → {ms(RAW.ssrStreaming.price)}
-            </strong>
-            : 300ms짜리 데이터가 1,500ms짜리 데이터에 묶여 있던 것이 풀렸다.
+            <strong>가격 표시 1.5초 → 0.6초</strong>: 300ms짜리 데이터가 1,500ms짜리 데이터에 묶여 있던 것이 풀렸다.
           </li>
           <li>
-            <strong>
-              상호작용 가능 {ms(RAW.ssrBlocking.interactive)} → {ms(RAW.ssrStreaming.interactive)}
-            </strong>
-            : JS 다운로드가 서버의 데이터 대기와 겹쳐서 진행됐다.
+            <strong>상호작용 가능 2.4초 → 1.4초</strong>: JS 다운로드가 서버의 데이터 대기와 겹쳐서 진행됐다.
           </li>
         </ul>
         <Callout title="개선되지 않은 것">
           <ul className="list-disc space-y-1 pl-5">
             <li>
-              <strong>리뷰가 나타나는 시각은 같다</strong>({ms(RAW.ssrBlocking.reviews)} →{" "}
-              {ms(RAW.ssrStreaming.reviews)}). 스트리밍은 데이터 조회를 빠르게 하지 않는다. 가장 큰 콘텐츠가
+              <strong>리뷰가 나타나는 시각은 같다</strong>(1.6초 → 1.5초). 스트리밍은 데이터 조회를 빠르게 하지 않는다. 가장 큰 콘텐츠가
               리뷰여서 LCP도 그대로다.
             </li>
             <li>
               <strong>
-                HTML이 {bytes(RAW.ssrBlocking.htmlBytes)} → {bytes(RAW.ssrStreaming.htmlBytes)}로 커졌다.
+                HTML이 5.6KB에서 9.3KB로 커졌다.
               </strong>{" "}
               스켈레톤, 교체용 스크립트, 조각마다 붙는 컴포넌트 페이로드가 추가된다.
             </li>
