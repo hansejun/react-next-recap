@@ -43,7 +43,7 @@ export const OrderListApi = {
   schema: spec(
     z
       .object({
-        label: DynamicStringSchema.describe("REF:#/$defs/DynamicString|The question or instruction above the list.").optional(),
+        label: DynamicStringSchema.describe("REF:#/$defs/DynamicString|A short instruction. Put the question itself in a Text above.").optional(),
         items: z
           .array(
             z

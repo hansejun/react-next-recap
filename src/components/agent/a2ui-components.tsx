@@ -28,17 +28,39 @@ function Children({ children, buildChild }: { children?: ChildRef[]; buildChild:
   );
 }
 
-/** `코드` 표시만 인라인 코드로 그리는 한 줄 글. 선택지·라벨처럼 짧은 글에 쓴다 */
+const INLINE_CODE =
+  "rounded-[5px] border border-black/10 bg-[#f2f2f2] px-[3px] py-[2px] font-mono text-[0.8125em] dark:border-white/15 dark:bg-[#1a1a1a]";
+
+/** `코드`와 **굵게** 표시만 처리하는 한 줄 글. 선택지·라벨처럼 짧은 글에 쓴다 */
 function InlineText({ text }: { text?: string }) {
-  return (text ?? "").split(/`([^`]+)`/).map((piece, index) =>
-    index % 2 === 1 ? (
-      <code key={index} className="rounded-[5px] border border-black/10 bg-[#f2f2f2] px-[3px] py-[2px] font-mono text-[0.8125em] dark:border-white/15 dark:bg-[#1a1a1a]">
-        {piece}
-      </code>
-    ) : (
-      piece
-    ),
-  );
+  // 코드(`...`)와 굵게(**...**)만 처리한다. 괄호로 감싼 분할이라 홀수 칸이 표시 대상이다
+  return (text ?? "").split(/(`[^`]+`|\*\*[^*]+\*\*)/).map((piece, index) => {
+    if (index % 2 === 0) return piece;
+    if (piece.startsWith("`")) {
+      return (
+        <code key={index} className={INLINE_CODE}>
+          {piece.slice(1, -1)}
+        </code>
+      );
+    }
+    // 굵은 글씨 안의 `코드`도 코드로 그린다
+    return (
+      <strong key={index} className="font-semibold">
+        {piece
+          .slice(2, -2)
+          .split(/`([^`]+)`/)
+          .map((inner, innerIndex) =>
+            innerIndex % 2 === 1 ? (
+              <code key={innerIndex} className={INLINE_CODE}>
+                {inner}
+              </code>
+            ) : (
+              inner
+            ),
+          )}
+      </strong>
+    );
+  });
 }
 
 const JUSTIFY: Record<string, string> = {
