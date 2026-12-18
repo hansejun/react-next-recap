@@ -1,7 +1,7 @@
 import Link from "next/link";
-import { Callout, CodeBlock, MetricTable, PostFooter, PostHeader, Section, SubSection, type Metric } from "@/components/post";
+import { Callout, CodeBlock, MetricTable, MeasureNote, PostFooter, PostHeader, Section, SubSection, type Metric } from "@/components/post";
 import { Term } from "@/components/term";
-import { ENV_SLOW_CPU, MEASURED, METRIC, TIMESLICING_CHANGE } from "../_components/metric-definitions";
+import { MEASURED, METRIC, TIMESLICING_CHANGE } from "../_components/metric-definitions";
 import { IndexBuilder } from "./_components/index-builder";
 
 const { sync, sliced } = MEASURED.timeslicing;
@@ -18,7 +18,7 @@ export default function TimeslicingPage() {
       <PostHeader
         eyebrow="제너레이터 · 07.7"
         title="시간 분할 (Time Slicing)"
-        summary={`긴 작업을 한 번에 실행하면 그동안 입력이 처리되지 않는다. 작업을 제너레이터로 만들어 한 단위마다 yield하게 하면, 실행하는 쪽이 5ms씩 나눠 진행하고 사이사이 브라우저에 양보할 수 있다. 상품 5만 개의 검색 색인을 만드는 동안 입력 반응 지연이 ${sync.inputDelay}에서 ${sliced.inputDelay}로 줄어든다.`}
+        summary={`긴 작업을 한 번에 실행하면 그동안 입력이 처리되지 않는다. 작업을 제너레이터로 만들어 한 단위마다 yield하게 하면, 실행하는 쪽이 5ms씩 나눠 진행하고 사이사이 브라우저에 양보할 수 있다. 상품 5만 개의 검색 색인을 만드는 동안 입력 반응 지연이 472ms에서 16ms로 줄어든다.`}
       />
 
       <Section label="문제" title="색인을 만드는 동안 입력창이 얼어붙는다">
@@ -106,14 +106,15 @@ export async function runSliced<T>(task: Generator<void, T>, budgetMs = 5): Prom
 
       <Section label="성과" title="입력은 바로 반응하고, 색인은 조금 늦게 끝난다">
         <MetricTable metrics={metrics} beforeLabel="한 번에 끝까지" afterLabel="5ms씩 나눠서" />
-        <p className="text-xs text-neutral-500">
-          측정 환경: {ENV_SLOW_CPU} · 상품 50,000개 · 입력창에 초점을 둔 뒤 색인 만들기를 시작하고, 곧바로 &quot;kenya berry&quot;를
-          글자 간 40ms 간격으로 입력
+        <p>
+          CPU를 4배 느리게 한 상태에서 상품 5만 개의 색인을 만들기 시작하고, 곧바로 입력창에 &quot;kenya berry&quot;를 글자 사이
+          40ms 간격으로 쳐서 입력 반응 지연과 가장 긴 Long Task를 쟀다.
         </p>
+        <MeasureNote />
         <Callout title="개선되지 않은 것">
           <ul className="list-disc space-y-1 pl-5">
             <li>
-              <strong>전체 시간은 늘어난다({sync.indexTime} → {sliced.indexTime}).</strong> 양보할 때마다 다른 작업(입력 처리, 화면
+              <strong>전체 시간은 늘어난다(480ms → 609ms).</strong> 양보할 때마다 다른 작업(입력 처리, 화면
               그리기)이 끼어들고, 다시 돌아오는 비용이 든다. 사용자가 기다리는 결과가 이 작업 하나뿐이라면 차라리 로딩 표시와 함께
               한 번에 끝내는 편이 나을 수도 있다.
             </li>

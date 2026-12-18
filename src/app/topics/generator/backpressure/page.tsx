@@ -1,7 +1,7 @@
 import Link from "next/link";
-import { Callout, CodeBlock, MetricTable, PostFooter, PostHeader, Section, type Metric } from "@/components/post";
+import { Callout, CodeBlock, MetricTable, MeasureNote, PostFooter, PostHeader, Section, type Metric } from "@/components/post";
 import { Term } from "@/components/term";
-import { ENV, MEASURED, METRIC } from "../_components/metric-definitions";
+import { MEASURED, METRIC } from "../_components/metric-definitions";
 import { BackpressureDemo } from "./_components/backpressure-demo";
 
 const { push, pull } = MEASURED.backpressure;
@@ -9,7 +9,6 @@ const { push, pull } = MEASURED.backpressure;
 const metrics: Metric[] = [
   { ...METRIC.maxQueue, before: push.maxQueue, after: pull.maxQueue, change: "-100%" },
   { ...METRIC.latency, before: push.latency, after: pull.latency, change: "-100%" },
-  { ...METRIC.consumed, before: push.consumed, after: pull.consumed, change: "-" },
 ];
 
 export default function BackpressurePage() {
@@ -18,7 +17,7 @@ export default function BackpressurePage() {
       <PostHeader
         eyebrow="제너레이터 · 07.6"
         title="백프레셔 관리"
-        summary={`만드는 쪽이 쓰는 쪽보다 빠르면 그 차이만큼 어딘가에 쌓인다. 생산자가 자기 속도로 밀어 넣는(push) 구조에서는 3초 만에 대기열이 ${push.maxQueue}로 불어나고 지연이 ${push.latency}까지 늘었다. 비동기 제너레이터로 소비자가 당길 때만 만들게(pull) 하면 대기열이 생기지 않는다.`}
+        summary={`만드는 쪽이 쓰는 쪽보다 빠르면 그 차이만큼 어딘가에 쌓인다. 생산자가 자기 속도로 밀어 넣는(push) 구조에서는 3초 만에 대기열이 450건로 불어나고 지연이 2,245ms까지 늘었다. 비동기 제너레이터로 소비자가 당길 때만 만들게(pull) 하면 대기열이 생기지 않는다.`}
       />
 
       <Section label="문제" title="보내는 속도보다 4배 빨리 쌓인다">
@@ -78,19 +77,21 @@ for await (const event of logEvents()) {
         </Callout>
       </Section>
 
-      <Section label="성과" title="대기열 0건, 지연 0ms">
+      <Section label="성과" title="대기열이 쌓이지 않고, 이벤트가 바로 처리된다">
         <MetricTable metrics={metrics} beforeLabel="push (배열 대기열)" afterLabel="pull (비동기 제너레이터)" />
-        <p className="text-xs text-neutral-500">
-          측정 환경: {ENV} · 생산 5ms마다 · 전송 20ms · 3초 실행 · 지연은 마지막으로 처리된 이벤트 기준
+        <p>
+          생산자가 5ms마다 이벤트를 만들고 전송에 20ms가 걸리는 상태로 3초 동안 실행했다. 대기열의 최댓값과, 실행을 멈추기 직전에
+          처리된 이벤트가 만들어진 뒤 처리되기까지 기다린 시간을 쟀다.
         </p>
+        <MeasureNote />
         <ul className="list-disc space-y-1 pl-5">
-          <li>push는 3초 동안 {push.consumed.split(" / ")[1]}을 만들었지만 {push.consumed.split(" / ")[0]}건만 보냈다. 나머지는 메모리에 남아 있다.</li>
+          <li>push는 3초 동안 593건을 만들었지만 143건만 보냈다. 나머지는 메모리에 남아 있다.</li>
           <li>pull은 만든 만큼 모두 보냈다. 만든 즉시 보내므로 지연이 없다.</li>
         </ul>
         <Callout title="개선되지 않은 것">
           <ul className="list-disc space-y-1 pl-5">
             <li>
-              <strong>보내는 양 자체는 줄었다.</strong> pull은 3초 동안 {pull.consumed.split(" / ")[0]}건을 보냈다. push보다 적은
+              <strong>보내는 양 자체는 줄었다.</strong> pull은 3초 동안 111건을 보냈다. push보다 적은
               것은 이벤트를 하나 만드는 데도 시간이 걸리고(5ms) 그동안 전송이 멈추기 때문이다. 생산과 소비를 겹치려면 크기가 정해진
               버퍼(예: 최대 10건)를 두고 그 안에서만 미리 만든다.
             </li>

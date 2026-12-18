@@ -1,21 +1,14 @@
 import Link from "next/link";
-import { Callout, CodeBlock, MetricTable, PostFooter, PostHeader, Section, SubSection, type Metric } from "@/components/post";
+import { Callout, CodeBlock, MetricTable, MeasureNote, PostFooter, PostHeader, Section, SubSection, type Metric } from "@/components/post";
 import { Term } from "@/components/term";
-import { ENV, MEASURED, METRIC } from "../_components/metric-definitions";
+import { MEASURED, METRIC } from "../_components/metric-definitions";
 import { PrimeCounter } from "./_components/prime-counter";
 
-const { main, once, stream } = MEASURED.worker;
+const { main, stream } = MEASURED.worker;
 
 const fromMain: Metric[] = [
   { ...METRIC.longTask, before: main.longTask, after: stream.longTask, change: "-100%" },
   { ...METRIC.firstResult, before: main.firstResult, after: stream.firstResult, change: "-90%" },
-  { ...METRIC.totalTime, before: main.totalTime, after: stream.totalTime, change: "+8%" },
-];
-
-const fromOnce: Metric[] = [
-  { ...METRIC.longTask, before: once.longTask, after: stream.longTask, change: "-" },
-  { ...METRIC.firstResult, before: once.firstResult, after: stream.firstResult, change: "-90%" },
-  { ...METRIC.totalTime, before: once.totalTime, after: stream.totalTime, change: "-" },
 ];
 
 export default function WebWorkerPage() {
@@ -24,7 +17,7 @@ export default function WebWorkerPage() {
       <PostHeader
         eyebrow="제너레이터 · 07.4"
         title="웹 워커 연동"
-        summary={`무거운 계산을 웹 워커로 옮기면 화면은 멈추지 않지만, 결과를 다 계산한 뒤 한 번에 보내면 사용자는 끝날 때까지 아무것도 보지 못한다. 워커 안의 계산을 제너레이터로 쪼개 yield마다 보내고, 메인 스레드는 비동기 제너레이터로 받으면 첫 결과가 ${once.firstResult}에서 ${stream.firstResult}로 당겨지고 취소도 for 문의 break 하나로 된다.`}
+        summary={`무거운 계산을 웹 워커로 옮기면 화면은 멈추지 않지만, 결과를 다 계산한 뒤 한 번에 보내면 사용자는 끝날 때까지 아무것도 보지 못한다. 워커 안의 계산을 제너레이터로 쪼개 yield마다 보내고, 메인 스레드는 비동기 제너레이터로 받으면 첫 결과가 380ms에서 37ms로 당겨지고 취소도 for 문의 break 하나로 된다.`}
       />
 
       <Section label="문제" title="화면이 멈추거나, 끝날 때까지 아무것도 모른다">
@@ -127,23 +120,22 @@ for await (const progress of streamPrimeCount(LIMIT)) {
         </Callout>
       </Section>
 
-      <Section label="성과" title="화면은 멈추지 않고, 첫 결과는 90% 빨리">
-        <p>메인 스레드에서 계산할 때와 비교한 결과다.</p>
+      <Section label="성과" title="화면은 멈추지 않고, 첫 결과는 훨씬 일찍 나타난다">
         <MetricTable metrics={fromMain} beforeLabel="메인 스레드" afterLabel="워커 + 제너레이터" />
-        <p>워커에서 한 번에 보낼 때와 비교한 결과다.</p>
-        <MetricTable metrics={fromOnce} beforeLabel="워커 + onmessage" afterLabel="워커 + 제너레이터" />
-        <p className="text-xs text-neutral-500">측정 환경: {ENV} · 3,000,000보다 작은 소수 세기 1회 · 10만 개마다 진행 상황 보고</p>
+        <p>3,000,000보다 작은 소수를 세면서, 10만 개를 확인할 때마다 진행 상황을 보고하게 하고 Long Task와 첫 결과가 나타나는 시간을 쟀다.</p>
+        <MeasureNote />
         <ul className="list-disc space-y-1 pl-5">
-          <li>메인 스레드 계산은 {main.longTask}짜리 Long Task 하나다. 그동안 클릭도, 애니메이션도 멈춘다.</li>
+          <li>메인 스레드 계산은 351ms짜리 Long Task 하나다. 그동안 클릭도, 애니메이션도 멈춘다.</li>
+          <li>워커에서 결과를 한 번에 보내는 방식도 Long Task는 없지만, 첫 결과가 380ms에야 나타난다.</li>
           <li>
-            워커로 옮기면 Long Task가 사라지고, 제너레이터로 쪼개 보내면 첫 진행률이 {stream.firstResult}에 나타난다. 사용자는
+            워커로 옮기면 Long Task가 사라지고, 제너레이터로 쪼개 보내면 첫 진행률이 37ms에 나타난다. 사용자는
             작업이 진행 중이라는 것을 바로 안다.
           </li>
         </ul>
         <Callout title="개선되지 않은 것">
           <ul className="list-disc space-y-1 pl-5">
             <li>
-              <strong>전체 시간은 줄지 않는다(오히려 약간 늘어난다).</strong> 워커를 만들고 스크립트를 받는 비용, 메시지를 보내는
+              <strong>전체 시간은 줄지 않는다(353ms → 380ms로 약간 늘어난다).</strong> 워커를 만들고 스크립트를 받는 비용, 메시지를 보내는
               비용이 더해진다. 계산 자체를 빠르게 하는 것은 알고리즘(예: 에라토스테네스의 체)이다.
             </li>
             <li>

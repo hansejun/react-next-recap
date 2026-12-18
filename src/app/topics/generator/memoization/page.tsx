@@ -1,14 +1,12 @@
 import Link from "next/link";
-import { Callout, CodeBlock, MetricTable, PostFooter, PostHeader, Section, SubSection, type Metric } from "@/components/post";
+import { Callout, CodeBlock, MetricTable, MeasureNote, PostFooter, PostHeader, Section, SubSection, type Metric } from "@/components/post";
 import { Term } from "@/components/term";
-import { ENV, MEASURED, METRIC } from "../_components/metric-definitions";
+import { MEASURED, METRIC } from "../_components/metric-definitions";
 import { PrimePager } from "./_components/prime-pager";
 
 const { naive, memo } = MEASURED.memo;
 
 const metrics: Metric[] = [
-  { ...METRIC.divisions, before: naive.divisions, after: memo.divisions, change: "-88%" },
-  { ...METRIC.computeTime, before: naive.computeTime, after: memo.computeTime, change: "-79%" },
   { ...METRIC.lastPageTime, before: naive.lastPageTime, after: memo.lastPageTime, change: "-88%" },
 ];
 
@@ -18,7 +16,7 @@ export default function GeneratorMemoizationPage() {
       <PostHeader
         eyebrow="제너레이터 · 07.1"
         title="메모이제이션과 캐싱 전략"
-        summary={`제너레이터는 멈춘 자리를 기억한다. 수열을 페이지 단위로 보여 줄 때 매번 처음부터 계산하는 대신 하나의 제너레이터를 이어서 진행하고 꺼낸 값을 쌓아 두면, 소수 1만 개를 20페이지에 걸쳐 보여 주는 계산량이 ${naive.divisions}에서 ${memo.divisions}로 줄어든다.`}
+        summary={`제너레이터는 멈춘 자리를 기억한다. 수열을 페이지 단위로 보여 줄 때 매번 처음부터 계산하는 대신 하나의 제너레이터를 이어서 진행하고 꺼낸 값을 쌓아 두면, 소수 1만 개를 20페이지에 걸쳐 보여 주는 20페이지째를 보여 주는 계산 시간이 4.3ms에서 0.5ms로 줄어든다.`}
       />
 
       <Section label="문제" title="페이지를 넘길 때마다 1번째 소수부터 다시 센다">
@@ -106,19 +104,16 @@ const page = (n: number) => primes.slice((n - 1) * PAGE_SIZE, n * PAGE_SIZE);
         </Callout>
       </Section>
 
-      <Section label="성과" title="계산량 88% 감소">
+      <Section label="성과" title="마지막 페이지의 계산이 4.3ms에서 0.5ms로 줄었다">
         <MetricTable metrics={metrics} beforeLabel="매번 처음부터" afterLabel="제너레이터 + 캐시" />
-        <p className="text-xs text-neutral-500">
-          측정 환경: {ENV} · 페이지를 열고 &quot;20페이지까지 넘기기&quot; 1회(소수 500개씩 20페이지 = 10,000개)
+        <p>
+          페이지를 열고 &quot;20페이지까지 넘기기&quot;를 눌러 소수 500개씩 20페이지(10,000개)를 차례로 넘기며, 마지막 페이지 하나를
+          보여 주는 데 걸린 계산 시간을 쟀다.
         </p>
+        <MeasureNote />
         <ul className="list-disc space-y-1 pl-5">
-          <li>
-            매번 처음부터 계산하면 비용이 페이지 번호에 비례해 커진다. 20페이지 하나에 {naive.lastPageTime}가 들고, 페이지가
-            뒤로 갈수록 더 느려진다.
-          </li>
-          <li>
-            제너레이터는 각 소수를 정확히 한 번씩만 계산한다. 마지막 페이지도 새 500개만 계산하므로 {memo.lastPageTime}다.
-          </li>
+          <li>매번 처음부터 계산하면 비용이 페이지 번호에 비례해 커진다. 20페이지 하나에 4.3ms가 들고, 페이지가 뒤로 갈수록 더 느려진다.</li>
+          <li>제너레이터는 각 소수를 정확히 한 번씩만 계산한다. 마지막 페이지도 새 500개만 계산하므로 0.5ms다.</li>
         </ul>
         <Callout title="개선되지 않은 것">
           <ul className="list-disc space-y-1 pl-5">

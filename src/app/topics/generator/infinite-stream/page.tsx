@@ -1,15 +1,6 @@
 import Link from "next/link";
-import { Callout, CodeBlock, MetricTable, PostFooter, PostHeader, Section, type Metric } from "@/components/post";
-import { ENV, MEASURED, METRIC } from "../_components/metric-definitions";
+import { Callout, CodeBlock, MeasureNote, OutcomeTable, PostFooter, PostHeader, Section } from "@/components/post";
 import { ClassSchedule } from "./_components/class-schedule";
-
-const { array, stream } = MEASURED.stream;
-
-const metrics: Metric[] = [
-  { ...METRIC.datesCreated, name: "만든 날짜 수 (10회 요청)", before: array[10].created, after: stream[10].created, change: "-90%" },
-  { ...METRIC.datesCreated, name: "만든 날짜 수 (60회 요청)", before: array[60].created, after: stream[60].created, change: "-39%" },
-  { ...METRIC.resultCount, name: "찾은 수업 수 (150회 요청)", before: array[150].found, after: stream[150].found, change: "+52회" },
-];
 
 export default function InfiniteStreamPage() {
   return (
@@ -17,7 +8,7 @@ export default function InfiniteStreamPage() {
       <PostHeader
         eyebrow="제너레이터 · 07.2"
         title="무한 데이터 스트림 처리"
-        summary={`끝을 모르는 데이터는 배열로 만들 수 없다. "넉넉히" 상한을 정해 미리 만들면 짧은 요청에도 전부 만들고, 긴 요청에는 결과가 잘린다. 끝없는 제너레이터에서 필요한 만큼만 꺼내면 다음 수업 10회를 찾는 데 날짜를 ${array[10].created}가 아닌 ${stream[10].created}만 만들고, 150회 요청도 잘리지 않는다.`}
+        summary={`끝을 모르는 데이터는 배열로 만들 수 없다. "넉넉히" 상한을 정해 미리 만들면 짧은 요청에도 전부 만들고, 긴 요청에는 결과가 잘린다. 끝없는 제너레이터에서 필요한 만큼만 꺼내면 150회를 요청해도 결과가 잘리지 않는다.`}
       />
 
       <Section label="문제" title="1년치를 미리 만들었는데 150회는 못 찾는다">
@@ -91,18 +82,25 @@ const classes = days().filter(isClassDay).take(count).toArray();
         </Callout>
       </Section>
 
-      <Section label="성과" title="필요한 만큼만 만들고, 결과가 잘리지 않는다">
-        <MetricTable metrics={metrics} beforeLabel="1년치 배열" afterLabel="무한 스트림" />
-        <p className="text-xs text-neutral-500">
-          측정 환경: {ENV} · 시작일 2026-12-16 · 화·목 수업, 2027년 공휴일 제외 · 버튼 1회
+      <Section label="성과" title="150회를 요청해도 결과가 잘리지 않는다">
+        <p>
+          시작일을 2026-12-16으로 두고 화·목 수업(2027년 공휴일 제외)의 다음 수업을 150회 요청해, 두 방식이 몇 번째 수업까지
+          찾는지 보았다.
         </p>
-        <ul className="list-disc space-y-1 pl-5">
-          <li>만드는 양이 요청에 비례한다. 10회면 5주치(35일)만 본다.</li>
-          <li>
-            150회 요청에서 배열 방식은 {array[150].found}로 결과가 잘렸지만 스트림은 {stream[150].created}을 봐서 모두 찾았다.
-            상한을 정할 필요가 없다.
-          </li>
-        </ul>
+        <OutcomeTable
+          actionLabel="해 본 일"
+          columns={["1년치 배열", "무한 스트림"]}
+          rows={[
+            {
+              action: "다음 수업 150회를 요청한다",
+              results: [
+                "1년치 날짜(365개)에서 98회까지만 찾고 나머지는 잘린다",
+                "150회를 모두 찾는다. 상한을 정할 필요가 없다",
+              ],
+            },
+          ]}
+        />
+        <MeasureNote />
         <Callout title="개선되지 않은 것">
           <ul className="list-disc space-y-1 pl-5">
             <li>

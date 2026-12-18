@@ -1,7 +1,7 @@
 import Link from "next/link";
-import { Callout, CodeBlock, MetricTable, PostFooter, PostHeader, Section, SubSection, type Metric } from "@/components/post";
+import { Callout, CodeBlock, MetricTable, MeasureNote, PostFooter, PostHeader, Section, SubSection, type Metric } from "@/components/post";
 import { Term } from "@/components/term";
-import { ENV, MEASURED, METRIC } from "../_components/metric-definitions";
+import { MEASURED, METRIC } from "../_components/metric-definitions";
 import { StackDiagram } from "./_components/stack-diagram";
 import { ThreadCounter } from "./_components/thread-counter";
 
@@ -18,7 +18,7 @@ export default function TrampolinePage() {
       <PostHeader
         eyebrow="제너레이터 · 07.5"
         title="트램펄린: 콜 스택 없이 재귀하기"
-        summary={`재귀 함수는 깊이만큼 콜 스택을 쌓고, 한도를 넘으면 RangeError로 멈춘다. 재귀 호출 대신 "이걸 계산해 줘"를 yield하고 반복문이 대신 실행하게 하면(트램펄린), 답글 트리를 셀 수 있는 깊이가 ${recursive.maxDepth}에서 ${trampoline.maxDepth}로 늘어난다.`}
+        summary={`재귀 함수는 깊이만큼 콜 스택을 쌓고, 한도를 넘으면 RangeError로 멈춘다. 재귀 호출 대신 "이걸 계산해 줘"를 yield하고 반복문이 대신 실행하게 하면(트램펄린), 답글 트리를 셀 수 있는 깊이가 약 5,937단계에서 200만 단계 이상으로 늘어난다.`}
       />
 
       <Section label="문제" title="답글이 6천 단계 이어지면 앱이 멈춘다">
@@ -95,11 +95,14 @@ export function trampoline<T, R>(input: T, step: (input: T) => Generator<T, R, R
         </Callout>
       </Section>
 
-      <Section label="성과" title="처리 깊이 336배 이상, 대신 2.4배 느리다">
+      <Section label="성과" title="처리할 수 있는 깊이가 크게 늘고, 대신 2.4배 느리다">
         <MetricTable metrics={metrics} beforeLabel="재귀" afterLabel="트램펄린" />
-        <p className="text-xs text-neutral-500">
-          측정 환경: {ENV} · 답글이 한 줄로 이어진 트리 · 최대 깊이는 두 배씩 늘린 뒤 이분 탐색(오차 100), 200만에서 멈춤
+        <p>
+          답글이 한 줄로 이어진 댓글 트리의 깊이를 두 배씩 늘리다 오류가 나면 그 사이를 좁혀, 오류 없이 셀 수 있는 가장 깊은
+          깊이를 찾았다. 200만 단계에서는 측정을 멈췄다. 두 방식이 모두 처리하는 깊이 5,000 트리는 200번 되풀이한 평균 시간을
+          비교했다.
         </p>
+        <MeasureNote />
         <ul className="list-disc space-y-1 pl-5">
           <li>재귀는 약 6천 단계에서 멈췄다. 트램펄린은 측정 상한인 200만 단계까지 문제없이 셌다.</li>
           <li>깊이 1,000,000 버튼을 눌러 보자. 재귀는 RangeError, 트램펄린은 댓글 1,000,000개를 센다.</li>
@@ -107,7 +110,7 @@ export function trampoline<T, R>(input: T, step: (input: T) => Generator<T, R, R
         <Callout title="개선되지 않은 것">
           <ul className="list-disc space-y-1 pl-5">
             <li>
-              <strong>느려진다.</strong> 같은 깊이 5,000에서 {recursive.depthTime} → {trampoline.depthTime}. 단계마다 제너레이터
+              <strong>느려진다.</strong> 같은 깊이 5,000에서 0.077ms → 0.181ms. 단계마다 제너레이터
               객체를 만들고 next()를 호출하기 때문이다. 깊이가 얕다고 확신할 수 있다면 재귀가 낫다.
             </li>
             <li>

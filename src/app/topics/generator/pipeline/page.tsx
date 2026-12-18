@@ -1,7 +1,7 @@
 import Link from "next/link";
-import { Callout, CodeBlock, MetricTable, PostFooter, PostHeader, Section, type Metric } from "@/components/post";
+import { Callout, CodeBlock, MetricTable, MeasureNote, PostFooter, PostHeader, Section, type Metric } from "@/components/post";
 import { Term } from "@/components/term";
-import { ENV, MEASURED, METRIC } from "../_components/metric-definitions";
+import { MEASURED, METRIC } from "../_components/metric-definitions";
 import { LogPipeline } from "./_components/log-pipeline";
 import { PipelineDiagram } from "./_components/pipeline-diagram";
 
@@ -9,8 +9,6 @@ const { array, generator } = MEASURED.pipeline;
 
 const metrics: Metric[] = [
   { ...METRIC.parseCalls, before: array.parseCalls, after: generator.parseCalls, change: "-99.5%" },
-  { ...METRIC.normalizeCalls, before: array.normalizeCalls, after: generator.normalizeCalls, change: "-99.5%" },
-  { ...METRIC.intermediateArrays, before: array.intermediateArrays, after: generator.intermediateArrays, change: "-100%" },
   { ...METRIC.pipelineTime, before: array.pipelineTime, after: generator.pipelineTime, change: "-99%" },
 ];
 
@@ -20,7 +18,7 @@ export default function PipelinePage() {
       <PostHeader
         eyebrow="제너레이터 · 07.3"
         title="함수형 컴포지션과 파이프라인"
-        summary={`배열 메서드 체이닝은 단계마다 전체를 처리한 새 배열을 만든다. 제너레이터로 만든 단계를 이어 붙이면 값이 한 개씩 끝까지 흘러가고 필요한 개수가 모이면 멈춘다. 로그 10만 줄에서 첫 에러 10개를 찾을 때 parse 호출이 ${array.parseCalls}에서 ${generator.parseCalls}로 줄어든다.`}
+        summary={`배열 메서드 체이닝은 단계마다 전체를 처리한 새 배열을 만든다. 제너레이터로 만든 단계를 이어 붙이면 값이 한 개씩 끝까지 흘러가고 필요한 개수가 모이면 멈춘다. 로그 10만 줄에서 첫 에러 10개를 찾을 때 parse 호출이 100,000회에서 488회로 줄어든다.`}
       />
 
       <Section label="문제" title="10개가 필요한데 10만 줄을 모두 파싱한다">
@@ -90,15 +88,14 @@ export function firstErrorsPipeline(logs: string[]) {
         </Callout>
       </Section>
 
-      <Section label="성과" title="parse 99.5% 감소, 중간 배열 0개">
+      <Section label="성과" title="첫 에러 10개를 찾는 데 16ms가 0.1ms로 줄었다">
         <MetricTable metrics={metrics} beforeLabel="배열 체이닝" afterLabel="제너레이터 파이프라인" />
-        <p className="text-xs text-neutral-500">
-          측정 환경: {ENV} · 로그 100,000줄(50줄에 1줄꼴로 ERROR) · 첫 ERROR 10개 · 호출 수는 1회, 시간은 20회 반복의 중앙값
+        <p>
+          로그 10만 줄(50줄에 한 줄꼴로 ERROR)에서 첫 ERROR 10개를 찾았다. <code>parse</code>가 몇 번 불렸는지는 한 번 실행해서
+          세고, 처리 시간은 20번 되풀이한 값의 중앙값을 적었다. 첫 에러 10개가 488번째 줄 안에 있으므로 그 뒤 99,512줄은 읽지도
+          않았다.
         </p>
-        <ul className="list-disc space-y-1 pl-5">
-          <li>첫 에러 10개가 488번째 줄 안에 있으므로 그 뒤 99,512줄은 읽지도 않았다.</li>
-          <li>배열 방식은 버려질 배열 3개에 10만 4천 항목을 담았다. 파이프라인은 한 번에 값 하나만 들고 있다.</li>
-        </ul>
+        <MeasureNote />
         <Callout title="개선되지 않은 것">
           <ul className="list-disc space-y-1 pl-5">
             <li>

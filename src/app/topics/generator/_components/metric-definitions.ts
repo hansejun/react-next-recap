@@ -88,28 +88,18 @@ export const METRIC = {
 } as const;
 
 // ---------------------------------------------------------------------------
-// Playwright로 측정한 결과 (5회 측정의 중앙값)
-// 공통: macOS · Apple Silicon · Chrome(headless) · 프로덕션 빌드(next build && next start)
-
-export const ENV = "macOS(Apple Silicon) · Chrome(headless) · 프로덕션 빌드 · CPU 제한 없음 · 5회 측정 중앙값";
-/** 07.7은 메인 스레드 부담을 보기 위해 CPU를 4배 느리게 해서 잰다 */
-export const ENV_SLOW_CPU = "macOS(Apple Silicon) · Chrome(headless) · 프로덕션 빌드 · CPU 4배 감속(중급 모바일 수준) · 5회 측정 중앙값";
+// 성과 표에 쓰는 측정 결과 (프로덕션 빌드, 5회 측정 중앙값)
 
 export const MEASURED = {
   // 07.1: 페이지를 열고 '20페이지까지 넘기기' 1회 (500개씩 20페이지 = 소수 10,000개)
   memo: {
-    naive: { divisions: "24,624,641회", computeTime: "48.9ms", lastPageTime: "4.3ms" },
-    memo: { divisions: "2,925,594회", computeTime: "10.4ms", lastPageTime: "0.5ms" },
-  },
-  // 07.2: '다음 수업 N회' 버튼 1회 (시작일 2026-12-16, 화·목 수업, 공휴일 제외)
-  stream: {
-    array: { 10: { found: "10 / 10회", created: "365개" }, 60: { found: "60 / 60회", created: "365개" }, 150: { found: "98 / 150회", created: "365개" } },
-    stream: { 10: { found: "10 / 10회", created: "35개" }, 60: { found: "60 / 60회", created: "224개" }, 150: { found: "150 / 150회", created: "546개" } },
+    naive: { lastPageTime: "4.3ms" },
+    memo: { lastPageTime: "0.5ms" },
   },
   // 07.3: '첫 에러 10개 찾기' 1회 (호출 수는 1회 실행, 시간은 20회 반복의 중앙값)
   pipeline: {
-    array: { parseCalls: "100,000회", normalizeCalls: "2,000회", intermediateArrays: "3개 (104,000항목)", pipelineTime: "16.0ms" },
-    generator: { parseCalls: "488회", normalizeCalls: "10회", intermediateArrays: "0개", pipelineTime: "0.1ms" },
+    array: { parseCalls: "100,000회", pipelineTime: "16.0ms" },
+    generator: { parseCalls: "488회", pipelineTime: "0.1ms" },
   },
   // 07.4: '3,000,000까지 소수 세기' 1회
   worker: {
@@ -124,8 +114,8 @@ export const MEASURED = {
   },
   // 07.6: '3초 동안 실행' 1회 (생산 5ms마다, 전송 20ms)
   backpressure: {
-    push: { maxQueue: "450건", latency: "2,245ms", consumed: "143 / 593건" },
-    pull: { maxQueue: "0건", latency: "0ms", consumed: "111 / 111건" },
+    push: { maxQueue: "450건", latency: "2,245ms" },
+    pull: { maxQueue: "0건", latency: "0ms" },
   },
   // 07.7: 색인 만들기 시작 직후 "kenya berry" 입력 (CPU 4배 감속)
   timeslicing: {
