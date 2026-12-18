@@ -55,26 +55,25 @@ export const ENV =
 
 export const MEASURED = {
   // 11.1 메시지 4개인 목록에서 '메시지 보내기' 1회
-  chat: { handler: { gapPx: 40, nextPaint: 31 }, layout: { gapPx: 0, nextPaint: 31 } },
+  chat: { handler: { gapPx: 40 } },
   // 11.2 400ms 집계
   report: {
-    blocked: { nextPaint: 422, loading: 0, shown: 422 },
-    painted: { nextPaint: 32, loading: 402, shown: 433 },
+    blocked: { nextPaint: 422, loading: 0 },
+    painted: { nextPaint: 32, loading: 402 },
   },
   // 11.3 행 150개(행마다 1.5ms) 표를 7일 → 30일로 전환. longest 0은 50ms를 넘는 작업이 없었다는 뜻
   period: {
-    sync: { nextPaint: 249, longest: 228, shown: 249 },
-    transition: { nextPaint: 39, longest: 0, shown: 267, slices: 38, frames: 16 },
+    sync: { nextPaint: 249, longest: 228 },
+    transition: { nextPaint: 39, longest: 0, slices: 38, frames: 16 },
   },
   // 11.4 팝오버 20회 열기. 나머지는 마지막으로 연 1회
-  popover: { opens: 20, effect: { wrong: 20, nextPaint: 14.4 }, layout: { wrong: 0, nextPaint: 14.5 } },
+  popover: { opens: 20, effect: { wrong: 20 }, layout: { wrong: 0 } },
   // 11.5 '실행' 1회
   loops: {
     render: { renders: 52, frames: 0 },
     layout: { renders: 53, frames: 0 },
     effect: { renders: 34539, frames: 60 },
   },
-  products: { object: { requests: 46, renders: 46 }, primitive: { requests: 1, renders: 2 } },
 } as const;
 
 export const fmt = (value: number) => value.toLocaleString("ko-KR");

@@ -1,21 +1,11 @@
 import Link from "next/link";
-import { Callout, CodeBlock, MetricTable, PostFooter, PostHeader, Section, type Metric } from "@/components/post";
+import { Callout, CodeBlock, MeasureNote, OutcomeTable, PostFooter, PostHeader, Section } from "@/components/post";
 import { FlowPlayer } from "../_components/flow-player";
-import { change, ENV, MEASURED, METRIC } from "../_components/metric-definitions";
+import { MEASURED } from "../_components/metric-definitions";
 import { ChatDemo } from "./_components/chat-demo";
 import { clickScenario } from "./_components/scenarios";
 
-const { handler, layout } = MEASURED.chat;
-
-const metrics: Metric[] = [
-  { ...METRIC.scrollGap, before: `${handler.gapPx}px`, after: `${layout.gapPx}px`, change: "-100%" },
-  {
-    ...METRIC.nextPaint,
-    before: `${handler.nextPaint}ms`,
-    after: `${layout.nextPaint}ms`,
-    change: change(handler.nextPaint, layout.nextPaint),
-  },
-];
+const { handler } = MEASURED.chat;
 
 export default function StateUpdatePage() {
   return (
@@ -81,20 +71,25 @@ useLayoutEffect(() => { // [!code ++]
         </Callout>
       </Section>
 
-      <Section label="성과" title={`남은 거리 ${handler.gapPx}px → ${layout.gapPx}px`}>
-        <MetricTable metrics={metrics} />
-        <p className="text-xs text-neutral-500">측정 환경: {ENV} · 메시지 4개인 목록에서 &quot;메시지 보내기&quot; 1회</p>
-        <ul className="list-disc space-y-1 pl-5">
-          <li>
-            <strong>방금 보낸 메시지가 온전히 보인다.</strong> 남은 {handler.gapPx}px은 메시지 하나의 높이와 간격이다. 옛 DOM을
-            기준으로 계산했다는 증거다.
-          </li>
-          <li>
-            <strong>렌더는 여전히 한 번이다.</strong> 스크롤은 state를 바꾸지 않으므로 추가 렌더가 없다.
-          </li>
-        </ul>
+      <Section label="성과" title="방금 보낸 메시지가 온전히 보인다">
+        <OutcomeTable
+          columns={["핸들러에서 스크롤", "useLayoutEffect에서 스크롤"]}
+          rows={[
+            {
+              action: "메시지 4개인 목록에서 \"메시지 보내기\"를 누른다",
+              results: [
+                "새 메시지가 맨 아래에서 약 40px 가려진 채로 멈춘다",
+                "맨 아래까지 내려가 새 메시지가 전부 보인다",
+              ],
+            },
+          ]}
+        />
+        <MeasureNote />
         <Callout title="개선되지 않은 것">
           <ul className="list-disc space-y-1 pl-5">
+            <li>
+              <strong>렌더는 여전히 한 번이다.</strong> 스크롤은 state를 바꾸지 않으므로 추가 렌더가 없다.
+            </li>
             <li>
               <strong>화면에 나타나는 시각은 빨라지지 않았다.</strong> React의 일은 클릭 후 4ms 안에 끝났고, 나머지는
               다음 프레임을 기다린 시간이다. 이 시간은 클릭이 프레임 주기의 어디에 떨어졌는지에 따라 달라진다.

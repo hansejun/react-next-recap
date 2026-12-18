@@ -1,16 +1,11 @@
 import Link from "next/link";
-import { Callout, CodeBlock, MetricTable, PostFooter, PostHeader, Section, type Metric } from "@/components/post";
+import { Callout, CodeBlock, MeasureNote, OutcomeTable, PostFooter, PostHeader, Section } from "@/components/post";
 import { FlowPlayer } from "../_components/flow-player";
-import { ENV, MEASURED, METRIC } from "../_components/metric-definitions";
+import { MEASURED } from "../_components/metric-definitions";
 import { PopoverDemo } from "./_components/popover-demo";
 import { scenarios } from "./_components/scenarios";
 
 const { opens, effect, layout } = MEASURED.popover;
-
-const metrics: Metric[] = [
-  { ...METRIC.wrongPaint, before: `${effect.wrong} / ${opens}회`, after: `${layout.wrong} / ${opens}회`, change: "-100%" },
-  { ...METRIC.nextPaint, before: `${effect.nextPaint}ms`, after: `${layout.nextPaint}ms` },
-];
 
 const thead = "border-b border-neutral-300 text-xs text-neutral-500 dark:border-neutral-700";
 const tbody = "divide-y divide-neutral-200 dark:divide-neutral-800";
@@ -86,11 +81,23 @@ useLayoutEffect(() => { // [!code ++]
         </div>
       </Section>
 
-      <Section label="성과" title={`잘못 그려진 횟수 ${effect.wrong}회 → ${layout.wrong}회`}>
-        <MetricTable metrics={metrics} beforeLabel="useEffect" afterLabel="useLayoutEffect" />
-        <p className="text-xs text-neutral-500">측정 환경: {ENV} · 실제 마우스 클릭으로 {opens}회 열기</p>
+      <Section label="성과" title="팝오버가 잘못된 위치에 그려지지 않는다">
+        <p>실제 마우스 클릭으로 팝오버를 20번 열고, 위치를 고치기 전 모습이 화면에 그려졌는지 확인했다.</p>
+        <OutcomeTable
+          columns={["useEffect", "useLayoutEffect"]}
+          rows={[
+            {
+              action: "팝오버를 20번 연다",
+              results: [
+                "20번 모두 아래에 잘린 모습이 한 프레임 그려진 뒤 위로 튄다",
+                "한 번도 그려지지 않고, 위로 옮겨진 모습만 그려진다",
+              ],
+            },
+          ]}
+        />
+        <MeasureNote />
         <Callout title="이 깜빡임은 테스트에서 놓치기 쉽다">
-          같은 데모를 스크립트의 <code>element.click()</code>으로 열었을 때는 20회 중 0~2회만 잘못 그려졌다. 실제 클릭
+          같은 데모를 코드에서 <code>element.click()</code>으로 열었을 때는 20회 중 0~2회만 잘못 그려졌다. 실제 클릭
           뒤에는 Chrome이 화면 갱신을 서둘러 프레임이 먼저 오지만, 스크립트로 누르면 React의 다음 태스크가 대개 먼저
           실행되었다. 순서가 보장되지 않는 코드는 환경에 따라 다르게 보인다.
         </Callout>

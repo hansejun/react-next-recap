@@ -1,27 +1,12 @@
 import Link from "next/link";
-import { Callout, CodeBlock, MetricTable, PostFooter, PostHeader, Section, type Metric } from "@/components/post";
+import { Callout, CodeBlock, MeasureNote, OutcomeTable, PostFooter, PostHeader, Section } from "@/components/post";
 import { FlowPlayer } from "../_components/flow-player";
-import { change, ENV, fmt, MEASURED, METRIC } from "../_components/metric-definitions";
+import { ENV, fmt, MEASURED } from "../_components/metric-definitions";
 import { LoopDemo } from "./_components/loop-demo";
 import { ProductsDemo } from "./_components/products-demo";
 import { fetchScenario, loopScenarios } from "./_components/scenarios";
 
-const { loops, products } = MEASURED;
-
-const metrics: Metric[] = [
-  {
-    ...METRIC.requests,
-    before: `${products.object.requests}회`,
-    after: `${products.primitive.requests}회`,
-    change: change(products.object.requests, products.primitive.requests),
-  },
-  {
-    ...METRIC.renders,
-    before: `${products.object.renders}회`,
-    after: `${products.primitive.renders}회`,
-    change: change(products.object.renders, products.primitive.renders),
-  },
-];
+const { loops } = MEASURED;
 
 const thead = "border-b border-neutral-300 text-xs text-neutral-500 dark:border-neutral-700";
 const tbody = "divide-y divide-neutral-200 dark:divide-neutral-800";
@@ -157,13 +142,21 @@ useLayoutEffect(() => {
         </Callout>
       </Section>
 
-      <Section label="성과" title={`1초에 ${products.object.requests}번 보내던 요청이 ${products.primitive.requests}번으로`}>
-        <MetricTable metrics={metrics} />
-        <p className="text-xs text-neutral-500">측정 환경: {ENV} · 응답 지연 20ms, &quot;상품 목록 열기&quot; 후 1초</p>
-        <p>
-          남은 렌더 {products.primitive.renders}번은 처음 화면에 올릴 때와 응답을 받았을 때다. 둘 다 화면이 실제로 바뀌는
-          렌더다.
-        </p>
+      <Section label="성과" title="요청이 1초에 46번에서 한 번으로 줄었다">
+        <p>응답이 20ms 뒤에 오도록 정하고, 상품 목록을 연 뒤 1초 동안 요청이 몇 번 나갔는지 셌다.</p>
+        <OutcomeTable
+          columns={["객체를 의존성에 둔 코드", "원시값을 의존성에 둔 코드"]}
+          rows={[
+            {
+              action: <>상품 목록을 열고 1초를 기다린다</>,
+              results: [
+                <>같은 목록을 1초에 46번 요청한다. 화면은 멀쩡해 보인다</>,
+                <>요청은 처음 한 번뿐이다</>,
+              ],
+            },
+          ]}
+        />
+        <MeasureNote />
         <Callout title="개선되지 않은 것">
           <ul className="list-disc space-y-1 pl-5">
             <li>

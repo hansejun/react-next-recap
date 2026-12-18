@@ -1,8 +1,8 @@
 import Link from "next/link";
-import { Callout, CodeBlock, MetricTable, PostFooter, PostHeader, Section, type Metric } from "@/components/post";
+import { Callout, CodeBlock, MeasureNote, MetricTable, PostFooter, PostHeader, Section, type Metric } from "@/components/post";
 import { Term } from "@/components/term";
 import { FlowPlayer } from "../_components/flow-player";
-import { change, ENV, MEASURED, METRIC } from "../_components/metric-definitions";
+import { change, MEASURED, METRIC } from "../_components/metric-definitions";
 import { PeriodDemo } from "./_components/period-demo";
 import { scenarios } from "./_components/scenarios";
 
@@ -16,12 +16,6 @@ const metrics: Metric[] = [
     change: change(sync.nextPaint, transition.nextPaint),
   },
   { ...METRIC.longestTask, before: `${sync.longest}ms`, after: "50ms 미만" },
-  {
-    ...METRIC.resultShown,
-    before: `${sync.shown}ms`,
-    after: `${transition.shown}ms`,
-    change: change(sync.shown, transition.shown),
-  },
 ];
 
 export default function TransitionFlowPage() {
@@ -89,28 +83,23 @@ function shouldYield() {
         </Callout>
       </Section>
 
-      <Section label="성과" title={`클릭 반응 ${sync.nextPaint}ms → ${transition.nextPaint}ms`}>
+      <Section label="성과" title="클릭 반응이 249ms에서 39ms로 빨라졌다">
+        <p>
+          150행(행마다 1.5ms)인 표의 기간을 7일에서 30일로 한 번 바꾸고, 클릭부터 다음 화면까지의 시간과{" "}
+          <Term description="메인 스레드를 50ms 넘게 연속으로 점유한 작업. 이 동안 브라우저는 입력·스크롤·애니메이션을 처리하지 못한다.">
+            Long Task
+          </Term>
+          의 길이를 쟀다. 표를 만드는 동안 Long Task는 하나도 생기지 않았다.
+        </p>
         <MetricTable metrics={metrics} beforeLabel="setState" afterLabel="startTransition" />
-        <p className="text-xs text-neutral-500">측정 환경: {ENV} · 150행(행마다 1.5ms), 7일 → 30일 전환 1회</p>
-        <ul className="list-disc space-y-1 pl-5">
-          <li>
-            <strong>메인 스레드가 {transition.slices}번 양보했다.</strong> 표를 만드는 동안 프레임이 {transition.frames}번
-            그려졌고,{" "}
-            <Term description="메인 스레드를 50ms 넘게 연속으로 점유한 작업. 이 동안 브라우저는 입력·스크롤·애니메이션을 처리하지 못한다.">
-              Long Task
-            </Term>
-            는 하나도 생기지 않았다.
-          </li>
-          <li>
-            <strong>도중에 다시 눌러도 바로 반응한다.</strong> 만들던 표는 DOM에 닿은 적이 없어 그냥 버리면 된다.
-          </li>
-        </ul>
+        <MeasureNote />
+        <p>
+          <strong>도중에 다시 눌러도 바로 반응한다.</strong> 만들던 표는 DOM에 닿은 적이 없어 그냥 버리면 된다.
+        </p>
         <Callout title="개선되지 않은 것">
           <ul className="list-disc space-y-1 pl-5">
             <li>
-              <strong>
-                표는 더 늦게 나온다({sync.shown}ms → {transition.shown}ms).
-              </strong>{" "}
+              <strong>표는 더 늦게 나온다(249ms → 267ms).</strong>{" "}
               렌더할 양은 같은데 급한 렌더와 프레임이 추가되었다. 트랜지션은 빠르게 하는 도구가 아니라 순서를 바꾸는 도구다.
             </li>
             <li>

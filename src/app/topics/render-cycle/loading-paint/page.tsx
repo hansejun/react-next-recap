@@ -1,8 +1,8 @@
 import Link from "next/link";
-import { Callout, CodeBlock, MetricTable, PostFooter, PostHeader, Section, type Metric } from "@/components/post";
+import { Callout, CodeBlock, MeasureNote, MetricTable, PostFooter, PostHeader, Section, type Metric } from "@/components/post";
 import { Term } from "@/components/term";
 import { FlowPlayer } from "../_components/flow-player";
-import { change, ENV, MEASURED, METRIC } from "../_components/metric-definitions";
+import { change, MEASURED, METRIC } from "../_components/metric-definitions";
 import { ReportDemo } from "./_components/report-demo";
 import { scenarios } from "./_components/scenarios";
 
@@ -16,12 +16,6 @@ const metrics: Metric[] = [
     change: change(blocked.nextPaint, painted.nextPaint),
   },
   { ...METRIC.loadingVisible, before: `${blocked.loading}ms`, after: `${painted.loading}ms` },
-  {
-    ...METRIC.resultShown,
-    before: `${blocked.shown}ms`,
-    after: `${painted.shown}ms`,
-    change: change(blocked.shown, painted.shown),
-  },
 ];
 
 export default function LoadingPaintPage() {
@@ -93,27 +87,24 @@ const handleClick = async () => {
         </Callout>
       </Section>
 
-      <Section label="성과" title={`첫 반응 ${blocked.nextPaint}ms → ${painted.nextPaint}ms`}>
-        <MetricTable metrics={metrics} />
-        <p className="text-xs text-neutral-500">측정 환경: {ENV} · &quot;월 매출 집계&quot; 1회, 집계는 400ms로 고정</p>
-        <ul className="list-disc space-y-1 pl-5">
-          <li>
-            <strong>클릭에 바로 반응한다.</strong>{" "}
-            <Term description="Interaction to Next Paint. 클릭·입력부터 다음 화면이 그려지기까지의 지연. Core Web Vitals 지표이며 200ms 이하면 '좋음'이다.">
-              INP
-            </Term>
-            의 &quot;좋음&quot; 기준인 200ms를 넘던 반응이 기준 안으로 들어왔다.
-          </li>
-          <li>
-            <strong>기다리는 동안 이유를 안다.</strong> 로딩 표시가 {painted.loading}ms 동안 보인다.
-          </li>
-        </ul>
+      <Section label="성과" title="로딩 표시가 보이고 첫 반응이 422ms에서 32ms로 빨라졌다">
+        <p>집계를 400ms로 고정하고 &quot;월 매출 집계&quot;를 한 번 눌러 클릭부터 다음 화면까지의 시간을 쟀다.</p>
+        <MetricTable
+          metrics={metrics}
+          beforeLabel="바로 집계"
+          afterLabel="페인트 뒤 집계"
+        />
+        <MeasureNote />
+        <p>
+          <Term description="Interaction to Next Paint. 클릭·입력부터 다음 화면이 그려지기까지의 지연. Core Web Vitals 지표이며 200ms 이하면 '좋음'이다.">
+            INP
+          </Term>
+          의 &quot;좋음&quot; 기준인 200ms를 넘던 반응이 기준 안으로 들어왔다.
+        </p>
         <Callout title="개선되지 않은 것">
           <ul className="list-disc space-y-1 pl-5">
             <li>
-              <strong>
-                결과는 오히려 늦게 나온다({blocked.shown}ms → {painted.shown}ms).
-              </strong>{" "}
+              <strong>결과는 오히려 늦게 나온다(422ms → 433ms).</strong>{" "}
               프레임을 기다린 만큼 늦어진다.
             </li>
             <li>
