@@ -34,31 +34,10 @@ export const METRIC = {
     description:
       "휠을 굴렸는데 다음 데이터가 아직 없어 더 내려가지 못한 횟수(50ms마다 100px씩 스크롤). 사용자가 로딩을 기다리며 멈춘 순간의 수다.",
   },
-  scrollDuration: {
-    name: "600개 끝까지 도달 시간",
-    description: "50ms마다 100px씩 스크롤해 마지막 게시물에 닿을 때까지 걸린 시간. 바닥에서 로딩을 기다리며 멈춘 만큼 길어진다.",
-  },
-  heap: {
-    name: "JS 힙 사용량",
-    description: "600개를 모두 불러온 뒤 가비지 컬렉션을 강제로 실행하고 측정한 JavaScript 힙 크기.",
-  },
-  layoutDuration: {
-    name: "스타일·레이아웃 시간",
-    description:
-      "시나리오 전체에서 브라우저가 스타일 재계산과 레이아웃에 쓴 시간의 합(Chrome DevTools Protocol의 RecalcStyleDuration + LayoutDuration).",
-  },
-  scriptDuration: {
-    name: "스크립트 실행 시간",
-    description: "시나리오 전체에서 JavaScript 실행에 쓴 시간의 합(Chrome DevTools Protocol의 ScriptDuration).",
-  },
   restoreGap: {
     name: "뒤로 가기 후 위치 오차",
     description:
       "150번째 근처까지 내려가 카드를 열었다가 뒤로 갔을 때, 떠나기 전 스크롤 위치와 돌아온 뒤 위치의 차이(px). 0이면 보던 자리로 돌아온 것이다.",
-  },
-  restoreRequests: {
-    name: "뒤로 가기 시 재요청",
-    description: "뒤로 가서 목록이 다시 마운트될 때 새로 보낸 API 요청 수. 캐시가 남아 있으면 0이다.",
   },
 } as const;
 
@@ -67,48 +46,24 @@ export const METRIC = {
 // 스크롤 시나리오: 높이 480px 스크롤 영역에서 50ms마다 100px씩 휠 스크롤해 마지막 게시물까지 이동.
 //                 150개, 300개를 불러온 시점에 "새 글 3개 등록"을 한 번씩 누른다.
 // 복원 시나리오: 14,400px(150번째 카드) 이상 내려가 화면 가운데 카드를 열고 "목록으로"를 누른다.
-export const MEASUREMENT_ENV =
-  "macOS(Apple Silicon) · Chrome(headless) · 프로덕션 빌드 · 높이 480px 스크롤 영역에서 50ms마다 100px씩 스크롤해 600개 끝까지 이동 · 150개, 300개를 불러온 시점에 새 글 3개씩 등록 · 뒤로 가기는 150번째 카드 근처에서 카드를 열었다가 복귀 · 5회 측정 중앙값";
-
 export const MEASURED = {
   naive: {
     domNodes: "4,855개",
-    cardRenders: "13,206회",
-    triggerCalls: "582회",
     stalls: "28회",
-    scrollDuration: "35.0초",
     duplicates: "6개",
     restoreGap: "14,474px",
-    restoreRequests: "1회",
-    heap: "6.8MB",
-    scriptDuration: "473ms",
-    layoutDuration: "174ms",
   },
   optimized: {
     domNodes: "93개",
-    cardRenders: "600회",
-    triggerCalls: "38회",
     stalls: "0회",
-    scrollDuration: "33.2초",
     duplicates: "0개",
     restoreGap: "0px",
-    restoreRequests: "0회",
-    heap: "5.1MB",
-    scriptDuration: "941ms",
-    layoutDuration: "740ms",
   },
 } as const;
 
 export const CHANGE = {
   domNodes: "-98%",
-  cardRenders: "-95%",
-  triggerCalls: "-93%",
   stalls: "-28회",
-  scrollDuration: "-5%",
   duplicates: "-6개",
-  restoreGap: "-100%",
-  restoreRequests: "-1회",
-  heap: "-25%",
-  scriptDuration: "+99%",
-  layoutDuration: "+326%",
+  restoreGap: "-14,474px",
 } as const;

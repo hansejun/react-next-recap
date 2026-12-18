@@ -2,6 +2,7 @@ import Link from "next/link";
 import {
   Callout,
   CodeBlock,
+  MeasureNote,
   MetricTable,
   PostFooter,
   PostHeader,
@@ -9,18 +10,15 @@ import {
   type Metric,
 } from "@/components/post";
 import { Term } from "@/components/term";
-import { MEASURED, MEASUREMENT_ENV, METRIC } from "../_components/metric-definitions";
+import { MEASURED, METRIC } from "../_components/metric-definitions";
 import { NaiveFeedDemo } from "./_components/naive-feed";
 
 // 기준 페이지이므로 '측정값'과 '목표'를 비교한다
 const GOAL = {
   domNodes: "불러온 수와 무관하게 일정",
-  cardRenders: "600회 (카드당 1회)",
-  triggerCalls: "요청 수에 비례",
   stalls: "0회",
   duplicates: "0개",
   restoreGap: "0px",
-  restoreRequests: "0회",
 } as const;
 
 const metrics: Metric[] = (Object.keys(GOAL) as (keyof typeof GOAL)[]).map((key) => ({
@@ -155,28 +153,29 @@ const [openPost, setOpenPost] = useState(null);
         </Callout>
       </Section>
 
-      <Section label="성과" title="기준 지표 (Baseline)">
+      <Section label="성과" title="늘어나는 DOM, 바닥에서 막히는 스크롤, 잃어버리는 위치가 기준선이다">
         <p>
-          같은 시나리오를 Playwright로 재현해 측정한 값이다. 다음 글의 개선 결과와 비교하는 기준이 된다.
+          게시물 600개를 50ms마다 100px씩 끝까지 스크롤하면서, 150개와 300개를 불러온 시점에 새 글 3개를 등록하고, 150번째 카드 근처에서 카드를 열었다가 뒤로 가서 쟀다. 다음 글의
+          개선 결과와 비교하는 기준이다.
         </p>
-        <MetricTable metrics={metrics} beforeLabel="측정값" afterLabel="목표" />
-        <p className="text-xs text-neutral-500">측정 환경: {MEASUREMENT_ENV}</p>
+        <MetricTable metrics={metrics} beforeLabel="일반 구현" afterLabel="목표" />
+        <MeasureNote />
         <ul className="list-disc space-y-1 pl-5">
           <li>
-            게시물 606개에 DOM 노드 {MEASURED.naive.domNodes}. 카드 하나가 요소 8개이므로 불러온 수에 정확히
-            비례한다. 실제 서비스의 카드는 이보다 훨씬 무겁다.
+            게시물 606개에 DOM 노드 4,855개다. 카드 하나가 요소 8개이므로 불러온 수에 정확히 비례한다. 실제
+            서비스의 카드는 이보다 훨씬 무겁다.
           </li>
           <li>
-            카드 렌더 {MEASURED.naive.cardRenders}는 필요한 횟수(606회)의 약 22배다. 대부분이 이미 그려진 카드를
-            같은 내용으로 다시 렌더한 것이다.
+            카드 렌더는 13,206회로, 필요한 606회의 약 22배다. 대부분이 이미 그려진 카드를 같은 내용으로 다시
+            렌더한 것이다.
           </li>
           <li>
-            요청은 21번이면 충분한데 트리거 콜백은 {MEASURED.naive.triggerCalls} 실행됐다. 그리고도 바닥에{" "}
-            {MEASURED.naive.stalls} 막혔다. 임계값이 짧아 요청이 늦게 시작되기 때문이다.
+            요청은 21번이면 충분한데 scroll 핸들러는 582번 실행됐다. 그러고도 바닥에 28번 막혔다. 임계값이 짧아
+            요청이 늦게 시작되기 때문이다.
           </li>
           <li>
             스크롤 도중 새 글 6개가 등록되자 중복 6개가 그대로 화면에 나왔다. 뒤로 가기 후에는 떠나기 전
-            위치({MEASURED.naive.restoreGap} 지점)를 잃고 맨 위로 돌아갔다.
+            위치(14,474px 지점)를 잃고 맨 위로 돌아갔다.
           </li>
         </ul>
         <Callout title="이 데모에서 드러나지 않는 것">
