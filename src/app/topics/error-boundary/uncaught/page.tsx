@@ -2,24 +2,13 @@ import Link from "next/link";
 import {
   Callout,
   CodeBlock,
-  MetricTable,
+  MeasureNote,
+  OutcomeTable,
   PostFooter,
   PostHeader,
   Section,
-  type Metric,
 } from "@/components/post";
-import { MEASURED, METRIC } from "../_components/metric-definitions";
 import { ErrorKindsDemo } from "./_components/error-kinds-demo";
-
-const metrics: Metric[] = [
-  { ...METRIC.caughtKinds, before: MEASURED.unhandled.caughtKinds, after: MEASURED.handled.caughtKinds, change: "+2개" },
-  {
-    ...METRIC.silentFailures,
-    before: MEASURED.unhandled.silentFailures,
-    after: MEASURED.handled.silentFailures,
-    change: "-2개",
-  },
-];
 
 export default function ErrorBoundaryUncaughtPage() {
   return (
@@ -143,22 +132,36 @@ const [isPending, startTransition] = useTransition();
         </Callout>
       </Section>
 
-      <Section label="성과" title="조용히 실패하던 두 유형을 폴백으로 연결">
-        <MetricTable metrics={metrics} beforeLabel="그냥 던짐" afterLabel="바운더리에 연결" />
-        <p className="text-xs text-neutral-500">
-          측정 환경: macOS(Apple Silicon) · Chrome(headless) · 프로덕션 빌드 · 세 버튼을 하나씩 누르고 500ms 뒤
-          폴백 UI 표시 여부 확인
+      <Section label="성과" title="조용히 실패하던 이벤트 핸들러·비동기 에러가 폴백으로 이어졌다">
+        <OutcomeTable
+          actionLabel="일으킨 에러"
+          columns={["그냥 던짐", "바운더리에 연결"]}
+          rows={[
+            {
+              action: "렌더링 중 에러",
+              results: ["폴백이 뜬다", "폴백이 뜨고 onError가 호출된다"],
+            },
+            {
+              action: "이벤트 핸들러 에러",
+              results: [
+                "화면이 그대로다. 전역 error 이벤트로만 관찰되어 사용자는 실패를 알 수 없다",
+                "폴백이 뜨고 onError가 호출된다",
+              ],
+            },
+            {
+              action: "비동기 에러",
+              results: [
+                "화면이 그대로다. 전역 unhandledrejection 이벤트로만 관찰되어 사용자는 실패를 알 수 없다",
+                "폴백이 뜨고 onError가 호출된다",
+              ],
+            },
+          ]}
+        />
+        <MeasureNote />
+        <p>
+          세 버튼을 하나씩 누르고 폴백이 표시되는지 확인했다. 연결하고 나면 사용자 안내와 에러 수집이 한 경로로
+          모인다.
         </p>
-        <ul className="list-disc space-y-1 pl-5">
-          <li>
-            처리 전에는 렌더링 중 에러만 폴백으로 이어졌다. 이벤트 핸들러와 비동기 에러는 전역 이벤트로만 관찰됐고
-            화면은 변하지 않았다.
-          </li>
-          <li>
-            처리 후에는 세 유형 모두 폴백이 표시되고 <code>onError</code>가 호출됐다. 사용자 안내와 에러 수집이 한
-            경로로 모였다.
-          </li>
-        </ul>
         <Callout title="개선되지 않은 것">
           연결은 자동이 아니다. <code>try/catch</code>나 트랜지션으로 감싸지 않은 핸들러는 여전히 조용히 실패한다.
           빠뜨린 곳을 찾으려면 전역 <code>error</code>, <code>unhandledrejection</code> 이벤트를 수집 도구에 연결해

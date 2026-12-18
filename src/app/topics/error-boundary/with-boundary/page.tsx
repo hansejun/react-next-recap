@@ -2,32 +2,14 @@ import Link from "next/link";
 import {
   Callout,
   CodeBlock,
-  MetricTable,
+  MeasureNote,
+  OutcomeTable,
   PostFooter,
   PostHeader,
   Section, SubSection,
-  type Metric,
 } from "@/components/post";
 import { DashboardApp } from "../_components/dashboard-app";
-import { MEASURED, MEASUREMENT_ENV, METRIC } from "../_components/metric-definitions";
 import { ResetKeysDemo } from "./_components/reset-keys-demo";
-
-const CHANGE = {
-  aliveWidgets: "+2개",
-  domNodes: "+20개",
-  memoLength: "+22자",
-  reports: "+1건",
-  recoveryRequests: "-93%",
-  memoAfterRecovery: "+22자",
-  recoveryTime: "-11%",
-} as const;
-
-const metrics: Metric[] = (Object.keys(CHANGE) as (keyof typeof CHANGE)[]).map((key) => ({
-  ...METRIC[key],
-  before: MEASURED.without[key],
-  after: MEASURED.withBoundary[key],
-  change: CHANGE[key],
-}));
 
 export default function ErrorBoundaryWithPage() {
   return (
@@ -35,7 +17,7 @@ export default function ErrorBoundaryWithPage() {
       <PostHeader
         eyebrow="에러 바운더리 · 03.2"
         title="react-error-boundary로 격리하고 복구하기"
-        summary="위젯마다 에러 바운더리를 두어 에러를 그 위젯 안에 가둔다. 같은 에러에서 위젯 3개 중 2개가 살아남았고, 작성 중이던 메모가 보존됐으며, 복구에 든 요청이 15건에서 1건으로 줄었다. 폴백, 재시도, 자동 초기화, 로깅까지 후속 조치를 함께 다룬다."
+        summary="위젯마다 에러 바운더리를 두어 에러를 그 위젯 안에 가둔다. 같은 에러에서 위젯 3개 중 2개가 살아남았고, 작성 중이던 메모가 보존됐으며, 복구에 페이지 전체를 다시 받을 필요가 없어졌다. 폴백, 재시도, 자동 초기화, 로깅까지 후속 조치를 함께 다룬다."
       />
 
       <Section label="문제" title="피해 범위가 앱 전체다">
@@ -155,25 +137,39 @@ export function reportError(error: unknown, info: { componentStack?: string | nu
         </Callout>
       </Section>
 
-      <Section label="성과" title="위젯 3개 중 2개 생존, 입력 보존, 복구 요청 93% 감소">
-        <MetricTable metrics={metrics} beforeLabel="미사용" afterLabel="위젯별 바운더리" />
-        <p className="text-xs text-neutral-500">측정 환경: {MEASUREMENT_ENV}</p>
-        <ul className="list-disc space-y-1 pl-5">
-          <li>
-            <strong>사용 가능한 위젯 0개 → 2개</strong>: 같은 에러에서 프로필과 메모가 그대로 남았다. 피해 범위가
-            앱 전체에서 위젯 하나로 줄었다.
-          </li>
-          <li>
-            <strong>메모 22자 보존</strong>: 메모 위젯이 언마운트되지 않았으므로 입력이 에러 직후에도, 복구
-            뒤에도 남아 있다.
-          </li>
-          <li>
-            <strong>복구 요청 15건 → 1건</strong>: 페이지 전체를 다시 받는 대신 추천 API 한 번만 다시 호출했다.
-          </li>
-          <li>
-            <strong>에러 리포트 0건 → 1건</strong>: 사용자 화면에서만 일어나던 장애가 수집됐다.
-          </li>
-        </ul>
+      <Section label="성과" title="추천 글만 폴백으로 바뀌고, 메모는 남았고, 에러는 수집됐다">
+        <OutcomeTable
+          columns={["바운더리 미사용", "위젯별 바운더리"]}
+          rows={[
+            {
+              action: "추천 글에서 에러가 나게 한다",
+              results: [
+                "프로필과 메모까지 사라져 위젯 3개가 모두 없어진다",
+                "추천 글 자리만 폴백으로 바뀌고 프로필과 메모는 그대로 쓸 수 있다(3개 중 2개)",
+              ],
+            },
+            {
+              action: "메모에 22자를 적어 둔 상태다",
+              results: [
+                "에러 직후 사라지고, 복구한 뒤에도 돌아오지 않는다",
+                "에러 직후에도, 복구한 뒤에도 22자가 그대로 남는다",
+              ],
+            },
+            {
+              action: "복구한다",
+              results: [
+                "브라우저를 새로고침해 페이지 전체(문서, 스크립트, 스타일)를 다시 받는다",
+                "폴백의 다시 시도로 추천 API만 다시 호출한다",
+              ],
+            },
+            {
+              action: "개발자가 에러를 알 수 있는가",
+              results: ["수집되지 않는다. 사용자가 알려 줘야 안다", "onError로 에러 리포트 1건이 수집된다"],
+            },
+          ]}
+        />
+        <MeasureNote />
+        <p>메모에 22자를 적고 추천 API가 깨진 응답을 보내게 한 뒤 추천 글을 새로고침해 비교했다.</p>
         <Callout title="개선되지 않은 것">
           <ul className="list-disc space-y-1 pl-5">
             <li>
@@ -181,9 +177,8 @@ export function reportError(error: unknown, info: { componentStack?: string | nu
               아니라 2개인 이유다.
             </li>
             <li>
-              <strong>복구 시간은 거의 같다</strong>({MEASURED.without.recoveryTime} →{" "}
-              {MEASURED.withBoundary.recoveryTime}). localhost에서는 새로고침도 빠르고, 재시도 시간의 대부분은 API
-              응답 대기(150ms)다. 차이는 네트워크가 느릴수록, 그리고 잃어버린 입력을 다시 쓰는 시간까지 넣을수록
+              <strong>복구 시간은 거의 같다.</strong> localhost에서는 새로고침도 빠르고, 재시도 시간의 대부분은 API
+              응답 대기다. 차이는 네트워크가 느릴수록, 그리고 잃어버린 입력을 다시 쓰는 시간까지 넣을수록
               커진다.
             </li>
             <li>

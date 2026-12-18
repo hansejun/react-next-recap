@@ -2,37 +2,19 @@ import Link from "next/link";
 import {
   Callout,
   CodeBlock,
-  MetricTable,
+  MeasureNote,
   PostFooter,
   PostHeader,
   Section,
-  type Metric,
 } from "@/components/post";
 import { DashboardApp } from "../_components/dashboard-app";
-import { MEASURED, MEASUREMENT_ENV, METRIC } from "../_components/metric-definitions";
-
-// 기준 페이지이므로 '측정값'과 '목표'를 비교한다
-const GOAL = {
-  aliveWidgets: "2 / 3",
-  memoLength: "22자",
-  reports: "1건",
-  recoveryRequests: "1건",
-  memoAfterRecovery: "22자",
-} as const;
-
-const metrics: Metric[] = (Object.keys(GOAL) as (keyof typeof GOAL)[]).map((key) => ({
-  ...METRIC[key],
-  before: MEASURED.without[key],
-  after: GOAL[key],
-}));
-
 export default function ErrorBoundaryWithoutPage() {
   return (
     <article className="space-y-12">
       <PostHeader
         eyebrow="에러 바운더리 · 03.1"
         title="에러 바운더리 미사용: 위젯 하나가 화면 전체를 지운다"
-        summary="추천 글 위젯이 예상과 다른 응답을 받아 렌더링 중에 에러를 낸다. 에러 바운더리가 없으면 React는 앱 전체를 언마운트하고, 사용자는 작성 중이던 메모까지 잃는다. 개선의 기준이 될 지표를 측정한다."
+        summary="추천 글 위젯이 예상과 다른 응답을 받아 렌더링 중에 에러를 낸다. 에러 바운더리가 없으면 React는 앱 전체를 언마운트하고, 사용자는 작성 중이던 메모까지 잃는다. 다음 글과 비교할 기준이 된다."
       />
 
       <Section label="문제" title="추천 글 하나 때문에 전부 사라진다">
@@ -115,23 +97,23 @@ root.render(<Dashboard withBoundary={false} />);
         </Callout>
       </Section>
 
-      <Section label="성과" title="기준 지표 (Baseline)">
-        <p>같은 시나리오를 Playwright로 재현해 측정한 값이다. 다음 글의 개선 결과와 비교하는 기준이 된다.</p>
-        <MetricTable metrics={metrics} beforeLabel="측정값" afterLabel="목표" />
-        <p className="text-xs text-neutral-500">측정 환경: {MEASUREMENT_ENV}</p>
+      <Section label="성과" title="기준: 에러 한 번에 앱 전체와 메모가 사라졌다">
+        <p>
+          추천 글에서 에러를 낸 같은 조작으로 확인한 결과다. 다음 글에서 같은 조작으로 비교할 기준이 된다.
+        </p>
         <ul className="list-disc space-y-1 pl-5">
           <li>
-            에러와 무관한 위젯 2개까지 사라져 사용 가능한 위젯이 0개가 됐다. 앱 루트에는 빈 컨테이너 하나(DOM 노드{" "}
-            {MEASURED.without.domNodes})만 남았다.
+            에러와 무관한 프로필과 메모까지 사라져 사용 가능한 위젯이 3개 중 0개가 됐다. 앱 루트에는 빈 컨테이너
+            하나만 남았다.
           </li>
           <li>입력해 둔 메모 22자가 에러 직후 사라졌고, 새로고침으로 복구한 뒤에도 돌아오지 않았다.</li>
           <li>
-            복구하려면 페이지 전체를 다시 받아야 한다. 문서와 스크립트를 포함해 요청 {MEASURED.without.recoveryRequests}
-            이 나갔다. 측정은 localhost라 {MEASURED.without.recoveryTime}에 끝났지만, 실제 네트워크에서는 이 요청
-            수만큼 느려진다.
+            복구하려면 페이지 전체를 다시 받아야 한다. 문서와 스크립트까지 다시 내려받으므로 네트워크가 느릴수록
+            복구도 느려진다.
           </li>
-          <li>수집된 에러 리포트는 0건이다. 이 장애는 사용자 화면에서만 일어났다.</li>
+          <li>에러 리포트는 수집되지 않았다. 이 장애는 사용자 화면에서만 일어났다.</li>
         </ul>
+        <MeasureNote />
       </Section>
 
       <PostFooter>

@@ -1,14 +1,11 @@
-// 대시보드 데모가 기록하고 실시간 지표 패널이 읽는 카운터 (렌더 중이 아니라 effect·이벤트 핸들러·콜백에서만 변경한다)
+// 대시보드 데모가 기록하고 현재 상태 패널이 읽는 카운터 (렌더 중이 아니라 effect·이벤트 핸들러·콜백에서만 변경한다)
 
 export const dashboardStats = {
-  /** 추천 API 요청 수 */
-  requests: 0,
   /** onError로 수집한 에러 리포트 수 */
   reports: 0,
 };
 
 export function resetDashboardStats() {
-  dashboardStats.requests = 0;
   dashboardStats.reports = 0;
 }
 

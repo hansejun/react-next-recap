@@ -3,7 +3,7 @@
 import { useEffect, useEffectEvent, useState, type ReactNode } from "react";
 import { ErrorBoundary, getErrorMessage, type FallbackProps } from "react-error-boundary";
 import { DEMO_TONE, DemoButton } from "@/components/live-demo";
-import { dashboardStats, reportError } from "./dashboard-stats";
+import { reportError } from "./dashboard-stats";
 
 interface Recommendation {
   id: number;
@@ -15,7 +15,6 @@ interface Recommendation {
 const API_PATH = "/topics/error-boundary/api/recommendations";
 
 async function fetchRecommendations(broken: boolean): Promise<Recommendation[]> {
-  dashboardStats.requests += 1;
   const res = await fetch(broken ? `${API_PATH}?broken=1` : API_PATH);
   const data = await res.json();
   return data.items;
