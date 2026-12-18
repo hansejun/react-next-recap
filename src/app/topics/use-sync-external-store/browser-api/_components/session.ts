@@ -37,7 +37,6 @@ export interface Session {
   /** 마운트 직후(같은 커밋의 layout 단계)에 값을 바꾸는 시나리오인지 */
   race: boolean;
   media: Record<Variant, FakeMedia>;
-  renders: Record<Variant, number>;
   wrongCommits: Record<Variant, number>;
   /** 소비자별로 마지막에 커밋된 값 */
   shown: Record<Variant, boolean[]>;
@@ -51,14 +50,9 @@ export function createSession(initial: boolean, race: boolean): Session {
   return {
     race,
     media: perVariant(() => createFakeMedia(initial)),
-    renders: perVariant(() => 0),
     wrongCommits: perVariant(() => 0),
     shown: perVariant(() => Array<boolean>(CONSUMERS).fill(false)),
   };
-}
-
-export function countRender(session: Session, variant: Variant) {
-  session.renders[variant] += 1;
 }
 
 /** 커밋될 때마다 화면 값과 그 순간의 실제 값을 비교해 기록한다 */

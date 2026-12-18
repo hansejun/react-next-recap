@@ -2,30 +2,21 @@ import Link from "next/link";
 import {
   Callout,
   CodeBlock,
-  MetricTable,
+  MeasureNote,
+  OutcomeTable,
   PostFooter,
   PostHeader,
   Section,
-  type Metric,
 } from "@/components/post";
 import { Term } from "@/components/term";
-import { CHANGE, MEASURED, METRIC } from "./_components/metrics";
 import { StorageSyncFrame } from "./_components/storage-sync-frame";
 import { SyncDiagram } from "./_components/sync-diagram";
-
-const KEYS = ["sameTab", "crossTab", "hydrationErrors"] as const;
-const metrics: Metric[] = KEYS.map((k) => ({
-  ...METRIC[k],
-  before: MEASURED.bad[k],
-  after: MEASURED.good[k],
-  change: CHANGE[k],
-}));
 
 export default function StorageSyncPage() {
   return (
     <article className="space-y-12">
       <PostHeader
-        eyebrow="useSyncExternalStore · 10.4"
+        eyebrow="useSyncExternalStore · 10.5"
         title="localStorage 동기화: 탭 사이, 컴포넌트 사이, 서버와 브라우저 사이"
         summary="localStorage를 useState 초기값으로 읽는 흔한 훅은 같은 키를 쓰는 다른 컴포넌트도, 다른 탭도 따라오지 못하고 서버 렌더와도 어긋난다. localStorage를 외부 저장소로 보고 useSyncExternalStore로 구독하면 세 가지가 한 번에 해결된다."
       />
@@ -175,7 +166,7 @@ const setValue = (updater) => {
           이전 스냅샷과 비교하므로 매번 &quot;바뀌었다&quot;고 판단하고, 렌더 중이라면 무한 루프가 된다. 원시 문자열은 내용이
           같으면 같은 값이라 안전하다. 파싱은 문자열이 바뀐 때만 <code>useMemo</code>로 한다. 이 함정은{" "}
           <Link href="/topics/use-sync-external-store/snapshot-pitfalls" className="underline underline-offset-4">
-            10.5 getSnapshot·subscribe 함정
+            10.6 getSnapshot·subscribe 함정
           </Link>
           에서 자세히 본다.
         </Callout>
@@ -195,12 +186,28 @@ const setValue = (updater) => {
       </Section>
 
       <Section label="성과" title="두 경로 모두 반영되고, 하이드레이션 오류는 사라졌다">
-        <MetricTable metrics={metrics} beforeLabel="useState 사본" afterLabel="useSyncExternalStore" />
-        <p className="text-xs text-neutral-500">
-          측정 환경: macOS(Apple Silicon) · Chrome(headless) · 프로덕션 빌드 · 같은 context의 두 페이지(두 탭)에서 한쪽의 버튼을
-          누르고 반영 시각을 비교 · 5회 반복 중앙값 · 하이드레이션 오류는 저장된 3개 항목이 있는 상태로 새로 연 뒤 1초
-          동안 집계
+        <p>
+          같은 키를 읽는 위젯 둘을 한 탭과 다른 탭에서 열고, 버튼을 누른 뒤 1초 안에 숫자가 바뀌는지 봤다. 저장된 항목
+          3개가 있는 채로 페이지를 새로 열어 1초 동안 하이드레이션 오류도 셌다.
         </p>
+        <OutcomeTable
+          columns={["useState 사본", "useSyncExternalStore"]}
+          rows={[
+            {
+              action: "위젯 A에서 즐겨찾기를 추가한다",
+              results: ["같은 탭의 위젯 B 숫자가 1초가 지나도 그대로다", "위젯 B 숫자가 바로 같이 바뀐다"],
+            },
+            {
+              action: "한 탭에서 추가하고 다른 탭을 본다",
+              results: ["다른 탭의 숫자가 그대로다", "다른 탭의 숫자도 바뀐다"],
+            },
+            {
+              action: "저장된 항목이 있는 채로 페이지를 연다",
+              results: ["하이드레이션 오류가 1건 보고된다", "오류가 없다"],
+            },
+          ]}
+        />
+        <MeasureNote />
         <Callout title="개선되지 않은 것">
           <ul className="list-disc space-y-1 pl-5">
             <li>

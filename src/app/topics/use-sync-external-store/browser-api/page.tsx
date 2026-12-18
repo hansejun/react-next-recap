@@ -2,40 +2,24 @@ import Link from "next/link";
 import {
   Callout,
   CodeBlock,
-  MetricTable,
+  MeasureNote,
+  OutcomeTable,
   PostFooter,
   PostHeader,
   Section,
   SubSection,
-  type Metric,
 } from "@/components/post";
 import { Term } from "@/components/term";
-import { MEASURED, METRIC } from "./_components/metrics";
+import { METRIC } from "./_components/metrics";
 import { RealMediaDemo } from "./_components/real-media-demo";
 import { ScenarioDemo } from "./_components/scenario-demo";
 import { SubscribeDiagram } from "./_components/subscribe-diagram";
-
-const KEYS = ["mountRenders", "wrongCommits", "missed", "listeners"] as const;
-const { effectSync, lazyInit, store } = MEASURED;
-
-const fromEffectSync: Metric[] = KEYS.map((k) => ({
-  ...METRIC[k],
-  before: effectSync[k],
-  after: store[k],
-  change: { mountRenders: "-50%", wrongCommits: "-5회", missed: "-", listeners: "-80%" }[k],
-}));
-const fromLazyInit: Metric[] = KEYS.map((k) => ({
-  ...METRIC[k],
-  before: lazyInit[k],
-  after: store[k],
-  change: { mountRenders: "-", wrongCommits: "-", missed: "-5개", listeners: "-80%" }[k],
-}));
 
 export default function BrowserApiPage() {
   return (
     <article className="space-y-12">
       <PostHeader
-        eyebrow="useSyncExternalStore · 10.1"
+        eyebrow="useSyncExternalStore · 10.2"
         title="브라우저 API 구독: useEffect + useState 대신"
         summary="matchMedia, navigator.onLine처럼 React 밖에서 값이 바뀌는 브라우저 API는 useState + useEffect로 구독하면 잘못된 값이 먼저 그려지거나 렌더와 구독 사이의 변경을 놓친다. useSyncExternalStore는 구독 직후 값을 다시 확인하고, 같은 API를 쓰는 컴포넌트가 리스너 하나를 공유하게 해 준다."
       />
@@ -58,7 +42,7 @@ export default function BrowserApiPage() {
         </ul>
         <p>
           직접 구독하는 코드를 쓰는 일은 드물어도, 이미 쓰고 있을 가능성이 높다. react-redux, Zustand, TanStack
-          Query 같은 상태 라이브러리가 내부에서 <code>useSyncExternalStore</code>로 스토어를 구독한다(10.3에서
+          Query 같은 상태 라이브러리가 내부에서 <code>useSyncExternalStore</code>로 스토어를 구독한다(10.4에서
           직접 만든다). 기본 시그니처와 동작 원리는{" "}
           <Link href="/topics/use-sync-external-store" className="underline underline-offset-4">
             개요 글
@@ -289,21 +273,38 @@ export function useMediaQuery(query: string, serverValue = false) {
         </SubSection>
       </Section>
 
-      <Section label="성과" title="잘못된 커밋 0회, 놓친 변경 0개, 리스너 1개">
-        <p>가장 흔한 첫 번째 방식(useState(false) + effect)과 비교한 결과다.</p>
-        <MetricTable metrics={fromEffectSync} beforeLabel="useState(false) + effect" afterLabel="useSyncExternalStore" />
-        <p>렌더 중에 값을 읽는 두 번째 방식(useState(읽기) + effect)과 비교한 결과다.</p>
-        <MetricTable metrics={fromLazyInit} beforeLabel="useState(읽기) + effect" afterLabel="useSyncExternalStore" />
-        <p className="text-xs text-neutral-500">
-          측정 환경: macOS(Apple Silicon) · Chrome(headless) · 프로덕션 빌드 · 시뮬레이터(소비자 5개)에서
-          &quot;마운트&quot;와 &quot;마운트 직후 변경&quot;을 새 context로 5회 반복해 400ms 뒤 읽은 값의 중앙값.
-          개발 모드는 Strict Mode가 렌더와 effect를 두 번 실행하므로 값이 다르다.
+      <Section label="성과" title="useSyncExternalStore만 첫 화면과 직후의 변경을 모두 맞게 반영했다">
+        <p>
+          같은 값을 읽는 컴포넌트 5개를 세 방식으로 마운트하는 시나리오를 두 가지 돌리고, 400ms 뒤 화면의 값이 실제
+          값과 같은지 봤다.
         </p>
+        <OutcomeTable
+          columns={["useState(false) + effect", "useState(읽기) + effect", "useSyncExternalStore"]}
+          rows={[
+            {
+              action: "실제 값이 데스크톱인 채로 마운트한다",
+              results: [
+                "5개 모두 모바일 레이아웃을 먼저 커밋한 뒤 데스크톱으로 바꿨다",
+                "첫 화면이 맞았다",
+                "첫 화면이 맞았다",
+              ],
+            },
+            {
+              action: "마운트 직후 값이 모바일에서 데스크톱으로 바뀐다",
+              results: [
+                "변경을 받아 화면이 맞았다",
+                "변경을 놓쳐 5개 모두 모바일인 채로 남았다",
+                "변경을 받아 화면이 맞았다",
+              ],
+            },
+          ]}
+        />
+        <MeasureNote />
         <Callout title="개선되지 않은 것">
           <ul className="list-disc space-y-1 pl-5">
             <li>
-              <strong>렌더 횟수가 항상 줄지는 않는다.</strong> 마운트 직후 값이 바뀌는 경우 구독 직후 재확인이
-              재렌더를 일으킨다. 이것은 놓치는 대신 치르는 정당한 비용이다. 값이 안 바뀌는 일반 마운트에서만
+              <strong>렌더가 한 번 더 일어날 수 있다.</strong> 마운트 직후 값이 바뀌는 경우 구독 직후 재확인이
+              재렌더를 일으킨다. 이것은 놓치는 대신 치르는 정당한 비용이다. 값이 안 바뀌는 일반 마운트에서는
               추가 렌더가 없다.
             </li>
             <li>
@@ -326,7 +327,7 @@ export function useMediaQuery(query: string, serverValue = false) {
           바뀌었다&quot;고 보고 렌더를 반복한다. 원시값을 돌려주거나, 스토어가 값이 바뀔 때만 새 객체를 만들어
           캐시한 참조를 돌려줘야 한다. 자세한 함정은{" "}
           <Link href="/topics/use-sync-external-store/snapshot-pitfalls" className="underline underline-offset-4">
-            10.5 getSnapshot·subscribe 함정
+            10.6 getSnapshot·subscribe 함정
           </Link>
           에서 다룬다.
         </Callout>
@@ -343,8 +344,8 @@ export function useMediaQuery(query: string, serverValue = false) {
       </Section>
 
       <PostFooter>
-        <Link href="/topics/use-sync-external-store" className="underline underline-offset-4">
-          ← 이전: useSyncExternalStore 개요
+        <Link href="/topics/use-sync-external-store/workflow" className="underline underline-offset-4">
+          ← 이전: 구현과 업데이트 흐름
         </Link>
         <Link href="/topics/use-sync-external-store/tearing" className="underline underline-offset-4">
           다음: 동시성 렌더와 tearing →

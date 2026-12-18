@@ -341,6 +341,11 @@ export const topics: Topic[] = [
     category: "react-next",
     pages: [
       {
+        slug: "workflow",
+        title: "구현과 업데이트 흐름",
+        description: "30줄짜리 스토어 구현체와, setState 한 번이 리스너 → getSnapshot 비교 → 동기 렌더 → 커밋으로 이어지는 단계를 실제 호출 기록으로 따라가기",
+      },
+      {
         slug: "browser-api",
         title: "브라우저 API 구독",
         description: "온라인 상태·미디어 쿼리를 useEffect + useState 대신 구독해 잘못된 첫 값, 추가 렌더, 놓친 변경 없애기",

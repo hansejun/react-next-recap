@@ -117,12 +117,13 @@ React 밖에서 바뀌는 값을 안전하게 구독하는 훅: 동작 원리, �
 
 | 번호 | 글 | 내용 | 경로 |
 | --- | --- | --- | --- |
-| 10.1 | 브라우저 API 구독 | 온라인 상태·미디어 쿼리를 useEffect + useState 대신 구독해 잘못된 첫 값, 추가 렌더, 놓친 변경 없애기 | `/topics/use-sync-external-store/browser-api` |
-| 10.2 | 동시성 렌더와 tearing | 트랜지션 렌더 도중 바뀐 외부 값 때문에 한 화면에 서로 다른 값이 커밋되는 문제와 일관성 보장 | `/topics/use-sync-external-store/tearing` |
-| 10.3 | 직접 만드는 전역 스토어 | 모든 소비자를 다시 그리는 Context 대신 구독과 selector로 바뀐 값을 쓰는 컴포넌트만 렌더하기 | `/topics/use-sync-external-store/global-store` |
-| 10.4 | localStorage 동기화 | 같은 키를 쓰는 컴포넌트·다른 탭·서버 렌더 사이에서 localStorage 값을 하나로 맞추기 | `/topics/use-sync-external-store/storage-sync` |
-| 10.5 | getSnapshot과 subscribe의 함정 | 매번 새 객체를 돌려주는 getSnapshot, 렌더마다 바뀌는 subscribe, 직접 변경한 스토어가 만드는 버그 | `/topics/use-sync-external-store/snapshot-pitfalls` |
-| 10.6 | 트랜지션과 함께 쓸 때의 한계 | 외부 스토어 업데이트는 startTransition으로 감싸도 긴급 렌더가 되는 이유와 React state를 써야 하는 경우 | `/topics/use-sync-external-store/transition-limit` |
+| 10.1 | 구현과 업데이트 흐름 | 30줄짜리 스토어 구현체와, setState 한 번이 리스너 → getSnapshot 비교 → 동기 렌더 → 커밋으로 이어지는 단계를 실제 호출 기록으로 따라가기 | `/topics/use-sync-external-store/workflow` |
+| 10.2 | 브라우저 API 구독 | 온라인 상태·미디어 쿼리를 useEffect + useState 대신 구독해 잘못된 첫 값, 추가 렌더, 놓친 변경 없애기 | `/topics/use-sync-external-store/browser-api` |
+| 10.3 | 동시성 렌더와 tearing | 트랜지션 렌더 도중 바뀐 외부 값 때문에 한 화면에 서로 다른 값이 커밋되는 문제와 일관성 보장 | `/topics/use-sync-external-store/tearing` |
+| 10.4 | 직접 만드는 전역 스토어 | 모든 소비자를 다시 그리는 Context 대신 구독과 selector로 바뀐 값을 쓰는 컴포넌트만 렌더하기 | `/topics/use-sync-external-store/global-store` |
+| 10.5 | localStorage 동기화 | 같은 키를 쓰는 컴포넌트·다른 탭·서버 렌더 사이에서 localStorage 값을 하나로 맞추기 | `/topics/use-sync-external-store/storage-sync` |
+| 10.6 | getSnapshot과 subscribe의 함정 | 매번 새 객체를 돌려주는 getSnapshot, 렌더마다 바뀌는 subscribe, 직접 변경한 스토어가 만드는 버그 | `/topics/use-sync-external-store/snapshot-pitfalls` |
+| 10.7 | 트랜지션과 함께 쓸 때의 한계 | 외부 스토어 업데이트는 startTransition으로 감싸도 긴급 렌더가 되는 이유와 React state를 써야 하는 경우 | `/topics/use-sync-external-store/transition-limit` |
 
 #### 11. 렌더링 사이클
 

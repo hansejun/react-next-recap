@@ -70,7 +70,6 @@ function Stats({ variant }: { variant: Variant }) {
   const rows: [string, string, string][] = [
     ["trials", "시도", `${r.trials}회`],
     ["torn", "찢어진 커밋", `${r.torn}회`],
-    ["maxDistinct", "한 커밋 안 서로 다른 값 (최대)", `${r.maxDistinct}개`],
     ["commitTime", "커밋까지 시간 (중앙값)", r.trials ? `${median(r.commitTimes).toFixed(0)}ms` : "-"],
     ["longTask", "최장 Long Task (중앙값)", r.trials ? `${median(r.longTasks).toFixed(0)}ms` : "-"],
   ];

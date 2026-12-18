@@ -6,13 +6,11 @@ export interface Results {
   trials: number;
   /** 서로 다른 값이 한 화면에 커밋된 시도 수 */
   torn: number;
-  /** 한 커밋 안에서 본 서로 다른 값 개수의 최댓값 */
-  maxDistinct: number;
   commitTimes: number[];
   longTasks: number[];
 }
 
-const empty: Results = { trials: 0, torn: 0, maxDistinct: 0, commitTimes: [], longTasks: [] };
+const empty: Results = { trials: 0, torn: 0, commitTimes: [], longTasks: [] };
 
 export function createResultsStore() {
   let results = empty;
@@ -30,7 +28,6 @@ export function createResultsStore() {
       results = {
         trials: results.trials + 1,
         torn: results.torn + (trial.distinct > 1 ? 1 : 0),
-        maxDistinct: Math.max(results.maxDistinct, trial.distinct),
         commitTimes: [...results.commitTimes, trial.commitTime],
         longTasks: [...results.longTasks, trial.longTask],
       };

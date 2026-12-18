@@ -3,7 +3,6 @@ import { Callout, CodeBlock, PostHeader, Section, SubSection } from "@/component
 import { Term } from "@/components/term";
 import { StoreFlowDiagram } from "./_components/store-flow-diagram";
 import { TearingDiagram } from "./_components/tearing-diagram";
-import { MEASURED } from "./tearing/_components/metrics";
 
 const TEARING_LINK = "/topics/use-sync-external-store/tearing";
 
@@ -33,17 +32,17 @@ const WHEN: { situation: string; choice: string; why: string }[] = [
   {
     situation: "브라우저 API 값 (온라인 상태, 미디어 쿼리, 문서 가시성)",
     choice: "useSyncExternalStore",
-    why: "React 밖에서 바뀌고 변경 이벤트가 있다. 10.1",
+    why: "React 밖에서 바뀌고 변경 이벤트가 있다. 10.2",
   },
   {
     situation: "React 밖에서도 읽고 쓰는 공유 상태 (웹소켓, 타이머, 비React 코드)",
     choice: "useSyncExternalStore 스토어",
-    why: "스토어를 React 밖에 두고 컴포넌트는 구독만 한다. 10.3",
+    why: "스토어를 React 밖에 두고 컴포넌트는 구독만 한다. 10.4",
   },
   {
     situation: "localStorage처럼 여러 탭·컴포넌트가 함께 보는 저장소",
     choice: "useSyncExternalStore",
-    why: "storage 이벤트를 구독하고 서버 값은 getServerSnapshot으로 정한다. 10.4",
+    why: "storage 이벤트를 구독하고 서버 값은 getServerSnapshot으로 정한다. 10.5",
   },
   {
     situation: "상태 관리 라이브러리를 만들거나 연결할 때",
@@ -58,7 +57,7 @@ const WHEN: { situation: string; choice: string; why: string }[] = [
   {
     situation: "검색어·탭처럼 트랜지션·Suspense와 엮이는 상태",
     choice: "useState + startTransition",
-    why: "외부 스토어 변경은 항상 동기 렌더라 트랜지션 이점을 잃는다. 10.6",
+    why: "외부 스토어 변경은 항상 동기 렌더라 트랜지션 이점을 잃는다. 10.7",
   },
   {
     situation: "서버 데이터 캐시",
@@ -68,12 +67,13 @@ const WHEN: { situation: string; choice: string; why: string }[] = [
 ];
 
 const PAGES = [
-  { slug: "browser-api", title: "10.1 브라우저 API 구독" },
-  { slug: "tearing", title: "10.2 동시성 렌더와 tearing" },
-  { slug: "global-store", title: "10.3 직접 만드는 전역 스토어" },
-  { slug: "storage-sync", title: "10.4 localStorage 동기화" },
-  { slug: "snapshot-pitfalls", title: "10.5 getSnapshot과 subscribe의 함정" },
-  { slug: "transition-limit", title: "10.6 트랜지션과 함께 쓸 때의 한계" },
+  { slug: "workflow", title: "10.1 구현과 업데이트 흐름" },
+  { slug: "browser-api", title: "10.2 브라우저 API 구독" },
+  { slug: "tearing", title: "10.3 동시성 렌더와 tearing" },
+  { slug: "global-store", title: "10.4 직접 만드는 전역 스토어" },
+  { slug: "storage-sync", title: "10.5 localStorage 동기화" },
+  { slug: "snapshot-pitfalls", title: "10.6 getSnapshot과 subscribe의 함정" },
+  { slug: "transition-limit", title: "10.7 트랜지션과 함께 쓸 때의 한계" },
 ];
 
 export default function UseSyncExternalStoreOverviewPage() {
@@ -104,7 +104,7 @@ export default function UseSyncExternalStoreOverviewPage() {
             </Term>
             이라고 한다.{" "}
             <Link href={TEARING_LINK} className="underline underline-offset-4">
-              10.2
+              10.3
             </Link>
           </li>
         </ul>
@@ -159,19 +159,17 @@ export function useOnlineStatus() {
         </SubSection>
         <SubSection title="대가">
           <p>
-            다시 하는 렌더는 메인 스레드를 막는다. 10.2의 측정에서 찢어진 커밋은 {MEASURED.bad.torn}에서{" "}
-            {MEASURED.good.torn}로 사라졌지만, 커밋까지 걸린 시간은 {MEASURED.bad.commitTime}에서{" "}
-            {MEASURED.good.commitTime}로 늘었다.
+            다시 하는 렌더는 메인 스레드를 막는다. 10.3에서 20번 시도하면 직접 읽기는 매번 찢어졌지만 이 훅은 한 번도 찢어지지 않았다. 대신 커밋까지 걸린 시간은 약 170ms에서 약 335ms로 늘었다.
           </p>
         </SubSection>
         <p>
           직접 재현해 보는 데모는{" "}
           <Link href={TEARING_LINK} className="underline underline-offset-4">
-            10.2 동시성 렌더와 tearing
+            10.3 동시성 렌더와 tearing
           </Link>
           에, 트랜지션과 함께 쓸 때의 한계는{" "}
           <Link href="/topics/use-sync-external-store/transition-limit" className="underline underline-offset-4">
-            10.6
+            10.7
           </Link>
           에 있다.
         </p>
@@ -235,12 +233,12 @@ export function useOnlineStatus() {
           <code>{"() => ({ ...store })"}</code>, <code>{"() => items.filter(...)"}</code>,{" "}
           <code>{"() => JSON.parse(raw)"}</code>처럼 호출할 때마다 새 객체를 만들면, React는 매번 값이 바뀌었다고 보고
           다시 렌더한다. 결과는 무한 렌더다. 스토어가 바뀔 때만 새 객체를 만들고, getSnapshot은 그 참조를 그대로
-          돌려준다(10.5).
+          돌려준다(10.6).
         </Callout>
         <Callout title="스토어 변경은 항상 긴급 업데이트다">
           외부 스토어의 값을 바꾸는 코드를 <code>startTransition</code>으로 감싸도, 그 값을 구독한 컴포넌트는 동기
           우선순위로 다시 렌더된다. 입력 반응을 지키거나 Suspense fallback을 숨기는 트랜지션의 이점이 사라진다.
-          트랜지션과 엮이는 상태는 React state로 둔다(10.6).
+          트랜지션과 엮이는 상태는 React state로 둔다(10.7).
         </Callout>
         <Callout title="서버 값과 하이드레이션">
           서버에는 <code>window</code>도 <code>localStorage</code>도 없다. getServerSnapshot은 &quot;서버에서는 이렇게
@@ -258,7 +256,7 @@ export function useOnlineStatus() {
       </Section>
 
       <Section title="실습">
-        <p>쓰는 상황 네 가지와 주의사항 두 가지를 문제 → 해결 → 성과 순서로 측정한다.</p>
+        <p>스토어 구현과 업데이트 흐름을 먼저 따라가 보고, 쓰는 상황 네 가지와 주의사항 두 가지를 문제 → 해결 → 성과 순서로 확인한다.</p>
         <ol className="space-y-2">
           {PAGES.map((page) => (
             <li key={page.slug}>

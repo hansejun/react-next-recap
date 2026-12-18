@@ -2,6 +2,7 @@ import Link from "next/link";
 import {
   Callout,
   CodeBlock,
+  MeasureNote,
   MetricTable,
   PostFooter,
   PostHeader,
@@ -15,13 +16,14 @@ import { CHANGE, MEASURED, METRIC } from "./_components/metrics";
 import { StoreDashboard } from "./_components/store-dashboard";
 import { StoreDiagram } from "./_components/store-diagram";
 
-const KEYS = ["widgetsPerChange", "totalRenders", "externalSetup"] as const;
-const metrics: Metric[] = KEYS.map((k) => ({
-  ...METRIC[k],
-  before: MEASURED.context[k],
-  after: MEASURED.store[k],
-  change: CHANGE[k],
-}));
+const metrics: Metric[] = [
+  {
+    ...METRIC.widgetsPerChange,
+    before: MEASURED.context.widgetsPerChange,
+    after: MEASURED.store.widgetsPerChange,
+    change: CHANGE.widgetsPerChange,
+  },
+];
 
 const link = "underline underline-offset-4";
 
@@ -29,7 +31,7 @@ export default function GlobalStorePage() {
   return (
     <article className="space-y-12">
       <PostHeader
-        eyebrow="useSyncExternalStore · 10.3"
+        eyebrow="useSyncExternalStore · 10.4"
         title="직접 만드는 전역 스토어: Context 대신 구독과 selector"
         summary="큰 객체를 Context로 내려 주면 필드 하나만 바뀌어도 그 Context를 쓰는 모든 컴포넌트가 다시 렌더된다. 리스너 Set과 useSyncExternalStore로 30줄짜리 스토어를 만들면 selector가 고른 값이 바뀐 컴포넌트만 렌더되고, React 밖에서도 상태를 바꿀 수 있다."
       />
@@ -377,7 +379,7 @@ function useStoreShallow<T extends object, S>(store: Store<T>, selector: (state:
           <p>
             이 함정은{" "}
             <Link href="/topics/use-sync-external-store/snapshot-pitfalls" className={link}>
-              10.5 getSnapshot·subscribe 함정
+              10.6 getSnapshot·subscribe 함정
             </Link>
             에서 더 자세히 다룬다.
           </p>
@@ -430,18 +432,13 @@ function useStoreShallow<T extends object, S>(store: Store<T>, selector: (state:
         </SubSection>
       </Section>
 
-      <Section label="성과" title="렌더가 상태를 읽는 위젯으로 좁혀졌다">
+      <Section label="성과" title="값 하나가 바뀌면 그 값을 읽는 위젯만 다시 렌더된다">
         <p>
-          같은 대시보드에서 카운터 +1 10번, 이름 변경·테마 전환·외부 메시지 수신 각 1번(총 13번 조작)을 했을 때의
-          렌더 횟수다. Context 버전은 어떤 조작이든 4개 위젯이 전부 렌더되고, 스토어 버전은 바뀐 필드를 읽는 위젯 1개만
-          렌더된다.
+          같은 대시보드에서 카운터의 +1을 한 번 누르고 다시 렌더된 위젯이 몇 개인지 셌다. Context 버전은 어떤 조작이든
+          4개 위젯이 전부 렌더되고, 스토어 버전은 바뀐 필드를 읽는 위젯 1개만 렌더된다.
         </p>
         <MetricTable metrics={metrics} beforeLabel="Context" afterLabel="스토어" />
-        <p className="text-xs text-neutral-500">
-          측정 환경: 프로덕션 빌드(<code>pnpm build &amp;&amp; next start</code>), Playwright(Chromium), 조작마다 350ms
-          대기, 새 context 5회 반복의 중앙값. 렌더 횟수는 위젯의 effect에서 센 커밋된 렌더 수다. 연결 코드 줄 수는
-          예제 코드에서 센 값이다(bridge 선언 1줄 + effect 7줄).
-        </p>
+        <MeasureNote />
         <Callout title="개선되지 않은 것">
           <ul className="list-disc space-y-1 pl-5">
             <li>
@@ -481,7 +478,7 @@ function useStoreShallow<T extends object, S>(store: Store<T>, selector: (state:
           <code>map</code>하는 selector는 매번 새 배열이라 위의 함정에 걸리고, 비용도 구독 수만큼 곱해진다. 파생
           값은 스토어에 저장하거나 메모이즈한다. 동시성 렌더링 중 값이 어긋나는 문제와 이 훅이 필요한 이유는{" "}
           <Link href="/topics/use-sync-external-store/tearing" className={link}>
-            10.2 tearing
+            10.3 tearing
           </Link>
           에서 볼 수 있다.
         </Callout>

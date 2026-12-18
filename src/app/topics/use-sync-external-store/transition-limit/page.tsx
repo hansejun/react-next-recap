@@ -1,25 +1,9 @@
 import Link from "next/link";
-import { Callout, CodeBlock, MetricTable, PostFooter, PostHeader, Section, type Metric, SubSection } from "@/components/post";
+import { Callout, CodeBlock, MeasureNote, OutcomeTable, PostFooter, PostHeader, Section, SubSection } from "@/components/post";
 import { Term } from "@/components/term";
 import { InputDemo } from "./_components/input-demo";
-import { MEASURED, METRIC, VARIANT_LABEL } from "./_components/metrics";
+import { METRIC } from "./_components/metrics";
 import { SuspenseDemo } from "./_components/suspense-demo";
-
-const { input, tab, change } = MEASURED;
-
-const inputVsState: Metric[] = [
-  { ...METRIC.inputDelay, before: input.storeTransition.inputDelay, after: input.stateTransition.inputDelay, change: change.inputDelay.state },
-  { ...METRIC.longTask, before: input.storeTransition.longTask, after: input.stateTransition.longTask, change: change.longTask.state },
-  { ...METRIC.listDelay, before: input.storeTransition.listDelay, after: input.stateTransition.listDelay, change: change.listDelay.state },
-  { ...METRIC.fallbacks, before: tab.storeTransition.fallbacks, after: tab.stateTransition.fallbacks, change: change.fallbacks.state },
-];
-
-const inputVsDeferred: Metric[] = [
-  { ...METRIC.inputDelay, before: input.storeTransition.inputDelay, after: input.storeDeferred.inputDelay, change: change.inputDelay.deferred },
-  { ...METRIC.longTask, before: input.storeTransition.longTask, after: input.storeDeferred.longTask, change: change.longTask.deferred },
-  { ...METRIC.listDelay, before: input.storeTransition.listDelay, after: input.storeDeferred.listDelay, change: change.listDelay.deferred },
-  { ...METRIC.fallbacks, before: tab.storeTransition.fallbacks, after: tab.storeDeferred.fallbacks, change: change.fallbacks.deferred },
-];
 
 const thead = "border-b border-neutral-300 text-xs text-neutral-500 dark:border-neutral-700";
 const tbody = "divide-y divide-neutral-200 dark:divide-neutral-800";
@@ -47,7 +31,7 @@ export default function TransitionLimitPage() {
   return (
     <article className="space-y-12">
       <PostHeader
-        eyebrow="useSyncExternalStore · 10.6"
+        eyebrow="useSyncExternalStore · 10.7"
         title="트랜지션과 함께 쓸 때의 한계"
         summary={
           <>
@@ -75,11 +59,11 @@ export default function TransitionLimitPage() {
           Zustand, react-redux 같은 라이브러리는 내부에서 <code>useSyncExternalStore</code>로 스토어를
           구독한다. 그래서 아래 한계는 이런 라이브러리를 쓸 때도 그대로 적용된다. 스토어 값을 직접 만드는 방법은{" "}
           <Link href="/topics/use-sync-external-store/global-store" className="underline underline-offset-4">
-            10.3
+            10.4
           </Link>
           , 동시성 렌더에서 스토어를 쓰는 이유는{" "}
           <Link href="/topics/use-sync-external-store/tearing" className="underline underline-offset-4">
-            10.2
+            10.3
           </Link>
           를 참고한다.
         </p>
@@ -261,51 +245,55 @@ function StoreDeferredTabs() {
         </SubSection>
       </Section>
 
-      <Section label="성과" title="입력은 다시 즉시 반응하고, 이전 화면이 유지된다">
+      <Section label="비교" title="입력은 React state나 지연된 사본으로 둘 때만 다시 즉시 반응한다">
         <p>
-          세 구성({VARIANT_LABEL.storeTransition}, {VARIANT_LABEL.stateTransition}, {VARIANT_LABEL.storeDeferred})을 같은
-          시나리오로 비교했다. 먼저 &quot;스토어 + startTransition&quot;을 기준으로 React state로 옮겼을 때다.
+          검색어를 스토어에 두고 <code>startTransition</code>으로 감싼 구성과, 입력 상태를 React state로 옮긴 구성,
+          스토어를 두고 <code>useDeferredValue</code>만 더한 구성에서 같은 조작을 했다. 결과 목록 150행을 CPU 4배 느리게
+          한 상태로 그리면서 10글자를 입력하고, 탭 데이터를 700ms 늦게 주고 &quot;도구&quot; 탭을 한 번 눌렀다.
         </p>
-        <MetricTable metrics={inputVsState} beforeLabel="스토어 + startTransition" afterLabel="state + startTransition" />
+        <OutcomeTable
+          actionLabel="재어 본 것"
+          columns={["스토어 + startTransition", "state + startTransition", "스토어 + useDeferredValue"]}
+          rows={[
+            {
+              action: <Term description={METRIC.inputDelay.description}>{METRIC.inputDelay.name}</Term>,
+              results: [
+                "156ms. 입력란이 이전 글자에서 멈춰 있다",
+                "0.8ms. 바로 반영된다",
+                "0.9ms. 바로 반영된다",
+              ],
+            },
+            {
+              action: <Term description={METRIC.listDelay.description}>{METRIC.listDelay.name}</Term>,
+              results: ["156ms", "162ms", "162ms"],
+            },
+            {
+              action: <Term description={METRIC.fallbacks.description}>{METRIC.fallbacks.name}</Term>,
+              results: [
+                "탭을 바꾸면 보이던 내용이 fallback으로 바뀐다(1회)",
+                "이전 화면이 유지된다(0회)",
+                "이전 화면이 유지된다(0회)",
+              ],
+            },
+          ]}
+        />
+        <MeasureNote />
         <p>
-          같은 기준에서 스토어를 두고 <code>useDeferredValue</code>만 더했을 때다.
+          상태를 React가 소유할 수 있으면 state로 옮기고, 스토어를 그대로 써야 하면 읽는 쪽에서{" "}
+          <code>useDeferredValue</code>로 사본을 만든다.
         </p>
-        <MetricTable metrics={inputVsDeferred} beforeLabel="스토어 + startTransition" afterLabel="스토어 + useDeferredValue" />
-        <p className="text-xs text-neutral-500">
-          측정 환경: 프로덕션 빌드 · Playwright(Chromium) · CPU 4배 감속 · 결과 목록 150행(행마다 20만 회 연산) ·
-          10글자 입력(글자당 600ms 간격) · 탭 데이터 700ms 지연, &quot;도구&quot; 탭 전환 1회 · 새 context 5회 반복의
-          중앙값
-        </p>
-        <ul className="list-disc space-y-1 pl-5">
-          <li>
-            <strong>
-              <Term description={METRIC.inputDelay.description}>{METRIC.inputDelay.name}</Term>
-            </strong>
-            : 스토어 + startTransition은 입력 렌더에 목록 렌더가 합쳐져 {input.storeTransition.inputDelay}이다. 입력 상태와
-            목록 상태가 서로 다른 레인을 타는 두 구성은 {input.stateTransition.inputDelay},{" "}
-            {input.storeDeferred.inputDelay}이다.
-          </li>
-          <li>
-            <strong>
-              <Term description={METRIC.fallbacks.description}>{METRIC.fallbacks.name}</Term>
-            </strong>
-            : 스토어 + startTransition은 {tab.storeTransition.fallbacks}, React state와 지연된 사본은 각각{" "}
-            {tab.stateTransition.fallbacks}, {tab.storeDeferred.fallbacks}이다.
-          </li>
-        </ul>
         <Callout title="개선되지 않은 것">
           <ul className="list-disc space-y-1 pl-5">
             <li>
               <strong>
-                Long Task는 줄지 않았다({input.storeTransition.longTask} → {input.stateTransition.longTask},{" "}
-                {input.storeDeferred.longTask}).
+                Long Task는 줄지 않았다(세 구성 모두 약 156ms).
               </strong>{" "}
               목록 렌더가 무거운 것은 같고, 입력이 그 뒤로 밀리지 않을 뿐이다. 목록을 그리는 동안 다른 클릭이나 스크롤은 여전히
               막힐 수 있다.
             </li>
             <li>
               <strong>전체 작업량은 줄지 않았다.</strong> 목록을 그리는 비용은 그대로다. 우선순위만 나눴을 뿐이라 결과
-              목록 반영 시간({input.storeTransition.listDelay} → {input.stateTransition.listDelay}, {input.storeDeferred.listDelay})은 오히려 조금 늘었다.
+              목록 반영 시간(156ms → 162ms)은 오히려 조금 늘었다.
             </li>
             <li>
               <strong>useDeferredValue는 스토어 업데이트를 트랜지션으로 바꾸지 못한다.</strong> 스토어를 구독한
@@ -326,7 +314,7 @@ function StoreDeferredTabs() {
           tearing이 생길 수 있어서, React는 렌더가 끝난 뒤 스냅샷이 렌더 중 읽은 값과 같은지 검사하고 다르면 동기로 다시
           렌더한다(
           <Link href="/topics/use-sync-external-store/tearing" className="underline underline-offset-4">
-            10.2
+            10.3
           </Link>
           ). 스토어는 동시성 기능과 안전하게 함께 쓰이도록 이렇게 설계되었고, 그 대가가 이 글의 한계다.
         </Callout>

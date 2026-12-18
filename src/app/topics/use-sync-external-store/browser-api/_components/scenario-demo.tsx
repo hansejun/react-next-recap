@@ -11,7 +11,6 @@ import {
 } from "./metrics";
 import {
   countMissed,
-  countRender,
   createSession,
   recordCommit,
   type FakeMedia,
@@ -38,8 +37,6 @@ function Probe({
 }) {
   const useMedia = HOOKS[variant];
   const matches = useMedia(media);
-  // 측정용: 렌더 횟수를 센다
-  countRender(session, variant);
   // 측정용: 커밋될 때마다 화면 값과 실제 값을 비교한다
   useLayoutEffect(() => {
     recordCommit(session, variant, index, matches);
@@ -60,7 +57,6 @@ function Disruptor({ media, race }: { media: FakeMedia; race: boolean }) {
 }
 
 interface Snapshot {
-  renders: number;
   wrongCommits: number;
   missed: number;
   listeners: number;
@@ -68,7 +64,6 @@ interface Snapshot {
 
 function readStats(session: Session, variant: Variant): Snapshot {
   return {
-    renders: session.renders[variant],
     wrongCommits: session.wrongCommits[variant],
     missed: countMissed(session, variant),
     listeners: session.media[variant].listenerCount,
@@ -104,7 +99,6 @@ function verdict(s: Snapshot | undefined, race: boolean): { tone: DemoTone; labe
 }
 
 const STAT_ROWS = [
-  ["renders", "mountRenders", METRIC.mountRenders.name],
   ["wrongCommits", "wrongCommits", METRIC.wrongCommits.name],
   ["missed", "missed", METRIC.missed.name],
   ["listeners", "listeners", METRIC.listeners.name],
