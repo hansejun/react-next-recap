@@ -2,23 +2,22 @@ import Link from "next/link";
 import {
   Callout,
   CodeBlock,
+  MeasureNote,
   MetricTable,
   PostFooter,
   PostHeader,
   Section,
   type Metric,
 } from "@/components/post";
-import { MEASURED, MEASUREMENT_ENV, METRIC } from "../_components/metric-definitions";
+import { MEASURED, METRIC } from "../_components/metric-definitions";
 import { BlockingSearch } from "./_components/blocking-search";
 
-const keys = ["maxLatency", "avgLatency", "longTasks", "totalBlockingTime", "typingDuration"] as const;
+const keys = ["maxLatency", "longTasks", "typingDuration"] as const;
 
 // 기준 페이지이므로 '측정값'과 '목표(좋음 기준)'를 비교한다
 const GOAL: Record<(typeof keys)[number], string> = {
   maxLatency: "≤ 200ms",
-  avgLatency: "≤ 200ms",
   longTasks: "0개",
-  totalBlockingTime: "0ms",
   typingDuration: "≈ 800ms",
 };
 
@@ -26,7 +25,7 @@ const metrics: Metric[] = keys.map((key) => ({
   ...METRIC[key],
   before: MEASURED.blocking[key],
   after: GOAL[key],
-  change: key === "maxLatency" || key === "avgLatency" ? "목표 초과" : undefined,
+  change: key === "maxLatency" ? "목표 초과" : undefined,
 }));
 
 export default function ConcurrentBlockingPage() {
@@ -81,10 +80,10 @@ function SlowItem({ query, index }) {
         </Callout>
       </Section>
 
-      <Section label="성과" title="기준 지표 (Baseline)">
-        <p>개선 전 상태를 측정한 값이다. 다음 글의 개선 결과와 비교하는 기준이 된다.</p>
+      <Section label="성과" title="16번의 키 입력이 모두 250ms짜리 Long Task가 됐다">
+        <p>검색창에 16자를 50ms 간격으로 입력하며 입력 지연과 Long Task를 쟀다. 다음 글의 개선 결과와 비교하는 기준이다.</p>
         <MetricTable metrics={metrics} beforeLabel="측정값" afterLabel="목표" />
-        <p className="text-xs text-neutral-500">측정 환경: {MEASUREMENT_ENV}</p>
+        <MeasureNote />
         <ul className="list-disc space-y-1 pl-5">
           <li>
             키 입력 16회가 모두 Long Task가 되었다. 입력 1회 = 목록 렌더링 1회 = 약 250ms 차단.

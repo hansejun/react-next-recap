@@ -2,20 +2,19 @@ import Link from "next/link";
 import {
   Callout,
   CodeBlock,
+  MeasureNote,
   MetricTable,
   PostFooter,
   PostHeader,
   Section,
   type Metric,
 } from "@/components/post";
-import { MEASURED, MEASUREMENT_ENV, METRIC } from "../_components/metric-definitions";
+import { MEASURED, METRIC } from "../_components/metric-definitions";
 import { DeferredSearch } from "./_components/deferred-search";
 
 const CHANGE = {
   maxLatency: "-88%",
-  avgLatency: "-91%",
   longTasks: "-16개",
-  totalBlockingTime: "-100%",
   typingDuration: "-81%",
 } as const;
 
@@ -40,8 +39,8 @@ export default function ConcurrentDeferredPage() {
           <Link href="/topics/concurrent/blocking" className="underline underline-offset-4">
             이전 글
           </Link>
-          에서 키 입력마다 약 250ms의 동기 렌더링이 발생해 최대 입력 지연이 272ms, Total Blocking Time이 3초를
-          넘는 것을 확인했다. 입력창과 목록이 같은 우선순위로 함께 렌더링되는 것이 원인이었다.
+          에서 키 입력마다 약 250ms의 동기 렌더링이 발생해 최대 입력 지연이 272ms이고 Long Task가 16개 생기는 것을
+          확인했다. 입력창과 목록이 같은 우선순위로 함께 렌더링되는 것이 원인이었다.
         </p>
       </Section>
 
@@ -88,16 +87,17 @@ export const HeavyList = memo(function HeavyList({ query }) { // [!code highligh
         </Callout>
       </Section>
 
-      <Section label="성과" title="입력 지연 88% 감소, 메인 스레드 차단 제거">
+      <Section label="성과" title="입력 지연이 272ms에서 32ms로 줄고 Long Task가 사라졌다">
+        <p>검색창에 16자를 50ms 간격으로 입력하며 입력 지연과 Long Task를 쟀다.</p>
         <MetricTable metrics={metrics} beforeLabel="미사용" afterLabel="useDeferredValue" />
-        <p className="text-xs text-neutral-500">측정 환경: {MEASUREMENT_ENV}</p>
+        <MeasureNote />
         <ul className="list-disc space-y-1 pl-5">
           <li>
             <strong>INP 기준 &apos;좋음&apos; 달성</strong>: 최대 입력 지연이 272ms(&apos;개선 필요&apos;)에서 32ms로
             줄어 200ms 기준을 여유 있게 통과했다.
           </li>
           <li>
-            <strong>Long Task 0개, TBT 0ms</strong>: 목록 렌더링이 5ms 조각으로 나뉘어 50ms 넘게 메인 스레드를
+            <strong>Long Task 0개</strong>: 목록 렌더링이 5ms 조각으로 나뉘어 50ms 넘게 메인 스레드를
             점유하는 작업이 사라졌다.
           </li>
           <li>

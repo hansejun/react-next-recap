@@ -10,12 +10,8 @@ interface Metrics {
   interactions: number;
   /** 가장 느린 상호작용의 지연 시간 (입력 → 다음 화면 표시) */
   maxLatency: number;
-  /** 상호작용 지연 시간 평균 */
-  avgLatency: number;
   /** 50ms를 넘긴 Long Task 수 */
   longTasks: number;
-  /** Total Blocking Time: 각 Long Task에서 50ms를 넘은 부분의 합 */
-  totalBlockingTime: number;
 }
 
 // TypeScript 기본 DOM 타입에 아직 없는 Event Timing API 필드 보완
@@ -25,16 +21,14 @@ type EventObserverInit = PerformanceObserverInit & { durationThreshold?: number 
 const EMPTY: Metrics = {
   interactions: 0,
   maxLatency: 0,
-  avgLatency: 0,
   longTasks: 0,
-  totalBlockingTime: 0,
 };
 
 /**
  * 키 입력 반응성을 실시간으로 측정하는 패널.
  *
  * - Event Timing API: 상호작용(interactionId)별 지연 시간을 측정한다. INP(Interaction to Next Paint)의 기반 데이터다.
- * - Long Task API: 메인 스레드를 50ms 넘게 점유한 작업을 측정한다. TBT(Total Blocking Time)의 기반 데이터다.
+ * - Long Task API: 메인 스레드를 50ms 넘게 점유한 작업을 센다.
  *
  * 지원 브라우저: Chromium 계열 (Chrome, Edge)
  */
@@ -55,18 +49,13 @@ export function InputMetrics() {
     // 상호작용 하나에 keydown/keypress/input/keyup 등 여러 이벤트가 묶이므로 interactionId 기준 최댓값을 쓴다
     const latencyById = new Map<number, number>();
     let longTasks = 0;
-    let totalBlockingTime = 0;
 
     const publish = () => {
       const latencies = [...latencyById.values()];
       setMetrics({
         interactions: latencies.length,
         maxLatency: latencies.length ? Math.max(...latencies) : 0,
-        avgLatency: latencies.length
-          ? latencies.reduce((sum, value) => sum + value, 0) / latencies.length
-          : 0,
         longTasks,
-        totalBlockingTime,
       });
     };
 
@@ -82,10 +71,7 @@ export function InputMetrics() {
     eventObserver.observe({ type: "event", durationThreshold: 16 } as EventObserverInit);
 
     const longTaskObserver = new PerformanceObserver((list) => {
-      for (const entry of list.getEntries()) {
-        longTasks += 1;
-        totalBlockingTime += Math.max(0, entry.duration - 50);
-      }
+      longTasks += list.getEntries().length;
       publish();
     });
     longTaskObserver.observe({ type: "longtask" });
@@ -108,9 +94,7 @@ export function InputMetrics() {
 
   const items = [
     { ...METRIC.maxLatency, value: `${Math.round(metrics.maxLatency)}ms`, bad: metrics.maxLatency > 200 },
-    { ...METRIC.avgLatency, value: `${Math.round(metrics.avgLatency)}ms`, bad: metrics.avgLatency > 200 },
     { ...METRIC.longTasks, value: `${metrics.longTasks}개`, bad: false },
-    { ...METRIC.totalBlockingTime, value: `${Math.round(metrics.totalBlockingTime)}ms`, bad: false },
   ];
 
   // 입력이 200ms 넘게 걸리면 INP 기준으로 "느림"이다
@@ -143,7 +127,7 @@ export function InputMetrics() {
             초기화
           </DemoButton>
         </div>
-        <dl className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+        <dl className="grid grid-cols-2 gap-3 sm:grid-cols-3">
           {items.map((item) => (
             <div key={item.name}>
               <dt className="text-xs text-neutral-600 dark:text-neutral-400">
