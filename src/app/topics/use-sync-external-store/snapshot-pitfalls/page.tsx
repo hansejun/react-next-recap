@@ -2,26 +2,16 @@ import Link from "next/link";
 import {
   Callout,
   CodeBlock,
-  MetricTable,
+  MeasureNote,
+  OutcomeTable,
   PostFooter,
   PostHeader,
   Section,
-  type Metric,
 } from "@/components/post";
 import { Term } from "@/components/term";
 import { LoopDemo } from "./_components/loop-demo";
 import { MutateDemo } from "./_components/mutate-demo";
 import { SubscribeDemo } from "./_components/subscribe-demo";
-import { CHANGE, MEASURED, METRIC } from "./_components/metrics";
-
-const KEYS = ["renders", "subscribeCalls", "shownItems"] as const;
-
-const metrics: Metric[] = KEYS.map((k) => ({
-  ...METRIC[k],
-  before: MEASURED.bad[k],
-  after: MEASURED.good[k],
-  change: CHANGE[k],
-}));
 
 const thead = "border-b border-neutral-300 text-xs text-neutral-500 dark:border-neutral-700";
 const tbody = "divide-y divide-neutral-200 dark:divide-neutral-800";
@@ -53,7 +43,7 @@ export default function SnapshotPitfallsPage() {
   return (
     <article className="space-y-12">
       <PostHeader
-        eyebrow="useSyncExternalStore · 10.5"
+        eyebrow="useSyncExternalStore · 10.6"
         title="getSnapshot과 subscribe의 함정"
         summary="useSyncExternalStore는 인자 세 개의 계약만 지키면 단순하지만, 어기면 증상이 크다. getSnapshot은 같은 상태에서 같은 참조를 돌려줘야 하고, subscribe는 렌더 사이에 안정적이어야 하며, 스토어는 바뀔 때 새 참조를 만들어야 한다."
       />
@@ -73,7 +63,7 @@ export default function SnapshotPitfallsPage() {
           </li>
           <li>
             <strong>브라우저 API를 구독할 때</strong>: 온라인 상태, 미디어 쿼리, 스토리지처럼 매번 새 값을 만들기 쉬운
-            값을 읽는 경우 (<Link href="/topics/use-sync-external-store/browser-api" className="underline underline-offset-4">10.1</Link>)
+            값을 읽는 경우 (<Link href="/topics/use-sync-external-store/browser-api" className="underline underline-offset-4">10.2</Link>)
           </li>
           <li>
             <strong>파생값(필터, 변환)을 스냅샷으로 쓰고 싶을 때</strong>: 가장 흔히 함정에 빠지는 지점
@@ -231,12 +221,40 @@ const value = useSyncExternalStore(
 `}</CodeBlock>
       </Section>
 
-      <Section label="성과" title="세 가지 함정을 피한 결과">
+      <Section label="성과" title="세 함정 모두 고친 코드에서는 일어나지 않았다">
         <p>
-          측정 환경과 시나리오는 <code>_components/metrics.ts</code>의 주석에 적었다(프로덕션 빌드, Playwright, 새
-          context 5회 중앙값). 함정 1은 &quot;실행&quot;, 함정 2는 부모 리렌더 20회, 함정 3은 추가 10회 시나리오다.
+          함정마다 같은 조작을 두 코드에 해 보고 화면에서 일어난 일을 적었다. 구독이 몇 번 맺어졌는지는 부모 컴포넌트를
+          20번 다시 렌더하는 동안 <code>subscribe</code>가 불린 횟수로 확인했다.
         </p>
-        <MetricTable metrics={metrics} beforeLabel="함정" afterLabel="수정 후" />
+        <OutcomeTable
+          columns={["함정 코드", "고친 코드"]}
+          rows={[
+            {
+              action: <>&quot;실행&quot;을 누른다</>,
+              results: [
+                <>
+                  끝없이 다시 렌더하다 <code>Maximum update depth exceeded</code> 오류로 화면이 멈춘다
+                </>,
+                "한 번 렌더하고 끝난다",
+              ],
+            },
+            {
+              action: "부모를 20번 다시 렌더한다",
+              results: [
+                "렌더할 때마다 구독을 끊고 다시 맺는다",
+                "처음 맺은 구독을 그대로 쓴다",
+              ],
+            },
+            {
+              action: "항목을 10번 추가한다",
+              results: [
+                "스토어에는 10개가 들어가지만 화면은 그대로다",
+                "누를 때마다 화면에 항목이 나타난다",
+              ],
+            },
+          ]}
+        />
+        <MeasureNote />
         <Callout title="개선되지 않은 것">
           <p>
             이 글의 수정은 오류를 없앨 뿐 새 기능을 주는 것이 아니다. 불변 업데이트는 큰 상태에서 복사 비용이 들 수

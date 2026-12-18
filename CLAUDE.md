@@ -33,7 +33,7 @@ src/
 ├── components/
 │   ├── agent/                      # 오른쪽 AI 대화 패널 (상태는 agent-store.ts, 통신 형식은 protocol.ts)
 │   ├── sidebar/                    # 목차와 글에 씌우는 사이드바 (SiteShell). /demo에는 씌우지 않는다
-│   ├── post.tsx                    # 블로그 글 구성 요소 (PostHeader, Section, SubSection, Callout, CodeBlock, MetricTable, PostFooter)
+│   ├── post.tsx                    # 블로그 글 구성 요소 (PostHeader, Section, SubSection, Callout, CodeBlock, MetricTable, OutcomeTable, MeasureNote, PostFooter)
 │   ├── live-demo.tsx              # 조작형 데모의 틀 (LiveDemo, DemoResult, DemoButton)
 │   ├── post-toc.tsx                # 글 오른쪽의 "이 글의 목차" (Section·SubSection 제목으로 자동 생성)
 │   ├── waterfall.tsx               # 시간 축 도식 (Waterfall). 작성 절차는 waterfall 스킬
@@ -52,7 +52,7 @@ src/
 
 - **인증**: 이 컴퓨터의 Claude Code에 로그인된 개인 구독을 쓴다. API 키 환경 변수는 일부러 빼고 실행한다. Anthropic은 다른 사용자에게 claude.ai 구독 인증을 제공하는 것을 허용하지 않으므로 로컬에서 혼자 쓸 때만 동작하게 유지한다. 배포해서 공개하려면 API 키 방식으로 바꿔야 한다.
 - **모델**: 입력창 아래에서 고른다. 목록과 기본값(`claude-sonnet-5-5`)은 `src/components/agent/protocol.ts`에 있고, 서버는 목록 밖의 값을 거절한다.
-- **화면(A2UI 1.0)**: 설명은 Markdown 글로, 고르거나 입력하거나 비교할 것이 있을 때만 [A2UI](https://a2ui.org) 화면으로 답한다. 모델이 쓸 수 있는 부품은 `a2ui-catalog.ts`, 부품의 모양은 `a2ui-components.tsx`, 퀴즈 유형 같은 작성 지침은 `src/app/api/agent/prompt.ts`에 있다. 부품을 더하면 세 곳을 함께 고친다. 외부 요청이 생기는 부품(이미지, 동영상, 링크 열기)은 넣지 않는다.
+- **화면(A2UI 1.0)**: 설명은 Markdown 글로, 고르거나 입력하거나 비교할 것이 있을 때만 [A2UI](https://a2ui.org) 화면으로 답한다. 모델이 쓸 수 있는 부품은 `a2ui-catalog.ts`, 부품의 모양은 `a2ui-components.tsx`, 퀴즈 유형 같은 작성 지침은 `src/app/api/agent/prompt.ts`에 있다. 부품을 더하면 세 곳을 함께 고친다. Markdown은 variant가 기본인 `Text`에만 쓰고, `caption`과 각 부품의 `label`·선택지는 `` `코드` ``와 `**굵게**`만 처리한다. 외부 요청이 생기는 부품(이미지, 동영상, 링크 열기)은 넣지 않는다.
 - **번들**: `@a2ui/*`와 Shiki는 패널을 열거나 코드 블록이 나올 때만 내려받는다. 사이드바가 항상 불러오는 `agent-store.ts`에서는 타입만 import한다.
 - **zod**: `@a2ui/*`는 zod 3, Claude Agent SDK는 zod 4를 쓴다. `.pnpmfile.cjs`가 둘을 나누므로 지우지 않는다.
 - **컨텍스트**: 질문을 보낼 때 화면에 보이는 본문 글자(`innerText`)를 읽어, 지난 질문 뒤로 바뀌었을 때만 함께 보낸다. 도구는 모두 꺼 두어 에이전트가 파일이나 웹에 접근하지 않는다.
@@ -73,15 +73,15 @@ src/
 
 ## 하위 글 (`/topics/<slug>/<page-slug>`)
 
-구체적인 예제로 **문제 → 해결 → 성과** 순서로 작성한다. 각 섹션은 `<Section label="문제|해결|성과">`를 사용한다.
+구체적인 예제로 **문제 → 해결 → 성과(또는 비교)** 순서로 작성한다. 각 섹션은 `<Section label="문제|해결|성과|비교">`를 사용한다.
 
 - **문제**: 사용자가 겪는 현상. 직접 체험할 수 있는 데모를 둔다.
 - **해결**: 원인과 해결 방법. 핵심 코드와 동작 원리를 설명하고 데모를 둔다.
-- **성과**: **어떤 지표를 얼마나 개선했는지** 반드시 포함한다.
-  - `MetricTable`로 개선 전/후 수치와 변화율을 표로 보여준다.
-  - 수치는 추정하지 말고 실제로 측정한다. 개발 모드가 아닌 프로덕션 빌드(`pnpm build && pnpm exec next start -p <포트>`)에서 Playwright로 같은 시나리오를 여러 번 재현하고 중앙값을 쓴다. 측정 환경·시나리오를 글에 함께 적는다.
-  - 가능하면 페이지 안에 실시간 지표 패널을 두어 독자가 직접 재현할 수 있게 한다 (예: `concurrent/_components/input-metrics.tsx`).
-  - 개선되지 않은 것(한계)도 함께 적는다.
+- **성과 또는 비교**: 최적화·수정을 적용한 글은 "성과", 방안을 나란히 놓은 글은 "비교"로 끝낸다.
+  - 지표(`MetricTable`, 실시간 지표 패널)는 수치가 곧 결론인 글(웹 최적화, 렌더링 방식 성능 비교, 동시성·가상화 등)에만 쓴다. 나머지는 개선 전후 결과를 문장으로 비교한다(`OutcomeTable`).
+  - 수치는 추정하지 말고 프로덕션 빌드에서 실제로 측정한다. 시나리오 반복 수를 다시 센 값, 버그를 퍼센트로 적은 값, 코드 구조 카운트, 전후 차이가 없는 값은 넣지 않는다.
+  - 개선되지 않은 것(한계)을 함께 적는다.
+  - 작성 절차와 검사는 `post-outcome` 스킬(`.claude/skills/post-outcome/`)을 따른다.
 - 비교 기준이 되는 "개선 전" 글은 해결 자리에 **원인 분석**을, 성과 자리에 **기준 지표(Baseline)**와 목표값을 적는다.
 - 하단 `PostFooter`에 이전/다음 글과 개요 글 링크를 둔다.
 
@@ -104,7 +104,7 @@ Next.js 공식 문서의 레이아웃을 기준으로 한다. 제목 크기, 여
 
 ## 조작형 데모
 
-독자가 누르거나 입력하는 데모는 `LiveDemo`(`src/components/live-demo.tsx`)로 감싼다. 글을 읽지 않고 데모만 봐도 **무엇을 하고 어디를 보면 되는지** 알 수 있어야 한다. 본보기는 10.3(`use-sync-external-store/global-store`)이다.
+독자가 누르거나 입력하는 데모는 `LiveDemo`(`src/components/live-demo.tsx`)로 감싼다. 글을 읽지 않고 데모만 봐도 **무엇을 하고 어디를 보면 되는지** 알 수 있어야 한다. 본보기는 10.4(`use-sync-external-store/global-store`)이다.
 
 - 머리줄에 할 일을 한 문장으로 쓴다. 처음 해 볼 조작 하나만 강조한다(`DemoButton`의 `primary`).
 - 결과는 조작한 대상 바로 옆에 둔다. 떨어진 표의 숫자를 기억해 비교하게 만들지 않는다.

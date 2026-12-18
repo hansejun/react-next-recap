@@ -160,6 +160,74 @@ export function MetricTable({
   );
 }
 
+/**
+ * 정확성 글의 성과·비교 표. 수치 대신 "해 본 일"마다 비교 대상별 결과를 문장으로 적는다.
+ * 변화율 열은 없다. 열 이름은 비교 대상을 그대로 쓰고(예: "함정 코드"/"고친 코드"), 셋 이상도 된다.
+ */
+export function OutcomeTable({
+  actionLabel = "해 본 일",
+  columns,
+  rows,
+}: {
+  /** 첫 열 이름 */
+  actionLabel?: string;
+  /** 비교 대상 열 이름. 두 개 이상 (예: ["함정 코드", "고친 코드"]) */
+  columns: string[];
+  /** 행마다 해 본 일과, 열 순서대로 결과 문장 */
+  rows: { action: ReactNode; results: ReactNode[] }[];
+}) {
+  return (
+    <div className="overflow-x-auto">
+      <table className="w-full table-fixed text-left text-sm">
+        <thead className="border-b border-neutral-300 text-xs text-neutral-500 dark:border-neutral-700">
+          <tr>
+            <th className="w-1/5 py-2 pr-4 font-medium">{actionLabel}</th>
+            {columns.map((column) => (
+              <th key={column} className="py-2 pr-4 font-medium last:pr-0">
+                {column}
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody className="divide-y divide-neutral-200 dark:divide-neutral-800">
+          {rows.map((row, index) => (
+            <tr key={index}>
+              <td className="py-3 pr-4 align-top font-medium text-foreground">{row.action}</td>
+              {columns.map((column, columnIndex) => (
+                <td key={column} className="py-3 pr-4 align-top last:pr-0">
+                  {row.results[columnIndex]}
+                </td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
+/**
+ * 모든 글에 공통인 측정 환경을 접어 둔 한 줄. 펼치면 자세한 조건이 나온다.
+ * 그 글에서만 다른 조건은 여기에 넣지 않고 본문 한 문장으로 쓴다.
+ */
+export function MeasureNote() {
+  return (
+    <details className="group text-xs leading-5 text-neutral-500">
+      <summary className="cursor-pointer list-none marker:hidden [&::-webkit-details-marker]:hidden">
+        <span className="mr-1 inline-block transition-transform group-open:rotate-90" aria-hidden>
+          ›
+        </span>
+        측정 환경: 프로덕션 빌드 · Chromium · 5회 반복 중앙값
+      </summary>
+      <p className="mt-1 pl-3">
+        macOS(Apple Silicon) 노트북에서 프로덕션 빌드(<code>next build</code> 후 <code>next start</code>)로 띄운 페이지를
+        헤드리스 Chromium으로 열어 같은 조작을 5번 되풀이하고, 그 중앙값을 적었다. 한 번 할 때마다 브라우저를 새로
+        열어 이전 측정의 캐시와 저장 값이 남지 않게 했다.
+      </p>
+    </details>
+  );
+}
+
 /** 하위 페이지 하단의 이전/다음 글 링크 영역 */
 export function PostFooter({ children }: { children: ReactNode }) {
   return (
