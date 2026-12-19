@@ -136,7 +136,7 @@ Next.js 공식 문서의 레이아웃을 기준으로 한다. 제목 크기, 여
 
 1. **레지스트리 등록**: `src/lib/topics.ts`의 `topics` 배열 끝에 항목을 추가한다.
    - `slug`: kebab-case 영문. URL은 `/topics/<slug>`.
-   - `title`, `description`(한국어 한 줄), `category`(`"react-next"` | `"js"`). 새 분류가 필요하면 같은 파일의 `TopicCategory`와 `categories`(이름·설명)에 추가한다. 메인의 그룹과 사이드바는 자동으로 생기지만, 그룹 목차 페이지(`src/app/notes/<그룹 id>/page.tsx`)는 기존 파일을 본떠 직접 만든다. 동적 세그먼트(`[group]`)로 합치지 않는다. `params`를 읽으면 페이지 이동이 즉시 되지 않아 Next.js가 오류를 낸다.
+   - `title`, `description`(한국어 한 줄), `category`(`"react-next"` | `"js"` | `"web"`). 새 분류가 필요하면 같은 파일의 `TopicCategory`와 `categories`(이름·설명)에 추가한다. 메인의 그룹과 사이드바는 자동으로 생기지만, 그룹 목차 페이지(`src/app/notes/<그룹 id>/page.tsx`)는 기존 파일을 본떠 직접 만든다. 동적 세그먼트(`[group]`)로 합치지 않는다. `params`를 읽으면 페이지 이동이 즉시 되지 않아 Next.js가 오류를 낸다.
    - 목차 번호는 그룹과 상관없이 배열 순서로 매겨지고 글 본문에도 적혀 있다. 기존 항목의 순서를 바꾸지 말고 끝에 추가한다. 화면에서는 자동으로 최신순으로 보인다.
    - 하위 글이 있으면 `pages`에 `slug`, `title`, `description`을 등록한다. URL은 `/topics/<slug>/<page-slug>`.
    - `README.md`의 목차 중 해당 그룹 아래에 같은 제목·설명으로 주제와 하위 글을 추가한다.

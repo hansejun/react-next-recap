@@ -155,6 +155,25 @@ React 밖에서 바뀌는 값을 안전하게 구독하는 훅: 동작 원리, �
 | 07.6 | 백프레셔 관리 | 생산자가 밀어 넣던 이벤트를 비동기 제너레이터로 소비자가 당길 때만 만들게 하기 | `/topics/generator/backpressure` |
 | 07.7 | 시간 분할 (Time Slicing) | 색인 작업을 yield로 쪼개 5ms씩 실행하고 브라우저에 양보해 입력 반응 지키기 | `/topics/generator/timeslicing` |
 
+### 웹 플랫폼
+
+그룹 목차: [`/notes/web`](src/app/notes/web/page.tsx)
+
+#### 12. 웹 접근성
+
+키보드와 스크린 리더로 겪는 문제를 접근성 트리로 확인하고 고치며, AI로 검증하고 그 결과를 평가하는 기준까지 정리 — [`/topics/a11y`](src/app/topics/a11y/page.tsx)
+
+| 번호 | 글 | 내용 | 경로 |
+| --- | --- | --- | --- |
+| 12.1 | 시맨틱 마크업과 접근성 트리 | div와 onClick으로 만든 카드가 키보드와 스크린 리더에서 사라지는 문제를 HTML 요소와 이름으로 고치기 | `/topics/a11y/semantic` |
+| 12.2 | 키보드 탐색과 포커스 표시 | 지워진 포커스 테두리와 화면과 다른 Tab 순서를 :focus-visible, DOM 순서, 건너뛰기 링크로 바로잡기 | `/topics/a11y/keyboard-focus` |
+| 12.3 | 모달의 포커스 관리 | 열어도 포커스가 뒤에 남는 div 모달을 dialog와 showModal로 바꿔 포커스 이동·가두기·복귀 맞추기 | `/topics/a11y/modal-dialog` |
+| 12.4 | ARIA 위젯과 roving tabindex | HTML에 없는 탭 UI를 role·aria-selected·aria-controls와 방향키 이동으로 만들기 | `/topics/a11y/aria-widget` |
+| 12.5 | 폼 오류와 동적 알림 | 빨간 테두리로만 알리던 입력 오류를 label·aria-invalid·aria-describedby·aria-live로 들리게 하기 | `/topics/a11y/form-feedback` |
+| 12.6 | 색 대비와 색에 기대지 않는 표시 | 연한 회색 글자와 색으로만 구분한 상태를 명암비 4.5:1과 글자·모양으로 보완하기 | `/topics/a11y/color` |
+| 12.7 | 접근성 테스트 자동화 | getByRole, ARIA 스냅샷, axe-core로 접근성을 테스트에 넣고 자동 검사가 잡지 못하는 것 확인하기 | `/topics/a11y/testing` |
+| 12.8 | AI로 접근성 검증하기 | AI 에이전트에 접근성 검사를 맡기는 흐름과, AI가 만든 코드·대체 텍스트·검사 결과를 평가하는 기준 | `/topics/a11y/ai-audit` |
+
 ## 실행
 
 ```bash

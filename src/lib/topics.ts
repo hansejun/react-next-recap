@@ -2,7 +2,7 @@
 // - 단일 페이지 주제: pages 없이 등록 → /topics/<slug>
 // - 여러 페이지로 나뉜 주제: /topics/<slug>(개요) + pages의 하위 페이지 /topics/<slug>/<page.slug>
 
-export type TopicCategory = "react-next" | "js";
+export type TopicCategory = "react-next" | "js" | "web";
 
 export interface TopicPage {
   /** 하위 경로 식별자 (kebab-case) */
@@ -38,6 +38,11 @@ const categories: { id: TopicCategory; label: string; description: string }[] = 
     id: "js",
     label: "JavaScript",
     description: "제너레이터처럼 언어 자체의 동작 원리를 예제로 따라가며 정리한 글",
+  },
+  {
+    id: "web",
+    label: "웹 플랫폼",
+    description: "접근성처럼 프레임워크와 상관없이 브라우저와 웹 표준이 정한 규칙을 직접 확인하며 정리한 글",
   },
 ];
 
@@ -407,6 +412,54 @@ export const topics: Topic[] = [
         slug: "infinite-loop",
         title: "무한 렌더링의 고리",
         description: "렌더 중·useLayoutEffect·useEffect의 setState가 만드는 고리가 어디서 닫히고 왜 증상이 다른지 비교",
+      },
+    ],
+  },
+  {
+    slug: "a11y",
+    title: "웹 접근성",
+    description: "키보드와 스크린 리더로 겪는 문제를 접근성 트리로 확인하고 고치며, AI로 검증하고 그 결과를 평가하는 기준까지 정리",
+    category: "web",
+    pages: [
+      {
+        slug: "semantic",
+        title: "시맨틱 마크업과 접근성 트리",
+        description: "div와 onClick으로 만든 카드가 키보드와 스크린 리더에서 사라지는 문제를 HTML 요소와 이름으로 고치기",
+      },
+      {
+        slug: "keyboard-focus",
+        title: "키보드 탐색과 포커스 표시",
+        description: "지워진 포커스 테두리와 화면과 다른 Tab 순서를 :focus-visible, DOM 순서, 건너뛰기 링크로 바로잡기",
+      },
+      {
+        slug: "modal-dialog",
+        title: "모달의 포커스 관리",
+        description: "열어도 포커스가 뒤에 남는 div 모달을 dialog와 showModal로 바꿔 포커스 이동·가두기·복귀 맞추기",
+      },
+      {
+        slug: "aria-widget",
+        title: "ARIA 위젯과 roving tabindex",
+        description: "HTML에 없는 탭 UI를 role·aria-selected·aria-controls와 방향키 이동으로 만들기",
+      },
+      {
+        slug: "form-feedback",
+        title: "폼 오류와 동적 알림",
+        description: "빨간 테두리로만 알리던 입력 오류를 label·aria-invalid·aria-describedby·aria-live로 들리게 하기",
+      },
+      {
+        slug: "color",
+        title: "색 대비와 색에 기대지 않는 표시",
+        description: "연한 회색 글자와 색으로만 구분한 상태를 명암비 4.5:1과 글자·모양으로 보완하기",
+      },
+      {
+        slug: "testing",
+        title: "접근성 테스트 자동화",
+        description: "getByRole, ARIA 스냅샷, axe-core로 접근성을 테스트에 넣고 자동 검사가 잡지 못하는 것 확인하기",
+      },
+      {
+        slug: "ai-audit",
+        title: "AI로 접근성 검증하기",
+        description: "AI 에이전트에 접근성 검사를 맡기는 흐름과, AI가 만든 코드·대체 텍스트·검사 결과를 평가하는 기준",
       },
     ],
   },
