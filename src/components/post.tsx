@@ -12,10 +12,25 @@ export function PostHeader({
   title: string;
   summary: ReactNode;
 }) {
+  // "주제목: 부제목"이면 첫 ": "에서 나눠 부제목을 아랫줄에 연하게 그린다
+  const separator = title.indexOf(": ");
+  const main = separator === -1 ? title : title.slice(0, separator);
+  const subtitle = separator === -1 ? null : title.slice(separator + 2);
   return (
     <header className="space-y-3 border-b border-neutral-200 pb-8 dark:border-neutral-800">
       <p className="text-sm text-neutral-500">{eyebrow}</p>
-      <h1 className="text-[32px] leading-10 font-medium tracking-[-0.03em] sm:text-[40px] sm:leading-12">{title}</h1>
+      <h1 className="text-[32px] leading-10 font-medium tracking-[-0.03em] sm:text-[40px] sm:leading-12">
+        {main}
+        {subtitle && (
+          <>
+            {/* 스크린 리더와 복사한 글자에서는 "주제목: 부제목"으로 이어지게 구분자를 남긴다 */}
+            <span className="sr-only">: </span>
+            <span className="mt-2 block text-xl leading-8 font-normal tracking-[-0.02em] text-neutral-500 sm:text-2xl sm:leading-9 dark:text-neutral-400">
+              {subtitle}
+            </span>
+          </>
+        )}
+      </h1>
       <p className="leading-7 text-neutral-600 dark:text-neutral-400">{summary}</p>
     </header>
   );
