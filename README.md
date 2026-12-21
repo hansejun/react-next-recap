@@ -174,6 +174,24 @@ React 밖에서 바뀌는 값을 안전하게 구독하는 훅: 동작 원리, �
 | 12.7 | 접근성 테스트 자동화 | getByRole, ARIA 스냅샷, axe-core로 접근성을 테스트에 넣고 자동 검사가 잡지 못하는 것 확인하기 | `/topics/a11y/testing` |
 | 12.8 | AI로 접근성 검증하기 | AI 에이전트에 접근성 검사를 맡기는 흐름과, AI가 만든 코드·대체 텍스트·검사 결과를 평가하는 기준 | `/topics/a11y/ai-audit` |
 
+### 프론트엔드 엔지니어링
+
+그룹 목차: [`/notes/engineering`](src/app/notes/engineering/page.tsx)
+
+#### 13. 프론트엔드 테스트
+
+단위·통합·E2E·시각적 회귀 테스트의 범위를 정하고, 테스트를 AI 에이전트의 하네스로 쓰는 법과 AI가 짠 테스트를 검증하는 법까지 정리 — [`/topics/frontend-testing`](src/app/topics/frontend-testing/page.tsx)
+
+| 번호 | 글 | 내용 | 경로 |
+| --- | --- | --- | --- |
+| 13.1 | 단위 테스트와 리팩터링 내성 | 구현 세부를 검사하는 테스트가 리팩터링에는 깨지고 버그는 통과시키는 문제를 동작 기준 테스트로 바꾸기 | `/topics/frontend-testing/unit` |
+| 13.2 | 통합 테스트와 MSW | 훅을 통째로 mock한 테스트가 놓치는 데이터 처리 버그를 네트워크만 가짜로 두는 테스트로 잡고, 테스트 사이의 캐시를 격리하기 | `/topics/frontend-testing/integration-msw` |
+| 13.3 | 목 데이터와 실서버의 정합성 | 서버 응답이 바뀌어도 통과하는 목 데이터를 응답 타입, OpenAPI 생성, 런타임 검증으로 단계별로 묶기 | `/topics/frontend-testing/mock-contract` |
+| 13.4 | E2E 테스트: 핵심 여정과 플래키 | 고정 대기 때문에 가끔 실패하는 E2E를 web-first 단언으로 고치고, 시나리오 범위와 서버 쪽 준비(데이터·로그인·외부 장벽) 정하기 | `/topics/frontend-testing/e2e` |
+| 13.5 | 시각적 회귀 테스트와 ARIA 스냅샷 | 픽셀 비교, ARIA 스냅샷, 동작 단언이 각각 어떤 변경을 잡는지 비교하고 렌더링 차이로 생기는 가짜 실패 다루기 | `/topics/frontend-testing/visual-regression` |
+| 13.6 | AI 하네스: 테스트를 에이전트의 피드백 루프로 | 프롬프트 규칙만으로는 막지 못하는 AI의 결과물을 hook, 테스트 잠금, CI, 브라우저 검증으로 걸러 내는 하네스 설계 | `/topics/frontend-testing/ai-harness` |
+| 13.7 | AI가 짠 테스트 검증하기 | 커버리지 100%인 AI 테스트가 버그를 놓치는 것을 뮤테이션 테스트로 확인하고, 테스트의 유효성을 검증하는 다섯 가지 장치 정리 | `/topics/frontend-testing/ai-test-verification` |
+
 ## 실행
 
 ```bash

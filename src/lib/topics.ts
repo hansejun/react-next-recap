@@ -2,7 +2,7 @@
 // - 단일 페이지 주제: pages 없이 등록 → /topics/<slug>
 // - 여러 페이지로 나뉜 주제: /topics/<slug>(개요) + pages의 하위 페이지 /topics/<slug>/<page.slug>
 
-export type TopicCategory = "react-next" | "js" | "web";
+export type TopicCategory = "react-next" | "js" | "web" | "engineering";
 
 export interface TopicPage {
   /** 하위 경로 식별자 (kebab-case) */
@@ -43,6 +43,11 @@ const categories: { id: TopicCategory; label: string; description: string }[] = 
     id: "web",
     label: "웹 플랫폼",
     description: "접근성처럼 프레임워크와 상관없이 브라우저와 웹 표준이 정한 규칙을 직접 확인하며 정리한 글",
+  },
+  {
+    id: "engineering",
+    label: "프론트엔드 엔지니어링",
+    description: "테스트와 AI 하네스처럼 코드가 맞게 동작하는지 검증하고 팀이 함께 일하는 방식을 직접 돌려 보며 정리한 글",
   },
 ];
 
@@ -460,6 +465,49 @@ export const topics: Topic[] = [
         slug: "ai-audit",
         title: "AI로 접근성 검증하기",
         description: "AI 에이전트에 접근성 검사를 맡기는 흐름과, AI가 만든 코드·대체 텍스트·검사 결과를 평가하는 기준",
+      },
+    ],
+  },
+  {
+    slug: "frontend-testing",
+    title: "프론트엔드 테스트",
+    description: "단위·통합·E2E·시각적 회귀 테스트의 범위를 정하고, 테스트를 AI 에이전트의 하네스로 쓰는 법과 AI가 짠 테스트를 검증하는 법까지 정리",
+    category: "engineering",
+    pages: [
+      {
+        slug: "unit",
+        title: "단위 테스트와 리팩터링 내성",
+        description: "구현 세부를 검사하는 테스트가 리팩터링에는 깨지고 버그는 통과시키는 문제를 동작 기준 테스트로 바꾸기",
+      },
+      {
+        slug: "integration-msw",
+        title: "통합 테스트와 MSW",
+        description: "훅을 통째로 mock한 테스트가 놓치는 데이터 처리 버그를 네트워크만 가짜로 두는 테스트로 잡고, 테스트 사이의 캐시를 격리하기",
+      },
+      {
+        slug: "mock-contract",
+        title: "목 데이터와 실서버의 정합성",
+        description: "서버 응답이 바뀌어도 통과하는 목 데이터를 응답 타입, OpenAPI 생성, 런타임 검증으로 단계별로 묶기",
+      },
+      {
+        slug: "e2e",
+        title: "E2E 테스트: 핵심 여정과 플래키",
+        description: "고정 대기 때문에 가끔 실패하는 E2E를 web-first 단언으로 고치고, 시나리오 범위와 서버 쪽 준비(데이터·로그인·외부 장벽) 정하기",
+      },
+      {
+        slug: "visual-regression",
+        title: "시각적 회귀 테스트와 ARIA 스냅샷",
+        description: "픽셀 비교, ARIA 스냅샷, 동작 단언이 각각 어떤 변경을 잡는지 비교하고 렌더링 차이로 생기는 가짜 실패 다루기",
+      },
+      {
+        slug: "ai-harness",
+        title: "AI 하네스: 테스트를 에이전트의 피드백 루프로",
+        description: "프롬프트 규칙만으로는 막지 못하는 AI의 결과물을 hook, 테스트 잠금, CI, 브라우저 검증으로 걸러 내는 하네스 설계",
+      },
+      {
+        slug: "ai-test-verification",
+        title: "AI가 짠 테스트 검증하기",
+        description: "커버리지 100%인 AI 테스트가 버그를 놓치는 것을 뮤테이션 테스트로 확인하고, 테스트의 유효성을 검증하는 다섯 가지 장치 정리",
       },
     ],
   },
