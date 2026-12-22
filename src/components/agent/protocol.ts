@@ -55,6 +55,8 @@ export type AgentRequest = {
 export type AgentEvent =
   | { type: "session"; sessionId: string }
   | { type: "delta"; text: string }
+  /** 모델이 화면(<a2ui> 블록)을 쓰기 시작했다. 블록이 끝나 a2ui나 a2ui-error가 올 때까지 글자가 오지 않는다 */
+  | { type: "a2ui-building" }
   /** 검증을 통과한 A2UI 메시지. 화면(surface) 하나 이상을 만들거나 고친다 */
   | { type: "a2ui"; messages: AgentToRendererMessage[] }
   /**

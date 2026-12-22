@@ -42,6 +42,8 @@ export type ChatMessage =
       error?: string;
       /** 거절된 화면을 다시 만드는 중. 받는 동안에만 켜진다 */
       retrying?: boolean;
+      /** 화면 블록을 받는 중. 블록이 끝날 때까지 새 글자가 오지 않으므로 따로 알린다 */
+      building?: boolean;
       /** 이 답변을 부른 버튼이 잠근 화면. 답변이 한 글자도 오지 않고 끝나면 다시 풀어 준다 */
       lockedSurface?: { answerId: string; surfaceId: string };
     };
@@ -60,11 +62,14 @@ interface AgentState extends Conversation {
   draft: string;
   /** 다음 질문에 쓸 모델. 대화 도중에 바꿔도 대화는 이어진다 */
   model: ModelId;
+  /** 넓게 보기. 패널을 넓혀 긴 답변과 코드, 퀴즈 화면을 한 줄에 더 많이 보여 준다 */
+  wide: boolean;
 }
 
 const STORAGE_KEY = "agent-conversation";
 const MODEL_KEY = "agent-model";
-const initialState: AgentState = { open: false, draft: "", messages: [], model: DEFAULT_MODEL };
+const WIDE_KEY = "agent-wide";
+const initialState: AgentState = { open: false, draft: "", messages: [], model: DEFAULT_MODEL, wide: false };
 
 let state = initialState;
 let restored = false;
@@ -165,17 +170,20 @@ function restoreUnlock(messages: ChatMessage[], raw: unknown[]): ChatMessage[] {
 
 function restore(): Partial<AgentState> {
   let model = DEFAULT_MODEL;
+  let wide = false;
   try {
     const savedModel = localStorage.getItem(MODEL_KEY);
     if (isModelId(savedModel)) model = savedModel;
+    wide = localStorage.getItem(WIDE_KEY) === "true";
   } catch {
-    // 저장소를 쓸 수 없으면 기본 모델로 시작한다
+    // 저장소를 쓸 수 없으면 기본 모델과 기본 폭으로 시작한다
   }
   try {
     const saved: unknown = JSON.parse(sessionStorage.getItem(STORAGE_KEY) ?? "{}");
-    if (!isRecord(saved)) return { model };
+    if (!isRecord(saved)) return { model, wide };
     return {
       model,
+      wide,
       messages: restoreUnlock(
         Array.isArray(saved.messages) ? saved.messages.flatMap((message) => normalizeMessage(message) ?? []) : [],
         Array.isArray(saved.messages) ? saved.messages : [],
@@ -184,7 +192,7 @@ function restore(): Partial<AgentState> {
       sentPage: isRecord(saved.sentPage) ? (saved.sentPage as unknown as PageContext) : undefined,
     };
   } catch {
-    return { model };
+    return { model, wide };
   }
 }
 
@@ -194,6 +202,11 @@ export function openAgent() {
   const conversation = restored ? {} : restore();
   restored = true;
   setState({ ...conversation, open: true });
+}
+
+/** 넓게 보기가 켜져 있는지. 패널을 열 때 사이드바를 접을지 정하는 데 쓴다 */
+export function isAgentWide() {
+  return state.wide;
 }
 
 export function closeAgent() {
@@ -217,6 +230,16 @@ export function setModel(model: ModelId) {
     localStorage.setItem(MODEL_KEY, model);
   } catch {
     // 저장하지 못해도 이번 탭에서는 선택한 모델로 동작한다
+  }
+}
+
+/** 넓게 보기를 켜고 끈다. 페이지를 옮기거나 새로고침해도 유지한다 */
+export function setWide(wide: boolean) {
+  setState({ wide });
+  try {
+    localStorage.setItem(WIDE_KEY, String(wide));
+  } catch {
+    // 저장하지 못해도 이번 탭에서는 선택한 폭으로 동작한다
   }
 }
 
@@ -401,32 +424,35 @@ async function ask(
       if (!isCurrent()) return;
       if (event.type === "session") setState({ sessionId: event.sessionId });
       else if (event.type === "delta") updateAnswer((answer) => ({ parts: appendText(answer.parts, event.text) }));
-      else if (event.type === "a2ui") updateAnswer((answer) => ({ parts: appendA2ui(answer.parts, event.messages) }));
+      else if (event.type === "a2ui-building") updateAnswer(() => ({ building: true }));
+      else if (event.type === "a2ui")
+        updateAnswer((answer) => ({ building: false, parts: appendA2ui(answer.parts, event.messages) }));
       else if (event.type === "a2ui-error")
         updateAnswer((answer) => ({
+          building: false,
           parts: [...dropSurfaces(answer.parts, event.surfaceIds), { type: "blockError", message: event.message }],
         }));
       else if (event.type === "a2ui-retry") updateAnswer(() => ({ retrying: true }));
       else if (event.type === "a2ui-fix") updateAnswer((answer) => ({ parts: fillBlockErrors(answer.parts, event.messages) }));
       else if (event.type === "error") throw new Error(event.message);
       else {
-        updateAnswer(() => ({ status: "done", retrying: false }));
+        updateAnswer(() => ({ status: "done", retrying: false, building: false }));
         setState({ sentPage: page });
         return; // 스트림이 닫히기를 기다리지 않고 바로 다음 질문을 받는다
       }
     }
   } catch (error) {
     if (!isCurrent()) return;
-    if (request.signal.aborted) updateAnswer(() => ({ status: "stopped", retrying: false }));
+    if (request.signal.aborted) updateAnswer(() => ({ status: "stopped", retrying: false, building: false }));
     else
-      updateAnswer(() => ({ status: "error", retrying: false, error: error instanceof Error ? error.message : String(error) }));
+      updateAnswer(() => ({ status: "error", retrying: false, building: false, error: error instanceof Error ? error.message : String(error) }));
     releaseLockIfEmpty();
   } finally {
     if (isCurrent()) {
       // done 없이 스트림이 끝난 경우
       updateAnswer((answer) =>
         answer.status === "streaming"
-          ? { status: "error", retrying: false, error: "답변이 끝나기 전에 연결이 끊겼습니다." }
+          ? { status: "error", retrying: false, building: false, error: "답변이 끝나기 전에 연결이 끊겼습니다." }
           : {},
       );
       releaseLockIfEmpty();

@@ -205,6 +205,18 @@ async function* runTurn(
     }
   };
 
+  // 화면 블록을 쓰는 동안에는 블록이 끝날 때까지 아무 조각도 나오지 않는다. 시작을 따로 알린다
+  let answerText = "";
+  let building = false;
+  const blockStarted = (text: string) => {
+    answerText += text;
+    const open = Math.max(answerText.lastIndexOf("<a2ui>"), answerText.lastIndexOf("<a2ui "));
+    const inside = open > answerText.lastIndexOf("</a2ui>");
+    const started = inside && !building;
+    building = inside;
+    return started;
+  };
+
   let sessionId: string | undefined;
   let errorCode: SDKAssistantMessageError | undefined;
   let succeeded = false;
@@ -223,6 +235,7 @@ async function* runTurn(
       const { event } = message;
       if (event.type === "content_block_delta" && event.delta.type === "text_delta" && !streamEnded) {
         const { text } = event.delta;
+        if (blockStarted(text)) yield* emit([{ type: "a2ui-building" }]);
         yield* emit(run(() => stream.feed(text)));
       }
     } else if (message.type === "assistant" && message.error) {
@@ -263,6 +276,8 @@ function* keepCleanBlocks(events: AgentEvent[]): Generator<AgentEvent> {
   };
   for (const event of events) {
     if (event.type === "a2ui") block.push(event);
+    // 블록 시작 알림은 블록을 나누지 않는다
+    else if (event.type === "a2ui-building") continue;
     else if (event.type === "a2ui-error") {
       console.error("[agent] 다시 만든 화면 블록도 거절됨:", event.message);
       block = [];

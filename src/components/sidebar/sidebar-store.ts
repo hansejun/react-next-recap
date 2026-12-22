@@ -39,6 +39,24 @@ export function useSidebarCollapsed() {
   return useSyncExternalStore(subscribe, getSnapshot, () => false);
 }
 
+// AI 대화 패널의 넓게 보기를 켜면 본문 자리가 좁아지므로 사이드바를 접는다.
+// 넓게 보기가 접은 경우만 기억했다가, 넓게 보기를 끄거나 패널을 닫으면 다시 편다. 사용자가 원래 접어 둔 사이드바는 건드리지 않는다.
+// 사이드바가 본문 옆에 고정되는 넓은 화면(xl, 1280px 이상)에서만 동작한다. 더 좁으면 사이드바는 서랍이라 자리를 차지하지 않는다.
+let collapsedByWidePanel = false;
+
+export function collapseSidebarForWidePanel() {
+  if (!window.matchMedia("(min-width: 1280px)").matches || getSnapshot()) return;
+  collapsedByWidePanel = true;
+  setSidebarCollapsed(true);
+}
+
+export function restoreSidebarAfterWidePanel() {
+  if (!collapsedByWidePanel) return;
+  collapsedByWidePanel = false;
+  // 넓게 보기 중에 사용자가 직접 사이드바를 다시 폈다면 이미 펼쳐져 있다
+  if (getSnapshot()) setSidebarCollapsed(false);
+}
+
 // 서버 HTML은 항상 펼친 상태다. 접어 둔 사용자에게 사이드바가 깜빡이지 않도록
 // 첫 페인트 전에 부모 요소의 data-sidebar를 고치는 인라인 스크립트.
 export const RESTORE_SCRIPT = `try{if(localStorage.getItem("${STORAGE_KEY}")==="true")document.currentScript.parentElement.dataset.sidebar="collapsed"}catch(e){}`;

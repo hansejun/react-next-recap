@@ -6,10 +6,10 @@ import { usePathname } from "next/navigation";
 import { useEffect, useId, useRef, type ReactNode } from "react";
 import { flushSync } from "react-dom";
 import { AgentIcon } from "@/components/agent/agent-icon";
-import { closeAgent, openAgent, useAgentOpen } from "@/components/agent/agent-store";
+import { closeAgent, isAgentWide, openAgent, useAgentOpen } from "@/components/agent/agent-store";
 import type { PageContext } from "@/components/agent/protocol";
 import { SidebarNav, type NavGroup } from "./sidebar-nav";
-import { RESTORE_SCRIPT, setSidebarCollapsed, useSidebarCollapsed } from "./sidebar-store";
+import { RESTORE_SCRIPT, collapseSidebarForWidePanel, restoreSidebarAfterWidePanel, setSidebarCollapsed, useSidebarCollapsed } from "./sidebar-store";
 
 // 패널을 열 때만 필요한 코드(Markdown 렌더러 포함)라서 처음 열 때 내려받는다
 const AgentPanel = dynamic(() => import("@/components/agent/agent-panel").then((mod) => mod.AgentPanel));
@@ -51,6 +51,8 @@ export function SidebarLayout({ groups, children }: { groups: NavGroup[]; childr
   const closeAgentPanel = () => {
     // 숨겨 둔 버튼이 다시 보인 뒤에야 포커스를 돌려줄 수 있다
     flushSync(closeAgent);
+    // 넓게 보기가 접어 둔 사이드바는 패널을 닫으면 다시 편다
+    restoreSidebarAfterWidePanel();
     agentButtonRef.current?.focus();
   };
 
@@ -146,7 +148,11 @@ export function SidebarLayout({ groups, children }: { groups: NavGroup[]; childr
         aria-expanded={agentOpen}
         title="AI 대화 열기"
         hidden={agentOpen}
-        onClick={openAgent}
+        onClick={() => {
+          openAgent();
+          // 지난번에 넓게 보기로 썼다면 열 때도 사이드바를 접는다
+          if (isAgentWide()) collapseSidebarForWidePanel();
+        }}
         className={`${iconButton} fixed right-3 top-2.5 z-20 xl:top-3`}
       >
         <AgentIcon />
