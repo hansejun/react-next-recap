@@ -550,6 +550,34 @@ export const topics: Topic[] = [
     description: "올리브영·네이버·토스 개발자의 패널 토론을 바탕으로, 공통 컴포넌트가 부채가 되는 상황과 낯선 도메인을 익히는 방법, AI 이후 개발자의 역할 정리",
     category: "engineering",
   },
+  {
+    slug: "pr-review-agent",
+    title: "PR 리뷰 에이전트 아키텍처",
+    description: "강의를 바탕으로, 심각도와 출력 형식, 관점별 병렬 리뷰, 자동 트리거와 머지 게이트, 오탐 관리까지 PR 리뷰 에이전트를 직접 만드는 구조 정리",
+    category: "engineering",
+    pages: [
+      {
+        slug: "severity-format",
+        title: "리뷰 결과의 형식 정하기: 심각도 4단계와 인라인·요약 코멘트",
+        description: "같은 지적이 실행마다 다른 등급을 받아 게이트가 흔들리는 문제를 등급별 예시와 고정된 코멘트 형식으로 잡기",
+      },
+      {
+        slug: "parallel-review",
+        title: "관점별 서브에이전트 병렬 리뷰: 취합과 검증 단계",
+        description: "한 에이전트가 모든 관점을 보던 리뷰를 관점별 서브에이전트로 나누고, 중복 제거·등급 재조정·검증 단계로 PR 요약 만들기",
+      },
+      {
+        slug: "trigger-gate",
+        title: "자동 트리거와 머지 게이트: pre-commit, GitHub Actions, auto-merge",
+        description: "손으로 실행하던 리뷰를 커밋과 PR 시점에 자동으로 돌리고, 가장 높은 심각도로 사람 리뷰·자동 승인·자동 머지 나누기",
+      },
+      {
+        slug: "false-positive",
+        title: "오탐 줄이기: 의도한 설계를 룰 한 줄로 알려 주기",
+        description: "의도한 멱등성 처리를 버그로 지적하는 리뷰를 룰 한 줄로 고치고, 반복되는 오탐만 남겨 룰셋을 작게 유지하기",
+      },
+    ],
+  },
 ];
 
 // 번호는 그룹과 상관없이 배열 순서로 매긴다. 글 본문이 이 번호(예: 07.1)로 서로를 가리키므로 그룹을 바꿔도 변하지 않는다.
