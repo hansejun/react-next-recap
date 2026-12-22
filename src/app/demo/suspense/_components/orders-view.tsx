@@ -11,7 +11,7 @@ export function OrdersHeader() {
   return (
     <header data-mark="header" className="space-y-1">
       <h1 className="text-lg font-bold">주문 관리</h1>
-      <p className="text-sm text-neutral-500">최근 주문 4건 · 매출 차트는 필요할 때만 연다</p>
+      <p className="text-sm text-neutral-500">최근 주문 4건 · 매출 차트는 버튼을 눌러야 열립니다</p>
     </header>
   );
 }

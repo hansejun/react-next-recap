@@ -149,8 +149,8 @@ export function StoreLocatorDemo({ variant, preload = false }: { variant: SdkVar
 
   const label = `${VARIANT_LABEL[variant]}${preload ? " + 마우스를 올리면 미리 초기화" : ""}`;
   const task = preload
-    ? "'매장 찾기 열기'에 마우스를 1초쯤 올려 둔 뒤 눌러 보세요. 올려 둔 동안 SDK 준비가 미리 끝나는지 봅니다."
-    : "'매장 찾기 열기'를 눌러 보세요. 지도와 주소 검색이 어떻게 준비되는지, SDK가 몇 번 초기화되는지 봅니다.";
+    ? "'매장 찾기 열기'에 마우스를 1초쯤 올려 둔 뒤 눌러 보세요. 올려 둔 동안 SDK 준비가 미리 끝나는지 보세요."
+    : "'매장 찾기 열기'를 눌러 보세요. 지도와 주소 검색이 어떻게 준비되는지, SDK가 몇 번 초기화되는지 보세요.";
 
   return (
     <LiveDemo title={label} task={task}>

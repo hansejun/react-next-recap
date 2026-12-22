@@ -26,30 +26,30 @@ export default function TransitionPage() {
     <article className="space-y-12">
       <PostHeader
         eyebrow="Suspense · 06.4"
-        title="전환 중 화면 유지"
-        summary="이미 보이는 내용이 suspend할 때, 일반 업데이트라면 Suspense는 내용을 지우고 fallback을 보여 준다. 탭을 바꿀 때마다 702ms 동안 내용이 사라지고 화면 높이가 248px 출렁인다. 상태 변경을 트랜지션으로 표시하면 React는 이전 화면을 유지한 채 새 화면을 준비한다."
+        title="트랜지션으로 이전 화면 유지하기"
+        summary="이미 보이는 내용이 suspend하면, 일반 업데이트에서는 Suspense가 내용을 지우고 fallback을 보여 줍니다. 그래서 탭을 바꿀 때마다 702ms 동안 내용이 사라지고 화면 높이가 248px 변합니다. 상태 변경을 트랜지션으로 감싸면 React가 이전 화면을 유지한 채 새 화면을 준비합니다."
       />
 
-      <Section label="문제" title="탭을 누를 때마다 내용이 사라졌다 나타난다">
+      <Section label="문제" title="탭을 누를 때마다 내용이 사라졌다가 나타난다">
         <p>
-          상품 정보 탭이다. 각 탭의 내용은 <code>use(fetchTab(tab))</code>로 읽고, 처음 여는 탭은 700ms 걸려 받는다.
-          &quot;도구&quot; 탭을 눌러 보자. 보고 있던 원두 목록이 &quot;불러오는 중...&quot;으로 바뀌고 탭 영역이 줄었다가
-          다시 늘어난다. 아래에 다른 내용이 있었다면 함께 위아래로 움직였을 것이다.
+          상품 정보 탭입니다. 각 탭의 내용은 <code>use(fetchTab(tab))</code>로 읽고, 처음 여는 탭은 700ms 걸려 받습니다.
+          &quot;도구&quot; 탭을 눌러 보세요. 보고 있던 원두 목록이 &quot;불러오는 중...&quot;으로 바뀌고, 탭 영역이 줄었다가
+          다시 늘어납니다. 탭 아래에 다른 내용이 있었다면 그 내용도 함께 위아래로 움직였을 것입니다.
         </p>
         <TabDemo variant="plain" />
         <p>
-          원인은 Suspense의 기본 동작이다. 상태가 바뀌어 경계 안의 컴포넌트가 suspend하면, React는 그 경계를
-          fallback으로 바꾼다. 처음 로딩이라면 맞는 동작이지만, 사용자가 이미 읽고 있던 내용을 로딩 표시로 바꾸는
-          것은 대개 원하는 일이 아니다. 사용자는 클릭이 처리되는 중이라는 표시만 원한다.
+          원인은 Suspense의 기본 동작입니다. 상태가 바뀌어 경계 안의 컴포넌트가 suspend하면, React는 그 경계를
+          fallback으로 바꿉니다. 처음 로딩이라면 맞는 동작입니다. 하지만 사용자가 읽고 있던 내용을 로딩 표시로 바꾸는
+          것은 대개 원하는 동작이 아닙니다. 사용자에게 필요한 것은 클릭을 처리하는 중이라는 표시뿐입니다.
         </p>
       </Section>
 
-      <Section label="해결" title="트랜지션으로 표시하면 React가 이전 화면을 유지한다">
+      <Section label="해결" title="상태 변경을 트랜지션으로 감싸면 React가 이전 화면을 유지한다">
         <p>
-          <code>startTransition</code>으로 감싼 상태 변경은 &quot;급하지 않은 업데이트&quot;다. 이 업데이트가 이미 보이는
-          경계를 suspend시키면, React는 fallback으로 바꾸지 않고 새 화면을 메모리에서 준비한다. 화면에는 이전 탭이
-          그대로 남고, 데이터가 도착하면 한 번에 바꾼다. 기다리는 동안 <code>isPending</code>이 <code>true</code>이므로
-          탭 옆에 작은 표시를 하고 내용을 흐리게 한다.
+          <code>startTransition</code>으로 감싼 상태 변경은 급하지 않은 업데이트로 표시됩니다. 이 업데이트가 이미 보이는
+          경계를 suspend시키면, React는 fallback으로 바꾸지 않고 새 화면을 메모리에서 준비합니다. 화면에는 이전 탭이
+          그대로 남고, 데이터가 도착하면 한 번에 바뀝니다. 기다리는 동안 <code>isPending</code>이 <code>true</code>이므로
+          탭 옆에 작은 표시를 하고 내용을 흐리게 합니다. 아래 코드는 탭을 바꾸는 핸들러를 트랜지션으로 감싼 부분입니다.
         </p>
         <CodeBlock title="transition/_components/tab-demo.tsx">{`
 const [isPending, startTransition] = useTransition();
@@ -69,8 +69,7 @@ const handleSelect = (next: TabId) => {
 `}</CodeBlock>
         <TabDemo variant="transition" />
         <p>
-          Suspense 경계와 fallback은 그대로 두었다는 점에 주목하자. fallback은 여전히 <strong>처음 로딩</strong>을
-          위해 필요하다. 트랜지션은 &quot;이미 보이는 내용&quot;에만 적용된다.
+          Suspense 경계와 fallback은 그대로입니다. fallback은 여전히 <strong>처음 로딩</strong>에 필요합니다. 트랜지션은 이미 보이는 내용에만 적용됩니다. 아래 표는 업데이트 종류별 동작을 정리합니다.
         </p>
         <div className="overflow-x-auto">
           <table className="w-full text-left text-sm">
@@ -93,13 +92,13 @@ const handleSelect = (next: TabId) => {
           </table>
         </div>
         <Callout title="Next.js의 페이지 이동은 이미 트랜지션이다">
-          <code>{"<Link>"}</code>와 <code>router.push</code>는 내부적으로 트랜지션으로 처리된다. 그래서 이동할 페이지의
-          서버 컴포넌트가 준비되는 동안 현재 페이지가 그대로 남는다. 다만 이동할 경로에 <code>loading.tsx</code>가
-          있으면 그것이 새 경계가 되어 즉시 보인다. 새로 나타나는 경계에는 트랜지션도 fallback을 보여 주기 때문이다.
+          <code>{"<Link>"}</code>와 <code>router.push</code>는 내부적으로 트랜지션으로 이동합니다. 그래서 이동할 페이지의
+          서버 컴포넌트가 준비되는 동안 현재 페이지가 그대로 남습니다. 다만 이동할 경로에 <code>loading.tsx</code>가
+          있으면 그것이 새 경계가 되어 즉시 보입니다. 새로 나타나는 경계에는 트랜지션에서도 fallback이 보이기 때문입니다.
         </Callout>
         <p>
-          입력처럼 상태 변경을 직접 감쌀 수 없는 경우에는 <code>useDeferredValue</code>를 쓴다. 검색어는 즉시 반영하고,
-          결과 목록은 지연된 값으로 렌더하면 새 결과가 준비될 때까지 이전 결과가 남는다(
+          입력처럼 상태 변경을 직접 감쌀 수 없는 경우에는 <code>useDeferredValue</code>를 씁니다. 검색어는 즉시 반영하고,
+          결과 목록은 지연된 값으로 렌더하면 새 결과가 준비될 때까지 이전 결과가 남습니다(
           <Link href="/topics/concurrent" className="underline underline-offset-4">
             동시성 기능 주제
           </Link>
@@ -107,39 +106,39 @@ const handleSelect = (next: TabId) => {
         </p>
       </Section>
 
-      <Section label="성과" title="탭을 바꿔도 내용이 사라지거나 출렁이지 않는다">
+      <Section label="성과" title="탭을 바꿔도 내용이 사라지지 않고 높이가 변하지 않는다">
         <p>
-          탭 데이터 응답을 700ms 늦추고, &quot;원두&quot; 탭에서 &quot;도구&quot; 탭으로 한 번 바꾸며 쟀다.
+          탭 데이터 응답을 700ms 늦추고, &quot;원두&quot; 탭에서 &quot;도구&quot; 탭으로 한 번 바꾸며 쟀습니다.
         </p>
         <MetricTable metrics={metrics} beforeLabel="setTab으로 전환" afterLabel="startTransition으로 전환" />
         <MeasureNote />
         <ul className="list-disc space-y-1 pl-5">
           <li>
-            <strong>내용이 가려진 시간 702ms → 0ms</strong>: 사용자는 기다리는 동안에도 보던 내용을 계속 읽을 수 있다.
+            <strong>내용이 가려진 시간 702ms → 0ms</strong>: 사용자는 기다리는 동안에도 보던 내용을 계속 읽을 수 있습니다.
           </li>
           <li>
             <strong>높이 변화 248px → 0px</strong>
-            : 탭 영역이 fallback 높이(80px)로 124px 줄었다가 다시 124px 늘어나던 출렁임이 없다. 페이지에서는{" "}
-            <Term description="Cumulative Layout Shift. 사용자가 예상하지 못한 레이아웃 이동의 누적값. Core Web Vitals 지표이며 0.1 이하면 '좋음'이다.">
+            : 탭 영역이 fallback 높이(80px)로 124px 줄었다가 다시 124px 늘어나던 변화가 사라졌습니다. 페이지에서는{" "}
+            <Term description="Cumulative Layout Shift. 사용자가 예상하지 못한 레이아웃 이동의 누적값. Core Web Vitals 지표이며 0.1 이하면 '좋음'입니다.">
               CLS
             </Term>{" "}
-            감소로 이어진다.
+            감소로 이어집니다.
           </li>
         </ul>
         <Callout title="개선되지 않은 것">
           <ul className="list-disc space-y-1 pl-5">
             <li>
-              <strong>새 탭이 보이는 시각은 빨라지지 않았다(707ms → 736ms).</strong>{" "}
-              데이터를 기다리는 시간은 같고, 트랜지션 렌더가 조금 더 걸렸다. 기다림을 줄이려면 탭에 마우스를 올릴 때
-              미리 받는 방법(06.3의 선캐싱)을 함께 쓴다.
+              <strong>새 탭이 보이는 시각은 빨라지지 않았습니다(707ms → 736ms).</strong>{" "}
+              데이터를 기다리는 시간은 같고, 트랜지션 렌더가 29ms 더 걸렸습니다. 기다리는 시간을 줄이려면 탭에 마우스를 올릴 때
+              미리 받는 방법(06.3의 미리 받기)을 함께 씁니다.
             </li>
             <li>
-              <strong>클릭 직후의 반응은 직접 만들어야 한다.</strong> 이전 화면이 그대로 남아 있으므로 아무 표시가 없으면
-              클릭이 무시된 것처럼 보인다. <code>isPending</code>으로 표시를 꼭 단다.
+              <strong>클릭 직후의 반응은 직접 만들어야 합니다.</strong> 이전 화면이 그대로 남아 있으므로 아무 표시가 없으면
+              클릭이 무시된 것처럼 보입니다. 그래서 <code>isPending</code>으로 로딩 표시를 달아야 합니다.
             </li>
             <li>
-              <strong>오래 걸리면 낡은 화면이 오래 남는다.</strong> 수 초가 걸린다면 이전 내용을 계속 보여 주는 것이 오히려
-              혼란스럽다. 그때는 탭 내용에 <code>key</code>를 주어 새 경계로 만들고 fallback을 보여 주는 편이 낫다.
+              <strong>오래 걸리면 이전 화면이 계속 남습니다.</strong> 수 초가 걸린다면 이전 내용을 계속 보여 주는 쪽이 오히려
+              혼란스럽습니다. 그때는 탭 내용에 <code>key</code>를 주어 새 경계로 만들고 fallback을 보여 주는 편이 낫습니다.
             </li>
           </ul>
         </Callout>
@@ -150,7 +149,7 @@ const handleSelect = (next: TabId) => {
           ← 이전: 리소스 로딩
         </Link>
         <Link href="/topics/suspense/third-party-init" className="underline underline-offset-4">
-          다음: 서드파티 SDK 초기화 →
+          다음: 서드파티 SDK의 비동기 초기화 →
         </Link>
       </PostFooter>
     </article>

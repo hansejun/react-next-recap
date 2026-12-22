@@ -36,11 +36,11 @@ const panels: WaterfallPanel[] = [
         bars: [{ ...blocking.js, label: span(blocking.js.from, blocking.js.to), tone: "network", note: 2 }],
       },
       {
-        label: "동작 연결 · 버튼",
+        label: "하이드레이션 · 버튼",
         bars: [{ from: blocking.hydrateStart, to: blocking.interactive, label: "댓글과 한 덩어리", tone: "cpu", note: 3 }],
       },
       {
-        label: "동작 연결 · 댓글",
+        label: "하이드레이션 · 댓글",
         bars: [
           {
             from: blocking.hydrateStart,
@@ -52,9 +52,9 @@ const panels: WaterfallPanel[] = [
       },
     ],
     notes: [
-      "글 머리는 바로 보낼 수 있는데도 댓글 조회가 끝날 때까지 서버에 묶여 있다.",
-      "브라우저는 HTML을 받아야 어떤 JS가 필요한지 안다. HTML이 늦으면 JS도 그만큼 늦게 출발한다.",
-      "버튼과 댓글 200개가 한 덩어리라, 버튼은 댓글까지 모두 끝나야 동작한다.",
+      "글 머리는 바로 보낼 수 있는데도, 댓글 조회가 끝날 때까지 서버가 HTML을 보내지 않습니다.",
+      "브라우저는 HTML을 받아야 어떤 JS가 필요한지 압니다. HTML이 늦으면 JS도 그만큼 늦게 받기 시작합니다.",
+      "버튼과 댓글 200개를 한 번에 하이드레이션하므로, 버튼은 댓글까지 모두 끝나야 동작합니다.",
     ],
   },
   {
@@ -82,7 +82,7 @@ const panels: WaterfallPanel[] = [
         bars: [{ ...streaming.js, label: span(streaming.js.from, streaming.js.to), tone: "network", note: 2 }],
       },
       {
-        label: "동작 연결 · 버튼",
+        label: "하이드레이션 · 버튼",
         bars: [
           {
             from: streaming.hydrateStart,
@@ -94,7 +94,7 @@ const panels: WaterfallPanel[] = [
         ],
       },
       {
-        label: "동작 연결 · 댓글",
+        label: "하이드레이션 · 댓글",
         bars: [
           {
             from: streaming.interactive,
@@ -106,9 +106,9 @@ const panels: WaterfallPanel[] = [
       },
     ],
     notes: [
-      "경계 바깥은 댓글을 기다리지 않고 먼저 온다.",
-      "댓글을 조회하는 동안 JS를 미리 받는다. 위에서 차례로 하던 두 일이 겹치면서 시간이 줄어든다.",
-      "버튼을 먼저 연결하고 댓글은 그다음에 따로 한다.",
+      "경계 바깥 HTML은 댓글을 기다리지 않고 먼저 도착합니다.",
+      "댓글을 조회하는 동안 JS를 미리 받습니다. 위에서 차례로 하던 두 일이 겹치면서 시간이 줄어듭니다.",
+      "버튼을 먼저 하이드레이션하고, 댓글은 그다음에 따로 하이드레이션합니다.",
     ],
   },
 ];
@@ -120,7 +120,7 @@ export function HydrationWaterfall() {
       max={MAX_MS}
       tickEvery={500}
       phaseLabel="좋아요 버튼"
-      caption="점선은 기다림, 파랑은 내려받기, 노랑은 브라우저의 계산이다. 초록 세로선은 버튼이 동작하기 시작한 시각이다. '동작 연결'은 하이드레이션을 뜻한다. 글 머리가 일찍 도착해도 CSS를 받아야 그릴 수 있어 빈 화면은 조금 더 이어진다. 5회 측정한 중앙값이며 측정 환경은 아래 성과에 적었다."
+      caption="점선은 기다림, 파랑은 내려받기, 노랑은 브라우저의 계산입니다. 초록 세로선은 버튼이 동작하기 시작한 시각입니다. 글 머리가 일찍 도착해도 CSS를 받아야 그릴 수 있어서 빈 화면은 조금 더 이어집니다. 5회 측정한 중앙값이며 측정 환경은 아래 성과에 적었습니다."
     />
   );
 }

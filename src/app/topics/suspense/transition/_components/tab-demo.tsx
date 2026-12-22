@@ -131,7 +131,7 @@ export function TabDemo({ variant }: { variant: TabVariant }) {
   return (
     <LiveDemo
       title={VARIANT_LABEL[variant]}
-      task="'도구' 탭을 눌러 보세요. 보고 있던 원두 목록이 '불러오는 중...'으로 바뀌어 가려지는지 보세요."
+      task="'도구' 탭을 눌러 보세요. 보고 있던 원두 목록이 '불러오는 중...'으로 바뀌며 가려지는지 보세요."
       action={
         <DemoButton variant="quiet" onClick={reset}>
           처음부터
@@ -169,11 +169,11 @@ export function TabDemo({ variant }: { variant: TabVariant }) {
       </div>
       <ResultLine>
         {!metrics ? (
-          <Hint>탭을 누르면 보던 내용이 얼마나 가려졌는지, 탭 영역이 얼마나 출렁였는지 여기에 나옵니다.</Hint>
+          <Hint>탭을 누르면 보던 내용이 가려진 시간과 탭 영역의 높이 변화가 여기에 나옵니다.</Hint>
         ) : metrics.hidden > 0 ? (
           <>
             보던 내용이 <Emph tone="bad">{metrics.hidden}ms 동안 &apos;불러오는 중...&apos;에 가려졌고</Emph> 탭 영역의 높이가{" "}
-            {metrics.heightChange}px 출렁였습니다.
+            {metrics.heightChange}px 변했습니다.
           </>
         ) : (
           <>

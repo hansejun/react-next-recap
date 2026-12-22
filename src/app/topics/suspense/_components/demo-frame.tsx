@@ -52,12 +52,12 @@ const ITEMS: Record<"split" | "hydration", Item[]> = {
 
 const TASK: Record<keyof typeof ITEMS, { single: string; pair: string }> = {
   split: {
-    single: "아래 페이지의 '매출 차트 열기'를 눌러 보세요. 처음 받은 JS 크기와, 누른 뒤 차트가 나타나기까지의 시간을 확인합니다.",
+    single: "아래 페이지의 '매출 차트 열기'를 눌러 보세요. 처음 받은 JS 크기와, 누른 뒤 차트가 나타나기까지의 시간을 확인하세요.",
     pair: "두 페이지에서 같은 '매출 차트 열기'를 눌러 비교해 보세요.",
   },
   hydration: {
-    single: "'다시 불러오기'를 누르고, 페이지가 뜨자마자 ♥ 좋아요를 눌러 보세요. 눌러도 숫자가 오르지 않는 동안이 있는지 봅니다.",
-    pair: "'다시 불러오기'를 누르고 두 페이지에서 ♥ 좋아요를 바로 눌러 보세요. 숫자가 오르기 시작하는 때가 어느 쪽이 빠른지 봅니다.",
+    single: "'다시 불러오기'를 누르고, 페이지가 뜨자마자 ♥ 좋아요를 눌러 보세요. 눌러도 숫자가 오르지 않는 구간이 있는지 보세요.",
+    pair: "'다시 불러오기'를 누르고 두 페이지에서 ♥ 좋아요를 바로 눌러 보세요. 숫자가 어느 쪽에서 먼저 오르기 시작하는지 보세요.",
   },
 };
 
@@ -75,7 +75,7 @@ function summarize(kind: keyof typeof ITEMS, m: SuspenseDemoMetrics | null): Rea
     if (clicked == null) {
       return (
         <>
-          처음 내려받은 JS는 <strong className={bold}>{kb}</strong>이고 버튼은 {m.marks.interactive}ms 뒤부터 눌립니다. 위
+          처음 내려받은 JS는 <strong className={bold}>{kb}</strong>이고 버튼은 {m.marks.interactive}ms 뒤부터 동작합니다. 위
           페이지의 <strong className={bold}>&apos;매출 차트 열기&apos;</strong>를 눌러 보세요.
         </>
       );
@@ -94,7 +94,7 @@ function summarize(kind: keyof typeof ITEMS, m: SuspenseDemoMetrics | null): Rea
   if (comments == null) {
     return (
       <>
-        ♥ 좋아요 버튼은 {interactive}ms부터 눌립니다. 댓글은 아직 도착하지 않았습니다.
+        ♥ 좋아요 버튼은 {interactive}ms부터 동작합니다. 댓글은 아직 도착하지 않았습니다.
       </>
     );
   }
@@ -102,15 +102,15 @@ function summarize(kind: keyof typeof ITEMS, m: SuspenseDemoMetrics | null): Rea
   if (gap > 0) {
     return (
       <>
-        댓글은 {comments}ms에 보였지만 ♥ 좋아요는 <strong className={`${bold} ${BAD}`}>{gap}ms 뒤인 {interactive}ms에야 눌렸습니다.</strong>{" "}
+        댓글은 {comments}ms에 보였지만 ♥ 좋아요는 <strong className={`${bold} ${BAD}`}>{gap}ms 뒤인 {interactive}ms에야 동작했습니다.</strong>{" "}
         그동안 눌러도 반응하지 않습니다.
       </>
     );
   }
   return (
     <>
-      ♥ 좋아요가 댓글(<span>{comments}ms</span>)보다 먼저 <strong className={`${bold} ${GOOD}`}>{interactive}ms부터 눌렸습니다.</strong>{" "}
-      댓글이 보일 때는 이미 누를 수 있었습니다.
+      ♥ 좋아요가 댓글(<span>{comments}ms</span>)보다 먼저 <strong className={`${bold} ${GOOD}`}>{interactive}ms부터 동작했습니다.</strong>{" "}
+      댓글이 보일 때는 이미 버튼이 동작했습니다.
     </>
   );
 }
@@ -198,7 +198,7 @@ export function DemoFrame({
         ))}
       </div>
       <p className="text-xs leading-5 text-neutral-600 dark:text-neutral-400">
-        실제 페이지를 iframe으로 띄운 것이고, 수치는 지금 이 브라우저에서 잰 값이다. 글에 적힌 측정값보다 작게 나온다.
+        실제 페이지를 iframe으로 띄운 것이고, 수치는 지금 이 브라우저에서 잰 값입니다. 글에 적힌 측정값보다 작게 나옵니다.
       </p>
     </LiveDemo>
   );

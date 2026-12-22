@@ -3,7 +3,7 @@
 
 const cache = new Map<string, Promise<string>>();
 
-/** 이미지를 내려받고 디코드까지 끝나면 이행되는 Promise. 미리 받기(선캐싱)에도 같은 함수를 쓴다. */
+/** 이미지를 내려받고 디코드까지 끝나면 이행되는 Promise. 미리 받기에도 같은 함수를 쓴다. */
 export function loadImage(src: string): Promise<string> {
   let promise = cache.get(src);
   if (!promise) {

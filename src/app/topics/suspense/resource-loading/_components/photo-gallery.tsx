@@ -9,16 +9,16 @@ import { loadImage } from "./image-resource";
 export type GalleryVariant = "plain" | "suspense" | "preload";
 
 const PHOTOS = [
-  { id: 1, title: "원두 선별", text: "결점두를 손으로 골라낸다." },
-  { id: 2, title: "로스팅", text: "약배전으로 산미를 살린다." },
-  { id: 3, title: "분쇄", text: "추출 직전에 중간 굵기로 간다." },
-  { id: 4, title: "추출", text: "92도 물로 3분 동안 내린다." },
+  { id: 1, title: "원두 선별", text: "결점두를 손으로 골라냅니다." },
+  { id: 2, title: "로스팅", text: "약배전으로 산미를 살립니다." },
+  { id: 3, title: "분쇄", text: "추출 직전에 중간 굵기로 갑니다." },
+  { id: 4, title: "추출", text: "92도 물로 3분 동안 내립니다." },
 ];
 
 const VARIANT_LABEL: Record<GalleryVariant, string> = {
   plain: "<img>만 사용",
   suspense: "Suspense + 트랜지션",
-  preload: "Suspense + 트랜지션 + 다음 사진 선캐싱",
+  preload: "Suspense + 트랜지션 + 다음 사진 미리 받기",
 };
 
 // 데모마다, 다시 할 때마다 다른 주소를 써서 다른 데모가 받아 둔 캐시의 영향을 받지 않게 한다
@@ -76,7 +76,7 @@ export function PhotoGallery({ variant }: { variant: GalleryVariant }) {
     setVersion((v) => v + 1);
   };
 
-  // 선캐싱: 지금 사진이 보이면 다음 사진을 미리 받아 둔다
+  // 미리 받기: 지금 사진이 보이면 다음 사진을 미리 받아 둔다
   useEffect(() => {
     if (variant !== "preload") return;
     const nextPhoto = PHOTOS[(index + 1) % PHOTOS.length];

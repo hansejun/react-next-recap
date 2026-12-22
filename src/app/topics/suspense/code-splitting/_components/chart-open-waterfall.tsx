@@ -45,7 +45,7 @@ const ROWS: Row[] = [
     before: "페이지 로드 때 이미 받음 (초기 JS +116KB)",
     segments: [{ tone: "render", until: ms(staticImport.chartOpen) }],
     total: staticImport.chartOpen,
-    note: "코드가 이미 있으니 바로 그린다. 대신 모든 사용자가 초기 로딩에서 값을 치렀다.",
+    note: "코드가 이미 있으니 바로 그립니다. 대신 모든 사용자가 초기 로딩에서 이 코드를 받았습니다.",
   },
   {
     name: "lazy",
@@ -54,7 +54,7 @@ const ROWS: Row[] = [
       { tone: "render", until: ms(lazy.chartOpen) },
     ],
     total: lazy.chartOpen,
-    note: "클릭한 뒤에야 코드를 받기 시작한다. 그 시간이 그대로 대기다.",
+    note: "클릭한 뒤에야 코드를 받기 시작합니다. 그 시간이 그대로 대기 시간입니다.",
   },
   {
     name: "lazy + 트랜지션만",
@@ -64,7 +64,7 @@ const ROWS: Row[] = [
       { tone: "render", until: ms(transitionOnly.chartOpen) },
     ],
     total: transitionOnly.chartOpen,
-    note: "트랜지션이 잠깐(약 12ms) 기다려 보지만 코드는 클릭 후에야 받기 시작했으니 오지 않는다. 처음 나타나는 경계라 스켈레톤을 보여 준다. lazy만 쓴 것과 같다.",
+    note: "트랜지션이 약 12ms 기다리지만, 코드는 클릭 후에야 받기 시작했으므로 도착하지 않습니다. 처음 나타나는 경계라 스켈레톤을 보여 줍니다. lazy만 쓴 것과 같습니다.",
   },
   {
     name: "lazy + 미리 받기",
@@ -74,7 +74,7 @@ const ROWS: Row[] = [
       { tone: "render", until: ms(preloadOnly.chartOpen) },
     ],
     total: preloadOnly.chartOpen,
-    note: "lazy는 첫 렌더에서 한 번 suspend한다. 일반 업데이트라 fallback이 보이고, React가 한 번 보인 fallback을 약 300ms 유지한다.",
+    note: "lazy는 첫 렌더에서 한 번 suspend합니다. 긴급 업데이트라 fallback이 보이고, React가 한 번 보인 fallback을 약 300ms 유지합니다.",
   },
   {
     name: "lazy + 미리 받기 + startTransition",
@@ -84,7 +84,7 @@ const ROWS: Row[] = [
       { tone: "render", until: ms(preload.chartOpen) },
     ],
     total: preload.chartOpen,
-    note: "트랜지션 렌더는 suspend해도 바로 fallback으로 바꾸지 않고 그 자리에서 잠깐 기다린다. 코드가 이미 있으니 곧 이어서 렌더해 fallback 없이 차트를 커밋한다.",
+    note: "트랜지션 렌더는 suspend해도 바로 fallback으로 바꾸지 않고 그 자리에서 잠깐 기다립니다. 코드가 이미 있으니 곧 이어서 렌더해, fallback 없이 차트를 커밋합니다.",
   },
 ];
 
@@ -179,9 +179,9 @@ export function ChartOpenWaterfall() {
         ))}
       </ul>
       <figcaption className="text-xs text-neutral-500">
-        막대 길이는 측정값(클릭 → 차트 표시, 5회 중앙값)이다. 구간 안의 나눔(내려받기·fallback·렌더)은 각 방식이 그 시간을
-        무엇에 썼는지를 나타내며, 렌더는 수 ms라 최소 폭으로 그렸다. 클릭 전 칸은 시간 비율이 아니라 &quot;클릭 전에 코드를
-        받아 두었다&quot;는 표시다.
+        막대 길이는 측정값(클릭부터 차트가 보일 때까지, 5회 중앙값)입니다. 막대 안의 구간(내려받기·fallback·렌더)은 각 방식이 그 시간을
+        무엇에 썼는지 보여 주며, 렌더는 수 ms라 최소 폭으로 그렸습니다. 클릭 전 구간은 시간 비율이 아니라 클릭 전에 코드를
+        받아 두었다는 표시입니다.
       </figcaption>
     </figure>
   );
