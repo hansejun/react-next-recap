@@ -88,7 +88,7 @@ export function PostDetail({ post, onBack }: { post: Post; onBack: () => void })
       </p>
       <p className="text-sm leading-6">{post.body}</p>
       <p className="mt-auto text-xs text-neutral-500">
-        상세 화면이 뜨는 동안 목록 컴포넌트는 언마운트된다. 뒤로 갔을 때 보던 위치로 돌아오는지 확인해 보자.
+        상세 화면이 뜨는 동안 목록 컴포넌트는 언마운트됩니다. 뒤로 갔을 때 보던 위치로 돌아오는지 확인해 보세요.
       </p>
     </div>
   );

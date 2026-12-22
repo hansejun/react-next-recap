@@ -57,12 +57,12 @@ export function VirtualWindowDiagram() {
       <div className="grid gap-8 sm:grid-cols-2">
         <Column
           title="전부 렌더링"
-          note="불러온 만큼 DOM이 쌓인다. 600개를 불러오면 600개가 모두 DOM에 있다."
+          note="불러온 만큼 DOM이 쌓입니다. 600개를 불러오면 600개가 모두 DOM에 있습니다."
           virtualized={false}
         />
         <Column
           title="가상화"
-          note="화면 근처만 DOM에 둔다. 600개를 불러와도 DOM에는 10여 개뿐이다."
+          note="화면 근처만 DOM에 둡니다. 600개를 불러와도 DOM에는 10여 개뿐입니다."
           virtualized
         />
       </div>

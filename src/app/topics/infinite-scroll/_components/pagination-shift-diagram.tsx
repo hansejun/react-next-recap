@@ -51,12 +51,12 @@ export function PaginationShiftDiagram() {
     <figure className="space-y-4 rounded-lg border border-neutral-200 p-5 dark:border-neutral-800">
       <Row
         title="① 1페이지 수신"
-        note="A, B, C를 받았다"
+        note="A, B, C를 받음"
         cells={cells("ABCDEFG", { A: "received", B: "received", C: "received" })}
       />
       <Row
         title="② 새 글 N 등록"
-        note="목록이 한 칸씩 밀린다"
+        note="목록이 한 개씩 밀림"
         cells={cells("NABCDEFG", { N: "fresh", A: "received", B: "received", C: "received" })}
       />
       <Row
