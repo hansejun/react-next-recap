@@ -95,7 +95,7 @@ function Timeline() {
     <div className="h-80 overflow-y-auto rounded-md border border-neutral-200 px-3 py-2 dark:border-neutral-800">
       {trace.entries.length === 0 ? (
         <p className="py-1.5 text-sm text-neutral-600 dark:text-neutral-400">
-          위의 &quot;count +1&quot; 버튼을 누르면, 실제로 일어난 호출이 순서대로 여기에 쌓인다.
+          위의 &quot;count +1&quot; 버튼을 누르면, 실제로 일어난 호출이 순서대로 여기에 쌓입니다.
         </p>
       ) : (
         <ol className="divide-y divide-neutral-100 dark:divide-neutral-800" data-stat="log-count" data-count={trace.entries.length}>
@@ -113,17 +113,17 @@ function Summary() {
   const { A, B } = clickCommits;
   let text: ReactNode;
   if (label === null) {
-    text = <span className="text-neutral-600 dark:text-neutral-400">버튼을 누르면 어느 컴포넌트가 다시 렌더됐는지 한 문장으로 알려 준다.</span>;
+    text = <span className="text-neutral-600 dark:text-neutral-400">버튼을 누르면 어느 컴포넌트가 다시 렌더됐는지 한 문장으로 알려 줍니다.</span>;
   } else if (pending) {
     text = <span className="text-neutral-600 dark:text-neutral-400">{label}: 렌더가 끝나기를 기다리는 중…</span>;
   } else if (A > 0 && B > 0) {
-    text = <>{label}: A와 B가 모두 다시 렌더됐다 (A {A}번, B {B}번).</>;
+    text = <>{label}: A와 B가 모두 다시 렌더됐습니다 (A {A}번, B {B}번).</>;
   } else if (A > 0) {
-    text = <>{label}: A만 {A}번 다시 렌더됐다. B는 값이 같아 비교에서 멈췄다.</>;
+    text = <>{label}: A만 {A}번 다시 렌더됐습니다. B는 값이 같아 비교에서 멈췄습니다.</>;
   } else if (B > 0) {
-    text = <>{label}: B만 {B}번 다시 렌더됐다. A는 값이 같아 비교에서 멈췄다.</>;
+    text = <>{label}: B만 {B}번 다시 렌더됐습니다. A는 값이 같아 비교에서 멈췄습니다.</>;
   } else {
-    text = <>{label}: 리스너는 호출됐지만 두 컴포넌트 모두 값이 같아 비교에서 멈췄다. 렌더는 한 번도 없었다.</>;
+    text = <>{label}: 리스너는 호출됐지만 두 컴포넌트 모두 값이 같아 비교에서 멈췄습니다. 렌더는 한 번도 없었습니다.</>;
   }
   return <DemoResult className="min-h-20 sm:min-h-[4.5rem]">{text}</DemoResult>;
 }
@@ -139,8 +139,8 @@ export function FlowTraceDemo() {
       title="호출 기록 따라가기"
       task={
         <>
-          &quot;count +1&quot;을 눌러, 스토어에서 React를 거쳐 화면까지 어떤 호출이 어떤 순서로 일어나는지 아래 기록에서
-          확인한다.
+          &quot;count +1&quot;을 누르고, 스토어에서 React를 거쳐 화면까지 어떤 호출이 어떤 순서로 일어나는지 아래 기록에서
+          확인하세요.
         </>
       }
       action={

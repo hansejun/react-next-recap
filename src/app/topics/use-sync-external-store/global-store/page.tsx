@@ -33,39 +33,40 @@ export default function GlobalStorePage() {
       <PostHeader
         eyebrow="useSyncExternalStore · 10.4"
         title="직접 만드는 전역 스토어: Context 대신 구독과 selector"
-        summary="큰 객체를 Context로 내려 주면 필드 하나만 바뀌어도 그 Context를 쓰는 모든 컴포넌트가 다시 렌더된다. 리스너 Set과 useSyncExternalStore로 30줄짜리 스토어를 만들면 selector가 고른 값이 바뀐 컴포넌트만 렌더되고, React 밖에서도 상태를 바꿀 수 있다."
+        summary="큰 객체를 Context로 내려 주면, 필드 하나만 바뀌어도 그 Context를 쓰는 컴포넌트가 모두 다시 렌더됩니다. 리스너 Set과 useSyncExternalStore로 30줄짜리 스토어를 만들면 이 문제가 사라집니다. 각 컴포넌트는 자기가 고른 값이 바뀔 때만 렌더되고, React 밖의 코드도 상태를 직접 바꿀 수 있습니다."
       />
 
       <Section title="언제 쓰나">
         <ul className="list-disc space-y-1 pl-5">
           <li>
-            여러 화면 영역이 함께 읽는 클라이언트 상태. 장바구니, 편집기 문서, 알림 목록, 검색 필터처럼 서로 멀리
-            떨어진 컴포넌트가 같은 값을 본다.
+            여러 화면 영역이 함께 읽는 클라이언트 상태가 있을 때 씁니다. 장바구니, 편집기 문서, 알림 목록, 검색
+            필터가 그렇습니다. 서로 멀리 떨어진 컴포넌트가 같은 값을 봅니다.
           </li>
           <li>
-            React 트리 밖에서도 읽고 써야 하는 상태. 웹소켓 핸들러, 타이머, 비React 코드가 컴포넌트를 거치지 않고
-            상태를 바꾼다.
+            React 트리 밖에서도 상태를 읽고 써야 할 때 씁니다. 웹소켓 핸들러, 타이머 같은 코드가 컴포넌트를 거치지
+            않고 상태를 바꿉니다.
           </li>
           <li>
-            값의 일부만 읽는 컴포넌트가 많아서, 관계없는 변경에는 렌더되지 않아야 하는 경우.
+            값의 일부만 읽는 컴포넌트가 많을 때 씁니다. 각 컴포넌트는 자기와 관계없는 값이 바뀌면 렌더되지 않아야
+            합니다.
           </li>
         </ul>
         <p>
-          실제 라이브러리도 같은 구조다. Zustand의 <code>create</code>가 만든 훅은 내부에서{" "}
-          <code>useSyncExternalStore</code>를 쓰고, react-redux v8 이상의 <code>useSelector</code>도 마찬가지로
-          스토어 구독에 이 훅을 쓴다. 이 글은 그 핵심만 남긴 버전을 직접 만들어 본다. 훅의 시그니처와 동작 원리는{" "}
+          널리 쓰는 상태 관리 라이브러리도 같은 구조입니다. Zustand의 <code>create</code>가 만든 훅은 내부에서{" "}
+          <code>useSyncExternalStore</code>를 씁니다. react-redux v8 이상의 <code>useSelector</code>도 스토어를
+          구독할 때 이 훅을 씁니다. 여기서는 그 핵심만 남긴 스토어를 직접 만듭니다. 훅의 시그니처와 동작 원리는{" "}
           <Link href="/topics/use-sync-external-store" className={link}>
             개요 글
           </Link>
-          을 참고한다.
+          에 있습니다.
         </p>
       </Section>
 
       <Section label="문제" title="하나만 바꿨는데 위젯 4개가 모두 렌더된다">
         <SubSection title="상황: 네 위젯이 상태 하나를 나눠 쓴다">
           <p>
-            대시보드에 위젯이 네 개 있다. 상태는 객체 하나 <code>{"{ count, userName, theme, notices }"}</code>로 모아 두고
-            Context로 내려 준다. 위젯마다 읽는 필드는 하나뿐이다.
+            대시보드에 위젯이 네 개 있습니다. 상태는 객체 하나 <code>{"{ count, userName, theme, notices }"}</code>에 모아
+            Context로 내려 줍니다. 위젯마다 읽는 필드는 하나뿐입니다.
           </p>
           <div className="overflow-x-auto">
             <table className="w-full min-w-[28rem] text-left text-sm">
@@ -109,39 +110,39 @@ export default function GlobalStorePage() {
 
         <SubSection title="기대와 실제: 카운터만 다시 그려지면 된다">
           <p>
-            +1은 <code>count</code>만 바꾼다. 그러니 카운터만 다시 렌더되면 된다. 렌더는 React가 컴포넌트 함수를 다시
-            실행해 화면에 반영하는 일이다. 아래 데모에서 +1을 눌러 보자. 카드마다 렌더 횟수가 보이고, 빨간 카드는 값이
-            그대로인데 렌더된 위젯이다.
+            +1은 <code>count</code>만 바꿉니다. 그러니 카운터만 다시 렌더되면 됩니다. 렌더는 React가 컴포넌트 함수를
+            다시 실행해 화면에 반영하는 일입니다. 아래 데모에서 +1을 눌러 보세요. 카드마다 렌더 횟수가 보입니다.
+            빨간 카드는 값이 그대로인데도 렌더된 위젯입니다.
           </p>
           <ContextDashboard />
         </SubSection>
 
         <SubSection title="왜 모두 렌더될까">
-          <p>+1을 누르면 다음 순서로 일이 벌어진다.</p>
+          <p>원인은 Context가 값을 비교하는 방식에 있습니다. +1을 누르면 네 단계가 차례로 일어납니다.</p>
           <ol className="list-decimal pl-5">
             <li>
-              <code>setState</code>가 <code>count</code>를 1 늘린 <strong>새 state 객체</strong>를 만든다.
+              <code>setState</code>가 <code>count</code>를 1 늘린 <strong>새 state 객체</strong>를 만듭니다.
             </li>
             <li>
-              Provider가 그 객체를 담은 새 <code>value</code>를 Context로 내려 준다.
+              Provider가 그 객체를 담은 새 <code>value</code>를 Context로 내려 줍니다.
             </li>
             <li>
-              Context는 새 <code>value</code>가 이전과 같은 객체인지(<code>Object.is</code>)만 비교한다. 새로 만든
-              객체이므로 다르다.
+              Context는 새 <code>value</code>가 이전과 같은 객체인지(<code>Object.is</code>)만 비교합니다. 새로 만든
+              객체이므로 다르다고 판단합니다.
             </li>
-            <li>이 Context를 읽는 컴포넌트를 모두 다시 렌더한다.</li>
+            <li>React가 이 Context를 읽는 컴포넌트를 모두 다시 렌더합니다.</li>
           </ol>
           <p>
-            Context는 단체 방송과 같다. 바뀌었다는 소식이 이 Context를 읽는 모든 컴포넌트에 가고, 누가 어느 필드를
-            쓰는지는 구분하지 못한다. 그래서 <code>userName</code>만 쓰는 이름 위젯도 렌더된다.
+            Context는 단체 방송과 같습니다. 값이 바뀌었다는 소식은 이 Context를 읽는 모든 컴포넌트에 갑니다. 누가 어느
+            필드를 쓰는지는 구분하지 않습니다. 그래서 <code>userName</code>만 쓰는 이름 위젯도 렌더됩니다.
           </p>
         </SubSection>
 
         <SubSection title="코드로 보기">
           <p>
-            위젯 쪽부터 보자. <code>NameWidget</code>은 <code>userName</code>만 쓰지만, <code>useDashboard()</code>로
-            Context의 값 전체 <code>{"{ state, update }"}</code>를 받는다. <code>useDashboard</code>는{" "}
-            <code>useContext</code>를 감싼 훅이다.
+            먼저 위젯 코드입니다. <code>NameWidget</code>은 <code>userName</code>만 씁니다. 그런데{" "}
+            <code>useDashboard()</code>로 Context의 값 전체 <code>{"{ state, update }"}</code>를 받습니다.{" "}
+            <code>useDashboard</code>는 <code>useContext</code>를 감싼 훅입니다.
           </p>
           <CodeBlock title="use-sync-external-store/global-store/_components/context-dashboard.tsx" highlightLines={[13]}>{`
 // 위젯과 Provider가 함께 쓰는 Context. 값은 { state, update }다
@@ -162,10 +163,11 @@ function NameWidget() {
 }
 `}</CodeBlock>
           <p>
-            다음은 값을 내려 주는 Provider다. 상태는 <code>INITIAL_STATE</code>에서 시작한다.{" "}
-            <code>update</code>는 &quot;바뀔 필드만 돌려주는 함수&quot;를 받는다. 예를 들어{" "}
-            <code>update(ACTIONS.increment)</code>의 <code>ACTIONS.increment</code>는 <code>{"{ count: s.count + 1 }"}</code>만
-            돌려주고, <code>update</code>가 이것을 기존 state에 덮어써 새 객체를 만든다.
+            다음은 값을 내려 주는 Provider입니다. 상태는 <code>INITIAL_STATE</code>에서 시작합니다.{" "}
+            <code>update</code>는 &quot;바뀔 필드만 돌려주는 함수&quot;를 받습니다. 예를 들어{" "}
+            <code>update(ACTIONS.increment)</code>를 부르면 <code>ACTIONS.increment</code>가{" "}
+            <code>{"{ count: s.count + 1 }"}</code>만 돌려줍니다. <code>update</code>는 이것을 기존 state에 덮어써 새
+            객체를 만듭니다.
           </p>
           <CodeBlock title="use-sync-external-store/global-store/_components/context-dashboard.tsx" highlightLines={[10]}>{`
 // 처음 상태 (dashboard-state.ts)
@@ -184,10 +186,10 @@ function DashboardProvider({ children }) {
 
         <SubSection title="두 번째 문제: React 밖에서 바꾸려면 연결 코드가 필요하다">
           <p>
-            웹소켓 메시지나 타이머 콜백은 컴포넌트가 아니라서 훅을 부를 수 없다. <code>update</code>는 Provider 안의{" "}
-            <code>useState</code>가 가지고 있어 밖에서는 닿지 않는다. 그래서 Provider가 마운트될 때{" "}
-            <code>update</code>를 모듈 변수에 꺼내 두고, 밖의 코드가 그 변수를 거쳐 부른다. 데모의 &quot;1초마다 수신
-            시작&quot;이 타이머가 메시지를 받는 상황이다.
+            웹소켓 메시지나 타이머 콜백은 컴포넌트가 아니라서 훅을 부를 수 없습니다. <code>update</code>는 Provider 안의{" "}
+            <code>useState</code>에서 나오므로 밖에서는 닿지 않습니다. 그래서 Provider가 마운트될 때{" "}
+            <code>update</code>를 모듈 변수에 꺼내 둡니다. 밖의 코드는 그 변수를 거쳐 <code>update</code>를 부릅니다.
+            데모의 &quot;1초마다 수신 시작&quot;이 타이머가 메시지를 받는 상황입니다.
           </p>
           <CodeBlock title="use-sync-external-store/global-store/_components/context-dashboard.tsx" highlightLines={[2, 7]}>{`
 // React 밖 코드가 쓸 수 있도록 setter를 모듈 변수로 빼낸다 (Update는 update 함수의 타입)
@@ -213,16 +215,16 @@ function receiveFromOutside() {
 
       <Section label="해결" title="상태를 React 밖에 두고, 읽는 값만 구독한다">
         <p>
-          생각을 바꾼다. 상태를 컴포넌트 밖에 두고, 각 위젯이 &quot;나는 이 값만 본다&quot;고 알려 준다. 그러면 그 값이
-          바뀐 위젯만 렌더하면 된다.
+          상태를 컴포넌트 밖에 두고, 각 위젯이 &quot;나는 이 값만 본다&quot;고 알려 주면 됩니다. 그러면 React는 그 값이
+          바뀐 위젯만 렌더합니다.
         </p>
 
         <SubSection title="1. 쓰는 쪽: 위젯이 읽을 값을 고른다">
           <p>
-            위젯 코드부터 보자. <code>useStore</code>에 스토어(상태를 담은 객체)와 <strong>selector</strong>를 넘긴다.
-            selector는 상태 전체를 받아 이 위젯이 쓸 값만 돌려주는 함수다. 이름 위젯은 <code>userName</code>만 고르고,
-            알림 위젯은 배열 전체가 아니라 길이만 고른다. 스토어는 모듈 객체이므로 버튼 핸들러도 웹소켓 핸들러도 같은{" "}
-            <code>dashboardStore.setState</code>를 부른다.
+            위젯은 <code>useStore</code>에 스토어(상태를 담은 객체)와 <strong>selector</strong>를 넘깁니다. selector는
+            상태 전체를 받아 이 위젯이 쓸 값만 돌려주는 함수입니다. 이름 위젯은 <code>userName</code>만 고릅니다. 알림
+            위젯은 배열 전체가 아니라 길이만 고릅니다. 스토어는 모듈 최상위의 객체이므로 버튼 핸들러와 웹소켓 핸들러가
+            같은 <code>dashboardStore.setState</code>를 부릅니다.
           </p>
           <CodeBlock title="use-sync-external-store/global-store/_components/store-dashboard.tsx" highlightLines={[6]}>{`
 // 모듈 최상위에 만든 스토어 (2단계에서 만든다)
@@ -248,18 +250,18 @@ function receiveFromOutside() {
 
         <SubSection title="2. 스토어: 상태와 구독자 목록을 가진 객체">
           <p>
-            <code>Store</code> 타입은 함수 세 개를 가진다.
+            스토어는 지금 상태와 구독자 목록을 들고 있는 객체입니다. <code>Store</code> 타입은 함수 세 개를 가집니다.
           </p>
           <ul className="list-disc pl-5">
             <li>
-              <code>getState</code>: 지금 상태를 돌려준다.
+              <code>getState</code>: 지금 상태를 돌려줍니다.
             </li>
             <li>
-              <code>setState</code>: 상태를 바꾸고, 등록된 구독자 모두에게 알린다.
+              <code>setState</code>: 상태를 바꾸고, 등록된 구독자 모두에게 알립니다.
             </li>
             <li>
-              <code>subscribe(listener)</code>: &quot;바뀌면 나를 불러 달라&quot;고 함수(listener)를 등록한다. 등록을
-              취소하는 함수를 돌려준다. 이 등록이 구독이다.
+              <code>subscribe(listener)</code>: &quot;바뀌면 나를 불러 달라&quot;며 함수(listener)를 등록합니다. 이
+              등록을 구독이라고 합니다. 반환값은 등록을 취소하는 함수입니다.
             </li>
           </ul>
           <CodeBlock title="use-sync-external-store/global-store/_components/store.ts" highlightLines={[17, 18]}>{`
@@ -295,13 +297,13 @@ export function createStore<T extends object>(initialState: T): Store<T> {
 
         <SubSection title="3. 훅: 값이 달라진 위젯만 렌더한다">
           <p>
-            <code>useStore</code>는 React 훅 <code>useSyncExternalStore</code>에 세 가지를 넘긴다. 구독하는 방법(
-            <code>subscribe</code>), 지금 값을 읽는 방법(<code>getSnapshot</code>), 서버 렌더에서 쓸 값이다. 스냅샷은 그
-            순간 selector가 고른 값이다.{" "}
-            <Term description="서버 렌더링과 하이드레이션 중에 쓰는 스냅샷. 세 번째 인자로 넘기며, 클라이언트 컴포넌트도 서버에서 프리렌더되므로 필요하다.">
+            <code>useStore</code>는 React 훅 <code>useSyncExternalStore</code>에 세 가지를 넘깁니다. 구독하는 방법(
+            <code>subscribe</code>), 지금 값을 읽는 방법(<code>getSnapshot</code>), 서버 렌더에서 쓸 값입니다. 스냅샷은
+            그 순간 selector가 고른 값입니다.{" "}
+            <Term description="서버 렌더링과 하이드레이션 중에 쓰는 스냅샷. useSyncExternalStore의 세 번째 인자로 넘깁니다. 클라이언트 컴포넌트도 서버에서 프리렌더되므로 필요합니다.">
               getServerSnapshot
             </Term>
-            에도 같은 함수를 넘긴다. 초기 상태가 서버와 클라이언트에서 같기 때문이다.
+            에도 같은 함수를 넘깁니다. 초기 상태가 서버와 클라이언트에서 같기 때문입니다.
           </p>
           <CodeBlock title="use-sync-external-store/global-store/_components/store.ts" highlightLines={[2]}>{`
 export function useStore<T extends object, S>(store: Store<T>, selector: (state: T) => S): S {
@@ -309,42 +311,42 @@ export function useStore<T extends object, S>(store: Store<T>, selector: (state:
   return useSyncExternalStore(store.subscribe, getSnapshot, getSnapshot);
 }
 `}</CodeBlock>
-          <p>이 훅 덕분에 +1을 누른 뒤 렌더가 줄어드는 이유는 다음 순서다.</p>
+          <p>이 훅을 쓰면 +1을 눌렀을 때 카운터만 렌더됩니다. 네 단계로 나눠 보면 이렇습니다.</p>
           <ol className="list-decimal pl-5">
             <li>
-              <code>setState</code>가 새 상태를 만들고 구독자 모두에게 알린다. 위젯 네 개가 모두 알림을 받는다.
+              <code>setState</code>가 새 상태를 만들고 구독자 모두에게 알립니다. 위젯 네 개가 모두 알림을 받습니다.
             </li>
             <li>
-              React가 위젯마다 <code>getSnapshot</code>(selector를 다시 실행)을 불러 이전 값과 <code>Object.is</code>로
-              비교한다.
+              React가 위젯마다 <code>getSnapshot</code>을 부릅니다. selector가 다시 실행되고, React는 그 결과를 이전
+              값과 <code>Object.is</code>로 비교합니다.
             </li>
-            <li>이름 위젯은 &quot;민지&quot;→&quot;민지&quot;로 같다. 렌더하지 않는다. 테마와 알림 위젯도 같다.</li>
-            <li>카운터 위젯은 0→1로 다르다. 이 위젯만 렌더한다.</li>
+            <li>이름 위젯의 값은 &quot;민지&quot;→&quot;민지&quot;로 같으므로 렌더하지 않습니다. 테마와 알림 위젯도 마찬가지입니다.</li>
+            <li>카운터 위젯의 값은 0→1로 다르므로 이 위젯만 렌더합니다.</li>
           </ol>
           <p>
-            알림은 모두 받지만 렌더는 값이 달라진 위젯만 한다. Context와 달리 위젯이 어느 값을 보는지 알려 주었기
-            때문이다.
+            알림은 모든 위젯이 받지만, 렌더는 값이 달라진 위젯만 합니다. Context와 달리 위젯이 어느 값을 보는지 미리
+            알려 주었기 때문입니다.
           </p>
           <StoreDiagram />
         </SubSection>
 
         <SubSection title="4. 같은 +1을 눌러 비교한다">
           <p>
-            위의 Context 데모와 같은 자리, 같은 모양이다. +1을 눌러 보자. 이번에는 카운터만 초록으로 바뀌고 나머지는
-            &quot;렌더 안 됨&quot;으로 남는다.
+            아래 데모는 위의 Context 데모와 같은 자리, 같은 모양입니다. +1을 눌러 보세요. 이번에는 카운터만 초록으로
+            바뀌고, 나머지는 &quot;렌더 안 됨&quot;으로 남습니다.
           </p>
           <StoreDashboard />
           <p>
-            수신 시작을 눌러도 알림 위젯만 렌더된다. 이름 바꾸기와 테마 전환도 각자 자기 위젯만 렌더한다.
+            수신 시작을 누르면 알림 위젯만 렌더됩니다. 이름 바꾸기와 테마 전환도 각자 자기 위젯만 렌더합니다.
           </p>
         </SubSection>
 
         <SubSection title="5. selector가 새 객체를 돌려주면">
           <p>
-            selector의 결과가 매번 새 객체나 배열이면 <code>getSnapshot</code>을 부를 때마다 다른 값이 나온다. React는
-            스냅샷이 렌더 중에도, 직후에도 같아야 한다고 가정하므로 개발 모드에서 &quot;The result of getSnapshot
-            should be cached to avoid an infinite loop&quot;라고 경고하고, 계속 &quot;바뀌었다&quot;고 판단해 무한
-            렌더에 빠진다.
+            selector가 매번 새 객체나 배열을 돌려주면 무한 렌더에 빠집니다. <code>getSnapshot</code>을 부를 때마다
+            다른 값이 나오기 때문입니다. React는 상태가 그대로라면 스냅샷도 같다고 가정합니다. 그래서 개발 모드에서
+            &quot;The result of getSnapshot should be cached to avoid an infinite loop&quot;라고 경고합니다. 그리고
+            값이 계속 &quot;바뀌었다&quot;고 판단해 렌더를 반복합니다.
           </p>
           <CodeBlock title="use-sync-external-store/global-store/_components/store-dashboard.tsx">{`
 // 호출할 때마다 새 객체 → 항상 "바뀐 것"으로 보인다
@@ -355,10 +357,10 @@ const count = useStore(dashboardStore, (s) => s.count); // [!code ++]
 const userName = useStore(dashboardStore, (s) => s.userName); // [!code ++]
 `}</CodeBlock>
           <p>
-            여러 값을 객체로 묶어서 받고 싶다면 결과를 캐시하고 얕은 비교로 &quot;같은 내용이면 이전 참조를 돌려주는&quot;
-            방법이 있다. React 팀이 배포하는 <code>use-sync-external-store/with-selector</code>의{" "}
-            <code>useSyncExternalStoreWithSelector</code>가 <code>isEqual</code> 인자로 이 방식을 제공한다. 아래는 그
-            개념만 옮긴 예시다.
+            여러 값을 객체로 묶어 받고 싶다면 결과를 캐시합니다. 새 결과를 얕게 비교해서 내용이 같으면 이전 참조를
+            돌려주는 방법입니다. React 팀이 배포하는 <code>use-sync-external-store/with-selector</code>의{" "}
+            <code>useSyncExternalStoreWithSelector</code>가 <code>isEqual</code> 인자로 이 방식을 제공합니다. 아래는 그
+            개념만 옮긴 훅입니다.
           </p>
           <CodeBlock title="use-sync-external-store/global-store/_components/store.ts (개념 예시)" highlightLines={[8]}>{`
 // shallowEqual(a, b): 두 객체의 필드를 한 단계만 === 로 비교한다 (직접 짜거나 라이브러리를 쓴다)
@@ -381,7 +383,7 @@ function useStoreShallow<T extends object, S>(store: Store<T>, selector: (state:
             <Link href="/topics/use-sync-external-store/snapshot-pitfalls" className={link}>
               10.6 getSnapshot·subscribe 함정
             </Link>
-            에서 더 자세히 다룬다.
+            에서 더 자세히 다룹니다.
           </p>
         </SubSection>
 
@@ -434,23 +436,25 @@ function useStoreShallow<T extends object, S>(store: Store<T>, selector: (state:
 
       <Section label="성과" title="값 하나가 바뀌면 그 값을 읽는 위젯만 다시 렌더된다">
         <p>
-          같은 대시보드에서 카운터의 +1을 한 번 누르고 다시 렌더된 위젯이 몇 개인지 셌다. Context 버전은 어떤 조작이든
-          4개 위젯이 전부 렌더되고, 스토어 버전은 바뀐 필드를 읽는 위젯 1개만 렌더된다.
+          조작 한 번에 다시 렌더되는 위젯이 4개에서 1개로 줄었습니다. 같은 대시보드에서 카운터의 +1을 한 번 누르고,
+          다시 렌더된 위젯 수를 셌습니다. Context 버전은 어떤 조작이든 위젯 4개가 모두 렌더됩니다. 스토어 버전은 바뀐
+          필드를 읽는 위젯 1개만 렌더됩니다.
         </p>
         <MetricTable metrics={metrics} beforeLabel="Context" afterLabel="스토어" />
         <MeasureNote />
         <Callout title="개선되지 않은 것">
           <ul className="list-disc space-y-1 pl-5">
             <li>
-              위젯이 읽는 필드가 바뀌면 렌더는 똑같이 일어난다. 줄어든 것은 관계없는 변경에 대한 렌더뿐이다. 위젯
-              렌더 자체가 가벼우면 체감 차이는 거의 없다.
+              위젯이 읽는 필드가 바뀌면 렌더는 똑같이 일어납니다. 줄어든 것은 관계없는 변경 때문에 생기던 렌더뿐입니다.
+              위젯 렌더 자체가 가벼우면 체감 차이는 거의 없습니다.
             </li>
             <li>
-              스토어가 있어도 selector가 상태 전체나 큰 조각을 고르면 Context와 다르지 않다. 구독 범위는 selector가
-              정한다.
+              스토어를 써도 selector가 상태 전체나 큰 조각을 고르면 Context와 다르지 않습니다. 구독 범위는 selector가
+              정합니다.
             </li>
             <li>
-              Context 분리로도 같은 목표를 이룰 수 있다. 상태가 적고 React 밖 접근이 필요 없다면 분리가 더 단순하다.
+              Context를 여러 개로 나눠도 같은 목표를 이룰 수 있습니다. 상태가 적고 React 밖에서 바꿀 일이 없다면 나누는
+              쪽이 더 단순합니다.
             </li>
           </ul>
         </Callout>
@@ -458,29 +462,30 @@ function useStoreShallow<T extends object, S>(store: Store<T>, selector: (state:
 
       <Section title="주의할 점">
         <Callout title="상태는 불변으로 바꾼다">
-          <code>setState</code>가 기존 객체를 직접 고치면 <code>Object.is</code> 비교에서 &quot;같다&quot;고
-          나와 구독 컴포넌트가 갱신되지 않는다. 예제의 <code>{"{ ...state, ...patch }"}</code>처럼 바뀐 경로의
-          참조를 항상 새로 만든다. 알림 목록도 <code>push</code>가 아니라 <code>[...notices, item]</code>으로
-          추가한다.
+          <code>setState</code>가 기존 객체를 직접 고치면 구독 컴포넌트가 갱신되지 않습니다. 참조가 그대로라서{" "}
+          <code>Object.is</code> 비교가 &quot;같다&quot;고 나오기 때문입니다. 예제의{" "}
+          <code>{"{ ...state, ...patch }"}</code>처럼 바뀐 경로의 참조를 항상 새로 만드세요. 알림 목록도{" "}
+          <code>push</code>가 아니라 <code>[...notices, item]</code>으로 추가합니다.
         </Callout>
         <Callout title="서버에서 모듈 스토어는 요청 사이에 공유된다">
-          모듈 최상위의 스토어는 서버 프로세스에서 한 번만 만들어져 모든 요청이 같은 객체를 본다. 서버 렌더 중에
-          스토어를 바꾸면 다른 사용자의 응답에 섞일 수 있다. 서버에서는 초기 상태를 읽기만 하고, 사용자별 초기 값이
-          필요하면 요청마다 스토어를 만들어 Context로 내려 주는 방식을 쓴다. 서버와 클라이언트의 스냅샷이 다르면
-          하이드레이션 불일치가 생기는 점은{" "}
+          모듈 최상위의 스토어는 서버 프로세스에서 한 번만 만들어집니다. 그래서 모든 요청이 같은 객체를 봅니다. 서버
+          렌더 중에 스토어를 바꾸면 그 값이 다른 사용자의 응답에 섞입니다. 서버에서는 초기 상태를 읽기만 하세요.
+          사용자별 초기 값이 필요하면 요청마다 스토어를 만들어 Context로 내려 줍니다. 서버와 클라이언트의 스냅샷이
+          다를 때 생기는 하이드레이션 불일치는{" "}
           <Link href="/topics/hydration/browser-only" className={link}>
             09.2 브라우저 전용 값
           </Link>
-          에서 다룬다.
+          에서 다룹니다.
         </Callout>
         <Callout title="selector는 싸야 한다">
-          리스너가 호출되면 구독한 모든 컴포넌트의 selector가 실행된다. 목록을 <code>filter</code>·
-          <code>map</code>하는 selector는 매번 새 배열이라 위의 함정에 걸리고, 비용도 구독 수만큼 곱해진다. 파생
-          값은 스토어에 저장하거나 메모이즈한다. 동시성 렌더링 중 값이 어긋나는 문제와 이 훅이 필요한 이유는{" "}
+          상태가 바뀌면 구독한 모든 컴포넌트의 selector가 실행됩니다. 목록을 <code>filter</code>·<code>map</code>하는
+          selector는 매번 새 배열을 돌려주므로 위의 무한 렌더 함정에 걸립니다. 실행 비용도 구독한 컴포넌트 수만큼
+          늘어납니다. 그러니 목록에서 계산한 값은 스토어에 저장하거나 메모이즈합니다. 동시성 렌더링 중 값이 어긋나는
+          문제와 이 훅이 필요한 이유는{" "}
           <Link href="/topics/use-sync-external-store/tearing" className={link}>
             10.3 tearing
           </Link>
-          에서 볼 수 있다.
+          에서 볼 수 있습니다.
         </Callout>
       </Section>
 

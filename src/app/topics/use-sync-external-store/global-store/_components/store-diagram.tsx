@@ -1,4 +1,4 @@
-// 카운터 +1을 눌렀을 때 위젯마다 무슨 일이 일어나는지 Context와 스토어를 나란히 보여주는 정적 도식 (Server Component)
+// 카운터 +1을 눌렀을 때 위젯마다 무슨 일이 일어나는지 Context와 스토어를 나란히 보여주는 정적 도식 (서버 컴포넌트)
 
 type Tone = "rose" | "emerald" | "neutral";
 
@@ -45,25 +45,25 @@ export function StoreDiagram() {
     <figure className="grid gap-3 sm:grid-cols-2" aria-label="카운터 +1을 눌렀을 때 Context와 스토어의 렌더 비교">
       <Column
         title="Context: 읽는 모두가 렌더"
-        steps={["새 state 객체를 만든다", "새 value를 내려 준다", "value가 달라졌으니 읽는 컴포넌트를 모두 렌더한다"]}
+        steps={["새 state 객체를 만듭니다", "새 value를 내려 줍니다", "value가 달라졌으므로 읽는 컴포넌트를 모두 렌더합니다"]}
         rows={[
           { name: "카운터", change: "0 → 1", result: "값이 바뀌어 렌더", tone: "emerald" },
           { name: "이름", change: "민지 → 민지", result: "값은 그대로인데 렌더", tone: "rose" },
           { name: "테마", change: "light → light", result: "값은 그대로인데 렌더", tone: "rose" },
           { name: "알림", change: "0건 → 0건", result: "값은 그대로인데 렌더", tone: "rose" },
         ]}
-        note="Context는 누가 어느 필드를 쓰는지 모른다."
+        note="Context는 어느 컴포넌트가 어느 필드를 쓰는지 모릅니다."
       />
       <Column
         title="스토어: 값이 달라진 위젯만 렌더"
-        steps={["새 상태를 만들고 구독자 모두에게 알린다", "위젯마다 selector를 다시 실행해 이전 값과 비교한다", "달라진 위젯만 렌더한다"]}
+        steps={["새 상태를 만들고 구독자 모두에게 알립니다", "위젯마다 selector를 다시 실행해 이전 값과 비교합니다", "달라진 위젯만 렌더합니다"]}
         rows={[
           { name: "카운터", change: "0 → 1", result: "값이 바뀌어 렌더", tone: "emerald" },
           { name: "이름", change: "민지 → 민지", result: "렌더 안 됨", tone: "neutral" },
           { name: "테마", change: "light → light", result: "렌더 안 됨", tone: "neutral" },
           { name: "알림", change: "0건 → 0건", result: "렌더 안 됨", tone: "neutral" },
         ]}
-        note="알림은 모두 받지만, 값이 같은 위젯은 렌더하지 않는다."
+        note="알림은 모두 받지만, 값이 같은 위젯은 렌더하지 않습니다."
       />
     </figure>
   );

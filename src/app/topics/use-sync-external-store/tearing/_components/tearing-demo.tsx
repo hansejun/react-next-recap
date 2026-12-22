@@ -44,7 +44,7 @@ function GoodCell() {
   );
 }
 
-// memo: 커밋 후 부모의 state 변경으로 칸들이 다시 렌더되어 찢어진 화면이 "치유"되는 일을 막는다
+// memo: 커밋 후 부모의 state 변경으로 컴포넌트들이 다시 렌더되어 tearing이 생긴 화면이 저절로 고쳐지는 일을 막는다
 const Grid = memo(function Grid({ variant, onCommit }: { variant: Variant; onCommit: (root: HTMLElement) => void }) {
   const rootRef = useRef<HTMLDivElement>(null);
   const Cell = variant === "bad" ? BadCell : GoodCell;
@@ -69,7 +69,7 @@ function Stats({ variant }: { variant: Variant }) {
   const r = useSyncExternalStore(store.subscribe, store.getSnapshot, store.getServerSnapshot);
   const rows: [string, string, string][] = [
     ["trials", "시도", `${r.trials}회`],
-    ["torn", "찢어진 커밋", `${r.torn}회`],
+    ["torn", "tearing이 생긴 커밋", `${r.torn}회`],
     ["commitTime", "커밋까지 시간 (중앙값)", r.trials ? `${median(r.commitTimes).toFixed(0)}ms` : "-"],
     ["longTask", "최장 Long Task (중앙값)", r.trials ? `${median(r.longTasks).toFixed(0)}ms` : "-"],
   ];
@@ -151,8 +151,8 @@ function Demo({ variant }: { variant: Variant }) {
 
   const task =
     variant === "bad"
-      ? "'1회 시도'를 눌러 보세요. 같은 화면의 칸 40개가 모두 같은 값을 보여야 하는데 그렇지 않습니다."
-      : "같은 '1회 시도'를 눌러 비교해 보세요. 이번에는 칸 40개가 모두 같은 값이어야 합니다.";
+      ? "'1회 시도'를 눌러 보세요. 같은 화면의 컴포넌트 40개가 모두 같은 값을 보여야 하는데 그렇지 않습니다."
+      : "같은 '1회 시도'를 눌러 비교해 보세요. 이번에는 컴포넌트 40개가 모두 같은 값이어야 합니다.";
 
   return (
     <LiveDemo
@@ -177,7 +177,7 @@ function Demo({ variant }: { variant: Variant }) {
           <Grid variant={variant} onCommit={handleCommit} />
         ) : (
           <p className="py-14 text-center text-sm text-neutral-600 dark:text-neutral-400">
-            {running ? "렌더 중..." : "시도를 누르면 칸 40개를 트랜지션으로 렌더합니다"}
+            {running ? "렌더 중..." : "시도를 누르면 컴포넌트 40개를 트랜지션으로 렌더합니다"}
           </p>
         )}
       </div>
@@ -187,7 +187,7 @@ function Demo({ variant }: { variant: Variant }) {
   );
 }
 
-/** 방금 시도의 결과 한 줄. 칸 색이 섞였는지를 글로 알려 준다. */
+/** 방금 시도의 결과 한 줄. 색이 섞였는지를 글로 알려 준다. */
 function TrialResult({ variant, lastDistinct }: { variant: Variant; lastDistinct: number | null }) {
   const store = resultsStores[variant];
   const r = useSyncExternalStore(store.subscribe, store.getSnapshot, store.getServerSnapshot);
@@ -198,15 +198,15 @@ function TrialResult({ variant, lastDistinct }: { variant: Variant; lastDistinct
     <DemoResult className="min-h-[5.5rem] max-sm:min-h-28">
       <span data-stat={`lastDistinct-${variant}`}>
         {lastDistinct === null ? (
-          <span className="text-neutral-600 dark:text-neutral-400">시도하면 방금 커밋된 칸들이 같은 값이었는지 여기에 나옵니다.</span>
+          <span className="text-neutral-600 dark:text-neutral-400">시도하면 방금 커밋된 컴포넌트들이 같은 값이었는지 여기에 나옵니다.</span>
         ) : lastDistinct > 1 ? (
           <>
-            <span className="font-semibold">찢어졌습니다.</span> 같은 화면에 서로 다른 값이
+            <span className="font-semibold">tearing이 생겼습니다.</span> 같은 화면에 서로 다른 값이
             <span className={`${num} ${bad}`}>{lastDistinct}</span>개 찍혔습니다.
           </>
         ) : (
           <>
-            <span className="font-semibold">찢어지지 않았습니다.</span> 40칸이 모두 같은 값입니다.
+            <span className="font-semibold">tearing이 생기지 않았습니다.</span> 컴포넌트 40개가 모두 같은 값입니다.
           </>
         )}
       </span>
@@ -214,7 +214,7 @@ function TrialResult({ variant, lastDistinct }: { variant: Variant; lastDistinct
         <>
           {" "}
           <span className="whitespace-nowrap">
-            {r.trials}회 중 찢어진 커밋
+            {r.trials}회 중 tearing이 생긴 커밋
             <span className={`${num} ${r.torn > 0 ? bad : good}`}>{r.torn}</span>회
           </span>
         </>

@@ -1,11 +1,11 @@
 // useSyncExternalStore가 외부 스토어와 주고받는 흐름을 보여 주는 정적 도식
 
 const RENDER_STEPS = [
-  { title: "렌더", detail: "getSnapshot()을 호출해 현재 값을 읽는다" },
-  { title: "커밋 후", detail: "subscribe(callback)로 변경 알림을 등록한다" },
-  { title: "스토어 변경", detail: "스토어가 등록된 callback을 호출한다" },
-  { title: "비교", detail: "getSnapshot()을 다시 불러 Object.is로 이전 값과 비교한다" },
-  { title: "다시 렌더", detail: "값이 달라졌을 때만, 동기 우선순위로 다시 렌더한다" },
+  { title: "렌더", detail: "getSnapshot()을 호출해 현재 값을 읽음" },
+  { title: "커밋 후", detail: "subscribe(callback)로 변경 알림을 등록함" },
+  { title: "스토어 변경", detail: "스토어가 등록된 callback을 호출함" },
+  { title: "비교", detail: "getSnapshot()을 다시 불러 Object.is로 이전 값과 비교함" },
+  { title: "다시 렌더", detail: "값이 달라졌을 때만, 동기 우선순위로 다시 렌더함" },
 ];
 
 export function StoreFlowDiagram() {
@@ -32,7 +32,7 @@ export function StoreFlowDiagram() {
             const value = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot)
           </p>
           <p className="mt-2 text-[11px] text-neutral-500">
-            서버 렌더와 하이드레이션에서는 getServerSnapshot의 값을 쓴다.
+            서버 렌더와 하이드레이션에서는 getServerSnapshot의 값을 씁니다.
           </p>
         </div>
       </div>
@@ -54,9 +54,9 @@ export function StoreFlowDiagram() {
         ))}
       </ol>
       <figcaption className="text-xs text-neutral-500">
-        4번의 비교가 이 훅의 핵심 계약이다. 값이 같으면 렌더하지 않으므로, getSnapshot은 스토어가 바뀌지 않는 한 같은
-        값(같은 참조)을 돌려줘야 한다. 동시성 렌더 도중 값이 바뀐 것을 발견하면 React는 그 렌더를 버리고 동기적으로 다시
-        렌더해, 한 화면에 서로 다른 값이 섞여 커밋되지 않게 한다.
+        4번의 비교가 이 훅의 핵심입니다. 값이 같으면 렌더하지 않으므로, getSnapshot은 스토어가 바뀌지 않는 한 같은
+        값(같은 참조)을 돌려줘야 합니다. 동시성 렌더 도중 값이 바뀐 것을 발견하면 React는 그 렌더를 버리고 동기적으로 다시
+        렌더합니다. 그래서 한 화면에 서로 다른 값이 섞여 커밋되지 않습니다.
       </figcaption>
     </figure>
   );

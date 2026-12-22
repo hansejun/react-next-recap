@@ -30,8 +30,8 @@ export function SyncDiagram() {
             </p>
           </Box>
           <Box title="위젯 B: 구독자 목록의 콜백" tone="emerald">
-            <p>getSnapshot 비교 → 다르면 리렌더</p>
-            <p>같은 탭은 storage 이벤트가 오지 않아 이 경로뿐이다</p>
+            <p>getSnapshot 비교 → 다르면 다시 렌더</p>
+            <p>같은 탭에는 storage 이벤트가 오지 않아 이 경로뿐임</p>
           </Box>
         </div>
         <div className="flex items-center justify-center text-xs text-neutral-500 md:flex-col">
@@ -41,16 +41,16 @@ export function SyncDiagram() {
         <div className="space-y-2">
           <p className="text-xs font-semibold text-neutral-500">탭 2 (같은 출처의 다른 탭)</p>
           <Box title="window의 storage 이벤트" tone="sky">
-            <p>subscribe에서 등록한 콜백이 호출된다</p>
+            <p>subscribe에서 등록한 콜백이 호출됨</p>
           </Box>
           <Box title="위젯 A, 위젯 B" tone="emerald">
-            <p>getSnapshot 비교 → 다르면 리렌더</p>
+            <p>getSnapshot 비교 → 다르면 다시 렌더</p>
           </Box>
         </div>
       </div>
       <figcaption className="text-xs text-neutral-500">
-        두 경로 모두 콜백은 &quot;바뀌었을지 모른다&quot;만 알린다. 실제로 바뀌었는지는 React가 getSnapshot의 결과를 이전
-        값과 비교해 판단한다.
+        두 경로 모두 콜백은 &quot;바뀌었을지도 모른다&quot;는 사실만 알립니다. 실제로 바뀌었는지는 React가 getSnapshot의 결과를 이전
+        값과 비교해 판단합니다.
       </figcaption>
     </figure>
   );
