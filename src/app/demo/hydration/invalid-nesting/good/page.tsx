@@ -7,7 +7,7 @@ export default function InvalidNestingGoodPage() {
   return (
     <div className="space-y-3">
       <div data-probe="article" className="text-xs text-neutral-500">
-        <p>오늘의 추천 상품 (이 영역은 중첩과 무관한 정적 글이다)</p>
+        <p>오늘의 추천 상품 (이 영역은 중첩과 무관한 정적 글입니다)</p>
       </div>
       <section data-probe="card" className="relative rounded border border-neutral-300 bg-neutral-50 p-3">
         <h2 className="font-semibold">

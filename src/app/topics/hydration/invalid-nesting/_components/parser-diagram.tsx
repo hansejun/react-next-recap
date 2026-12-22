@@ -52,8 +52,8 @@ a.seller      (a 밖으로, 남은 </a>는 무시)`}
         </Tree>
       </div>
       <figcaption className="text-xs text-neutral-500">
-        파서는 오류를 내지 않고 규칙대로 구조를 고친다. 1번과 3번이 달라서 React는 하이드레이션에서 이 DOM을 그대로
-        쓸 수 없다.
+        파서는 오류를 내지 않고 규칙대로 구조를 고칩니다. 1번과 3번이 달라서 React는 하이드레이션에서 이 DOM을 그대로
+        쓸 수 없습니다.
       </figcaption>
     </figure>
   );

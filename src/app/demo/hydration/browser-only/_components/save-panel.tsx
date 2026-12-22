@@ -16,7 +16,7 @@ export function SavePanel() {
         className={btn}
         onClick={() => {
           localStorage.setItem("demo-theme", "dark");
-          setMessage("저장했다. 다시 불러오면 저장된 값이 적용된다.");
+          setMessage("저장했습니다. 다시 불러오면 저장된 값이 적용됩니다.");
         }}
       >
         다크 테마 저장
@@ -26,7 +26,7 @@ export function SavePanel() {
         className={btn}
         onClick={() => {
           localStorage.removeItem("demo-theme");
-          setMessage("저장을 지웠다.");
+          setMessage("저장을 지웠습니다.");
         }}
       >
         저장 지우기

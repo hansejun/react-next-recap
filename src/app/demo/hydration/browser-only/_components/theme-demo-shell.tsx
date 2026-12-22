@@ -13,7 +13,7 @@ export function ThemeDemoShell({ card, after }: { card: ReactNode; after?: React
       <FlashProbe />
       <div data-probe="article">
         <h1 className="font-semibold">상품 상세</h1>
-        <p className="text-xs text-neutral-500">테마와 상관없는 정적 영역이다.</p>
+        <p className="text-xs text-neutral-500">테마와 상관없는 정적 영역입니다.</p>
       </div>
       <div data-probe="theme">{card}</div>
       {/* 인라인 스크립트는 카드 요소가 파싱된 뒤에 있어야 한다 */}

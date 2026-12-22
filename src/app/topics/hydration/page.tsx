@@ -11,27 +11,27 @@ const WHEN: { situation: string; hydrate: string; note: string }[] = [
   {
     situation: "주소창 입력, 새로고침, 외부 링크로 첫 방문",
     hydrate: "일어난다",
-    note: "서버 HTML을 받아 그린 뒤 JS가 그 HTML을 하이드레이션한다.",
+    note: "서버 HTML을 받아 화면에 그린 뒤, JS가 그 HTML을 하이드레이션합니다.",
   },
   {
     situation: "스트리밍으로 늦게 도착한 Suspense 경계",
     hydrate: "경계마다 따로",
-    note: "도착한 경계부터 하이드레이션한다. 사용자가 누른 경계를 먼저 처리한다(선택적 하이드레이션, 06.2).",
+    note: "도착한 경계부터 하이드레이션합니다. 사용자가 누른 경계는 먼저 하이드레이션합니다(선택적 하이드레이션, 06.2).",
   },
   {
     situation: "<Link>나 router.push로 페이지 이동",
     hydrate: "일어나지 않는다",
-    note: "서버 HTML이 아니라 RSC 페이로드를 받아 클라이언트에서 렌더한다. 서버 HTML이 없으니 불일치도 없다.",
+    note: "서버 HTML이 아니라 RSC 페이로드를 받아 클라이언트에서 렌더합니다. 서버 HTML이 없으므로 불일치도 없습니다.",
   },
   {
     situation: "클릭 후 처음 렌더되는 컴포넌트, ssr: false, use(browser())",
     hydrate: "일어나지 않는다",
-    note: "서버 HTML에 그 컴포넌트가 없다(또는 fallback만 있다). 브라우저에서 처음부터 그린다.",
+    note: "서버 HTML에 그 컴포넌트가 없거나 fallback만 있습니다. 브라우저에서 처음부터 그립니다.",
   },
   {
     situation: "하이드레이션이 끝난 뒤의 state 변경",
     hydrate: "일어나지 않는다",
-    note: "이미 React가 DOM을 소유한다. 일반적인 재렌더다.",
+    note: "이미 React가 DOM을 관리하고 있어서, 일반적인 리렌더로 처리됩니다.",
   },
 ];
 
@@ -83,28 +83,32 @@ export default function HydrationOverviewPage() {
     <article className="space-y-12">
       <PostHeader
         eyebrow="React · Hydration"
-        title="Hydration: 서버 HTML에 생명을 불어넣기"
-        summary="서버가 그린 HTML은 보이기만 할 뿐 클릭에 반응하지 않는다. 하이드레이션은 브라우저에서 컴포넌트를 한 번 더 렌더해 그 결과를 이미 있는 DOM과 짝짓고 이벤트를 연결하는 과정이다. 짝짓기의 전제는 '서버와 브라우저의 첫 렌더가 같다'는 것이고, 이 전제가 깨지는 원인을 하나씩 살펴본다."
+        title="Hydration: 서버 HTML을 브라우저에서 이어받기"
+        summary="서버가 만든 HTML은 화면에 보이지만 클릭에는 반응하지 않습니다. 하이드레이션은 브라우저에서 컴포넌트를 한 번 더 렌더하고, 그 결과를 이미 있는 DOM에 대응시켜 이벤트를 연결하는 과정입니다. 이 과정은 서버와 브라우저의 첫 렌더 결과가 같다는 전제에서 동작합니다. 그 전제가 깨지는 원인은 다섯 가지입니다."
       />
 
       <Section title="왜 필요한가">
         <p>
-          클라이언트 렌더링(CSR)만 쓰면 JS가 내려와 실행될 때까지 화면이 비어 있다. 서버에서 HTML을 미리 그려 보내면
-          내용은 빨리 보이지만, 그 HTML에는 <code>onClick</code> 같은 이벤트 핸들러도, state도 없다. 서버가 보낸 것은
-          문자열이기 때문이다.
+          서버 HTML을 보내면 JS가 도착하기 전에도 내용이 보이지만, 클릭에는 반응하지 않습니다. 서버가 보낸 것은 문자열
+          HTML이라서 <code>onClick</code> 같은 이벤트 핸들러도, state도 없기 때문입니다. 반대로 클라이언트 렌더링(CSR)만
+          쓰면 JS를 내려받아 실행할 때까지 화면이 비어 있습니다.
         </p>
         <p>
-          두 장점을 합치려면 브라우저가 서버 HTML을 버리지 않고 &quot;이어받아야&quot; 한다. 처음부터 다시 그리면 화면이
-          한 번 깜빡이고, 그동안 사용자가 입력한 값이나 스크롤 위치가 사라진다. 그래서 React는{" "}
-          <Term description="react-dom/client의 API. createRoot와 달리 컨테이너 안의 기존 HTML을 지우지 않고, 렌더 결과를 그 HTML과 짝지어 재사용한다. Next.js는 첫 로드 때 이 API로 앱을 시작한다.">
+          두 방식의 장점을 합치려면 브라우저가 서버 HTML을 버리지 않고 그대로 이어받아야 합니다. 처음부터 다시 그리면
+          화면이 한 번 깜빡이고, 그동안 사용자가 입력한 값과 스크롤 위치가 사라지기 때문입니다. 그래서 React는{" "}
+          <Term description="react-dom/client의 API. createRoot와 달리 컨테이너 안의 기존 HTML을 지우지 않고, 렌더 결과를 그 HTML과 대응시켜 재사용합니다. Next.js는 첫 로드 때 이 API로 앱을 시작합니다.">
             hydrateRoot
           </Term>
-          로 앱을 시작해 기존 DOM을 그대로 재사용한다.
+          로 앱을 시작해 기존 DOM을 재사용합니다.
         </p>
       </Section>
 
-      <Section title="한눈에 보기: 첫 로드에서 하이드레이션까지">
+      <Section title="첫 로드에서 하이드레이션까지의 흐름">
+        <p>
+          아래 도식은 서버 HTML이 도착한 뒤 하이드레이션이 끝날 때까지 브라우저에서 일어나는 일을 순서대로 보여 줍니다.
+        </p>
         <HydrationTimeline />
+        <p>아래 코드는 createRoot와 hydrateRoot의 차이, 그리고 hydrateRoot가 실행되는 순서입니다.</p>
         <CodeBlock title="React가 하는 일 (개념 코드)">{`
 // createRoot: 컨테이너를 비우고 새로 그린다
 createRoot(container).render(<App />);
@@ -112,16 +116,17 @@ createRoot(container).render(<App />);
 // hydrateRoot: 이미 있는 HTML을 재사용한다
 hydrateRoot(document, <App />); // [!code highlight]
 // 1. <App />을 브라우저에서 렌더한다 (서버와 같은 코드, 같은 props)
-// 2. 결과 트리를 순서대로 걸으며 기존 DOM 노드와 짝짓는다
-// 3. 짝이 맞으면 그 노드에 이벤트 핸들러와 ref를 연결한다
+// 2. 결과 트리를 순서대로 걸으며 기존 DOM 노드와 대응시킨다
+// 3. 서로 맞으면 그 노드에 이벤트 핸들러와 ref를 연결한다
 // 4. 이후 useEffect가 실행된다 (서버에서는 실행되지 않았던 코드)
 `}</CodeBlock>
       </Section>
 
       <Section title="언제 일어나는가">
         <p>
-          하이드레이션은 <strong>서버 HTML이 있는 첫 문서 로드</strong>에서만 일어난다. Next.js App Router에서 이동은
-          대부분 클라이언트 렌더라서, 같은 컴포넌트라도 새로고침했을 때만 하이드레이션 문제가 드러나는 경우가 많다.
+          하이드레이션은 <strong>서버 HTML이 있는 첫 문서 로드</strong>에서만 일어납니다. Next.js App Router의 페이지
+          이동은 대부분 클라이언트 렌더입니다. 그래서 같은 컴포넌트도 새로고침했을 때만 하이드레이션 문제가 드러나는
+          경우가 많습니다.
         </p>
         <div className="overflow-x-auto">
           <table className="w-full text-left text-sm">
@@ -143,34 +148,39 @@ hydrateRoot(document, <App />); // [!code highlight]
             </tbody>
           </table>
         </div>
-        <Callout title="Server Component도 하이드레이션 비교 대상이다">
-          Server Component에는 하이드레이션할 코드가 없지만, 그 결과(RSC 페이로드)는 React 트리의 일부로 브라우저에
-          전달된다. React는 클라이언트 컴포넌트뿐 아니라 서버 컴포넌트가 만든 요소도 DOM과 비교한다. 그래서 인라인
-          스크립트로 서버 컴포넌트가 그린 텍스트를 바꿔도 불일치가 된다(09.1).
+        <Callout title="서버 컴포넌트가 만든 요소도 DOM과 비교합니다">
+          서버 컴포넌트에는 하이드레이션할 코드가 없지만, 그 결과(RSC 페이로드)는 React 트리의 일부로 브라우저에
+          전달됩니다. React는 클라이언트 컴포넌트뿐 아니라 서버 컴포넌트가 만든 요소도 DOM과 비교합니다. 그래서
+          인라인 스크립트로 서버 컴포넌트가 그린 텍스트를 바꿔도 불일치가 납니다(09.1).
         </Callout>
       </Section>
 
-      <Section title="불일치(Hydration Mismatch)가 나면">
+      <Section title="Hydration Mismatch가 나면">
+        <p>
+          Hydration Mismatch(불일치)는 서버 HTML과 브라우저의 첫 렌더 결과가 달라서 React가 둘을 대응시키지 못하는
+          상태입니다. 아래 도식은 불일치가 났을 때의 처리 순서입니다.
+        </p>
         <MismatchFlow />
         <p>
-          짝짓기 도중 텍스트나 요소 구조가 다르면 React는 그 자리를 고치지 않는다. 어디까지가 잘못됐는지 알 수
-          없으므로, 가장 가까운{" "}
-          <Term description="하이드레이션에서는 '한 번에 포기하고 다시 그릴 단위'로도 쓰인다. 경계 안에서 불일치가 나면 그 경계의 서버 HTML만 버린다.">
+          텍스트나 요소 구조가 다르면 React는 그 자리만 고치지 않습니다. 어디까지가 잘못됐는지 알 수 없기 때문입니다.
+          그래서 가장 가까운{" "}
+          <Term description="하이드레이션에서는 불일치가 났을 때 서버 HTML을 버리고 다시 그리는 단위이기도 합니다. 경계 안에서 불일치가 나면 그 경계의 서버 HTML만 버립니다.">
             Suspense 경계
           </Term>
-          의 서버 HTML을 통째로 버리고 클라이언트 렌더로 바꾼다. 경계가 없으면 페이지 전체다. 화면은 대체로 같아
-          보이지만, 그 사이 사용자가 입력한 값, 포커스, 스크롤, 인라인 스크립트로 고친 내용이 사라진다(09.6에서 측정한다).
+          의 서버 HTML을 통째로 버리고 클라이언트 렌더로 바꿉니다. 경계가 없으면 페이지 전체를 바꿉니다. 화면은 대체로
+          그대로지만, 사용자가 입력한 값, 포커스, 스크롤, 인라인 스크립트로 고친 내용이 사라집니다(09.6에서
+          측정합니다).
         </p>
         <p>
-          프로덕션에서는 오류 메시지가 <code>Minified React error #418</code>처럼 번호로만 나온다. 개발 모드에서는 서버
-          값과 클라이언트 값의 차이(diff)가 함께 표시되므로 원인을 찾을 때는 개발 모드로 재현하는 것이 빠르다.
+          프로덕션에서는 오류 메시지가 <code>Minified React error #418</code>처럼 번호로만 나옵니다. 개발 모드에서는 서버
+          값과 클라이언트 값의 차이(diff)가 함께 표시됩니다. 원인을 찾을 때는 개발 모드로 재현하는 편이 빠릅니다.
         </p>
       </Section>
 
       <Section title="불일치의 원인">
         <p>
-          원인은 모두 &quot;서버와 브라우저가 같은 코드로 다른 결과를 낸다&quot;로 요약된다. 환경이 다르거나(시간대, 전역
-          객체), 렌더가 순수하지 않거나(난수, 카운터), 서버가 보낸 HTML이 도중에 바뀐다(파서, 확장 프로그램).
+          원인은 모두 같습니다. 서버와 브라우저가 같은 코드로 다른 결과를 냅니다. 환경이 다르거나(시간대, 전역 객체), 렌더가
+          순수하지 않거나(난수, 카운터), 서버가 보낸 HTML이 도중에 바뀝니다(파서, 확장 프로그램).
         </p>
         <div className="overflow-x-auto">
           <table className="w-full text-left text-sm">
@@ -199,26 +209,29 @@ hydrateRoot(document, <App />); // [!code highlight]
       </Section>
 
       <Section title="주의할 점">
-        <Callout title="useEffect로 옮기는 것은 해결이 아니라 회피다">
-          불일치가 나는 값을 useEffect에서 setState하면 오류는 사라진다. 대신 서버 값으로 한 번 그렸다가 바뀌는
-          깜빡임과 렌더 한 번이 추가된다. 첫 화면부터 맞아야 하는 값은 서버에서 정하거나 인라인 스크립트로 먼저 맞추고,
-          늦게 보여도 되는 값은 <code>use(browser())</code>와 Suspense fallback으로 분리한다(09.1, 09.2).
+        <Callout title="useEffect로 옮기면 오류만 사라집니다">
+          불일치가 나는 값을 useEffect에서 setState하면 오류는 사라집니다. 대신 서버 값으로 한 번 그렸다가 값이 바뀌는
+          깜빡임이 생기고, 렌더도 한 번 더 일어납니다. 첫 화면부터 맞아야 하는 값은 서버에서 정하거나 인라인
+          스크립트로 먼저 맞춥니다. 늦게 보여도 되는 값은 <code>use(browser())</code>와 Suspense fallback으로
+          분리합니다(09.1, 09.2).
         </Callout>
-        <Callout title="suppressHydrationWarning은 고치지 않는다">
-          이 속성은 그 요소 한 단계의 텍스트·속성 차이에 대한 경고를 끄고, React가 서버 값을 그대로 둔다. 자식 요소에는
-          적용되지 않는다. 인라인 스크립트로 일부러 값을 바꾸는 경우처럼 &quot;다른 것이 의도된&quot; 자리에만 쓴다.
+        <Callout title="suppressHydrationWarning은 경고만 끕니다">
+          이 속성은 그 요소 한 단계의 텍스트·속성 차이 경고를 끄고, React는 서버 값을 그대로 둡니다. 자식
+          요소에는 적용되지 않습니다. 인라인 스크립트로 일부러 값을 바꾸는 경우처럼 서버와 브라우저의 값이 다른 것이
+          의도된 자리에만 씁니다.
         </Callout>
-        <Callout title="로컬에서는 안 보이는 불일치가 많다">
-          개발 기기에서는 서버와 브라우저의 시간대·로케일이 같고, 확장 프로그램 구성도 사용자와 다르다. 서버를{" "}
-          <code>TZ=UTC</code>로 실행하고, 확장이 없는 시크릿 창으로도 확인한다. 이 주제의 측정도 서버 <code>TZ=UTC</code>,
-          브라우저 <code>ko-KR</code>·<code>Asia/Seoul</code>로 했다.
+        <Callout title="개발 환경에서는 불일치가 드러나지 않는 경우가 많습니다">
+          개발 기기에서는 서버와 브라우저의 시간대·로케일이 같고, 확장 프로그램 구성도 사용자와 다릅니다. 서버를{" "}
+          <code>TZ=UTC</code>로 실행하고, 확장 프로그램이 없는 시크릿 창에서도 확인하세요. 이 주제의 측정도 서버{" "}
+          <code>TZ=UTC</code>, 브라우저 <code>ko-KR</code>·<code>Asia/Seoul</code>로 했습니다.
         </Callout>
       </Section>
 
       <Section title="실습">
         <p>
-          원인 다섯 가지를 하나씩 재현하고, 마지막 글에서 불일치가 사용자에게 주는 비용과 피해 범위를 줄이는 방법을
-          측정한다. 데모는 각각 독립된 페이지를 iframe으로 띄워, 한 데모의 불일치가 글 전체에 영향을 주지 않게 했다.
+          원인 다섯 가지를 글 하나에 하나씩 재현합니다. 마지막 글에서는 불일치가 사용자에게 주는 비용을 측정하고, 영향
+          범위를 줄이는 방법을 비교합니다. 데모는 각각 독립된 페이지를 iframe으로 띄워서, 한 데모의 불일치가 글 전체에
+          영향을 주지 않게 했습니다.
         </p>
         <ol className="space-y-2">
           {PAGES.map((page) => (

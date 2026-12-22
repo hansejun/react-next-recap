@@ -20,7 +20,7 @@ export function ProfileCard({ translateNo = false }: { translateNo?: boolean }) 
 export function ArticleBlurb({ translateNo = false }: { translateNo?: boolean }) {
   return (
     <section data-probe="article" translate={translateNo ? "no" : undefined} className="mt-3 rounded-md border border-neutral-200 p-3">
-      <p className="text-neutral-600">이 영역은 외부 코드와 상관없는 정적 글이다.</p>
+      <p className="text-neutral-600">이 영역은 외부 코드와 상관없는 정적 글입니다.</p>
     </section>
   );
 }

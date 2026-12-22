@@ -2,19 +2,19 @@
 const rows = [
   {
     title: "하이드레이션 전에 바꿈",
-    result: "React가 예상한 DOM과 달라져 불일치. 서버 HTML을 버리고 다시 그리며 외부 요소도 함께 사라진다.",
+    result: "React가 예상한 DOM과 달라져 불일치가 납니다. 서버 HTML을 버리고 다시 그리므로 외부 요소도 함께 사라집니다.",
     tone: "rose",
     steps: ["서버 HTML 도착", "외부 코드가 DOM 수정", "React 하이드레이션 (불일치)"],
   },
   {
     title: "하이드레이션 후에 바꿈",
-    result: "오류는 없다. 그러나 React가 가진 노드와 실제 DOM이 어긋나 화면이 갱신되지 않거나 removeChild 오류가 난다.",
+    result: "오류는 없습니다. 그러나 React가 가진 노드와 실제 DOM이 달라서 화면이 갱신되지 않거나 removeChild 오류가 납니다.",
     tone: "amber",
     steps: ["서버 HTML 도착", "React 하이드레이션", "외부 코드가 DOM 수정"],
   },
   {
-    title: "React가 모르는 빈 자리에 하이드레이션 후 붙임",
-    result: "React는 그 자리의 자식을 그리지 않으므로 충돌이 없다. 외부 요소가 그대로 남는다.",
+    title: "React가 그리지 않는 빈 자리에 하이드레이션 후 붙임",
+    result: "React는 그 자리의 자식을 그리지 않으므로 충돌이 없습니다. 외부 요소가 그대로 남습니다.",
     tone: "emerald",
     steps: ["서버 HTML 도착", "React 하이드레이션", "외부 코드가 빈 슬롯에 삽입"],
   },
@@ -45,7 +45,7 @@ export function ExternalDomTimeline() {
         </div>
       ))}
       <figcaption className="text-xs text-neutral-500">
-        같은 외부 코드라도 실행 시점과 위치에 따라 결과가 달라진다.
+        같은 외부 코드라도 실행 시점과 위치에 따라 결과가 달라집니다.
       </figcaption>
     </figure>
   );

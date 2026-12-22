@@ -175,7 +175,7 @@ export function DemoFrame({
         ))}
       </div>
       <p className="text-xs text-neutral-600 dark:text-neutral-400">
-        실제 페이지를 iframe으로 띄운 것이다. 결과는 지금 이 브라우저에서 하이드레이션한 값이다.
+        iframe에 실제 데모 페이지를 띄웠습니다. 결과는 지금 이 브라우저에서 하이드레이션한 값입니다.
       </p>
     </LiveDemo>
   );

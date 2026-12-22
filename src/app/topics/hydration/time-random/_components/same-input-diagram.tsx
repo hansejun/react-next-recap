@@ -28,7 +28,7 @@ export function SameInputDiagram() {
         <Box tone="rose" title="브라우저 (Asia/Seoul, ko-KR)" lines={["2026. 6. 16. 오전 3:00"]} />
       </div>
       <figcaption className="text-center text-xs text-neutral-500">
-        시각은 같지만 시간대가 9시간 달라 날짜까지 바뀐다. 로컬 개발에서는 서버와 브라우저가 같은 기기라 이 차이가 드러나지 않는다.
+        시각은 같지만 시간대가 9시간 달라서 날짜까지 바뀝니다. 개발 서버에서는 서버와 브라우저가 같은 기기라 이 차이가 드러나지 않습니다.
       </figcaption>
     </figure>
   );
