@@ -64,18 +64,18 @@ const VERDICT_TONE: Record<Verdict, keyof typeof DEMO_TONE> = { confirmed: "good
 
 function verify(claim: Claim, root: Element, violations: AxeFinding[]): Checked {
   const elements = Array.from(root.querySelectorAll(claim.selector));
-  if (elements.length === 0) return { verdict: "unfounded", note: `가리킨 요소(${claim.selector})가 컴포넌트에 없다` };
+  if (elements.length === 0) return { verdict: "unfounded", note: `가리킨 요소(${claim.selector})가 컴포넌트에 없음` };
   const { evidence } = claim;
   if (evidence.kind === "manual") return { verdict: "manual", note: evidence.reason };
   if (evidence.kind === "axe") {
     const hit = violations.some((v) => v.id === evidence.rule);
     return hit
-      ? { verdict: "confirmed", note: `axe가 같은 위반(${evidence.rule})을 냈다` }
-      : { verdict: "unfounded", note: `axe의 ${evidence.rule} 규칙은 통과했다` };
+      ? { verdict: "confirmed", note: `axe가 같은 위반(${evidence.rule})을 냄` }
+      : { verdict: "unfounded", note: `axe의 ${evidence.rule} 규칙은 통과` };
   }
   return elements.some(evidence.check)
-    ? { verdict: "confirmed", note: `접근성 트리 확인: ${evidence.describe} → 그렇다` }
-    : { verdict: "unfounded", note: `접근성 트리 확인: ${evidence.describe} → 아니다` };
+    ? { verdict: "confirmed", note: `접근성 트리 확인: ${evidence.describe} → 예` }
+    : { verdict: "unfounded", note: `접근성 트리 확인: ${evidence.describe} → 아니오` };
 }
 
 const IDLE_REVIEW: Outcome = {
@@ -113,7 +113,7 @@ export function AiReviewDemo({ mode }: { mode: "review" | "verify" }) {
     setOutcome({
       tone: "bad",
       label: "결과",
-      text: `지적 ${CLAIMS.length}개 중 근거 확인 ${count("confirmed")}개, 근거 없음 ${count("unfounded")}개, 사람 확인 ${count("manual")}개. AI가 놓친 위반 ${notClaimed.length}개.`,
+      text: `지적 ${CLAIMS.length}개 중 근거 확인 ${count("confirmed")}개, 근거 없음 ${count("unfounded")}개, 사람 확인 ${count("manual")}개입니다. AI가 놓친 위반은 ${notClaimed.length}개입니다.`,
     });
   };
 
@@ -188,7 +188,7 @@ export function AiReviewDemo({ mode }: { mode: "review" | "verify" }) {
             <div className="rounded-md border border-dashed border-neutral-300 px-3 py-2 text-sm dark:border-neutral-700" data-stat="missed">
               <p className="text-xs font-medium text-neutral-500">AI가 놓친 위반 (axe가 찾았지만 리뷰에 없음)</p>
               {results === null ? (
-                <p className="text-xs text-neutral-500">검증한 뒤에 나온다</p>
+                <p className="text-xs text-neutral-500">검증한 뒤에 나옵니다</p>
               ) : missed.length === 0 ? (
                 <p className="text-xs text-neutral-500">없음</p>
               ) : (

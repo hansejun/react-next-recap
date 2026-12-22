@@ -72,7 +72,7 @@ export function TabsDemo({ variant }: { variant: Variant }) {
 
   const onPanelLinkFocus = () => {
     if (variant === "aria") {
-      setOutcome({ tone: "good", label: "통과", text: "탭 목록에서 Tab 한 번으로 패널 안으로 들어왔습니다. 탭 목록은 Tab 정지점 하나로 묶여 있습니다." });
+      setOutcome({ tone: "good", label: "통과", text: "탭 목록에서 Tab 한 번으로 패널 안으로 들어왔습니다. 탭 목록은 Tab stop 하나로 묶여 있습니다." });
     } else {
       setOutcome({
         tone: "bad",
@@ -142,7 +142,7 @@ export function TabsDemo({ variant }: { variant: Variant }) {
                       id={tabId(i)}
                       aria-selected={selected === i}
                       aria-controls={panelId(i)}
-                      // 선택된 탭만 Tab 정지점이다. 나머지는 방향키로만 간다
+                      // 선택된 탭만 Tab stop이다. 나머지는 방향키로만 간다
                       tabIndex={selected === i ? 0 : -1}
                       onClick={() => setSelected(i)}
                       onKeyDown={(e) => onTabKeyDown(e, i)}
@@ -172,7 +172,7 @@ export function TabsDemo({ variant }: { variant: Variant }) {
               </div>
             )}
           </div>
-          <FocusAnnouncer target={areaRef} idleText="탭이나 링크에 포커스가 가면 읽는 문장이 여기에 나온다" />
+          <FocusAnnouncer target={areaRef} idleText="탭이나 링크에 포커스가 가면 읽는 문장이 여기에 나옵니다" />
         </div>
         <AccessibilityTreeView target={areaRef} />
       </div>

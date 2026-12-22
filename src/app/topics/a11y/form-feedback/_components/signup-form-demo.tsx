@@ -203,7 +203,7 @@ export function SignupFormDemo({ variant }: { variant: Variant }) {
             스크린 리더가 읽었을 문장 (최근 5개)
           </p>
           <ol className="min-h-36 space-y-1 px-3 py-2 font-mono text-xs leading-5 text-neutral-700 dark:text-neutral-300">
-            {log.length === 0 && <li className="text-neutral-500">아직 읽은 것이 없다</li>}
+            {log.length === 0 && <li className="text-neutral-500">아직 읽은 문장 없음</li>}
             {log.map((line, index) => (
               <li key={index}>{line}</li>
             ))}

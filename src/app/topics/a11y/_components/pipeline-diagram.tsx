@@ -4,7 +4,7 @@ const STAGES = [
   {
     title: "마크업",
     lines: ['<button aria-expanded="false">', "  메뉴", "</button>"],
-    note: "개발자가 쓰는 것",
+    note: "개발자가 작성",
   },
   {
     title: "DOM",
@@ -14,18 +14,18 @@ const STAGES = [
   {
     title: "접근성 트리",
     lines: ["role: button", 'name: "메뉴"', "expanded: false", "focusable: true"],
-    note: "DOM에서 역할·이름·상태만 뽑은 트리",
+    note: "DOM에서 역할·이름·상태만 추출",
     highlight: true,
   },
   {
     title: "보조 기술",
     lines: ["스크린 리더, 음성 제어,", "스위치 입력, 점자 단말기"],
-    note: "OS 접근성 API로 트리를 읽는다",
+    note: "OS 접근성 API로 트리를 읽음",
   },
   {
     title: "사용자",
-    lines: ["“메뉴, 버튼, 접힘”", "Enter·Space로 누른다"],
-    note: "화면을 보지 않고 듣고 조작한다",
+    lines: ["“메뉴, 버튼, 접힘”", "Enter·Space로 누름"],
+    note: "화면 없이 듣고 조작",
   },
 ];
 
@@ -54,17 +54,17 @@ export function PipelineDiagram() {
       </ol>
       <div className="grid gap-2 text-[11px] leading-4 sm:grid-cols-2">
         <p className="rounded border border-neutral-300 px-2 py-1.5 dark:border-neutral-700">
-          <span className="font-semibold">눈으로 보는 사용자</span>: DOM → 스타일 → 레이아웃 → 페인트. CSS로 무엇이든
-          버튼처럼 <em>보이게</em> 만들 수 있다.
+          <span className="font-semibold">눈으로 보는 사용자</span>: DOM → 스타일 → 레이아웃 → 페인트. CSS로 어떤 요소든
+          버튼처럼 <em>보이게</em> 만들 수 있습니다.
         </p>
         <p className="rounded border border-amber-300 px-2 py-1.5 dark:border-amber-800">
-          <span className="font-semibold">보조 기술 사용자</span>: DOM → 접근성 트리. CSS는 이 길에 거의 영향을 주지 않는다.
-          <code>div</code>는 아무리 버튼처럼 꾸며도 트리에서는 이름 없는 <code>generic</code>이다.
+          <span className="font-semibold">보조 기술 사용자</span>: DOM → 접근성 트리. CSS는 이 길에 거의 영향을 주지 않습니다.
+          <code>div</code>는 아무리 버튼처럼 꾸며도 트리에서 이름 없는 <code>generic</code>입니다.
         </p>
       </div>
       <figcaption className="text-xs text-neutral-500">
-        같은 DOM이 두 갈래로 전달된다. 접근성 문제는 대부분 아래 갈래가 비어 있거나 틀린 것이다. 화면은 멀쩡하므로 눈으로
-        보는 개발자는 알아채기 어렵다.
+        같은 DOM이 화면과 접근성 트리 두 갈래로 전달됩니다. 접근성 문제는 대부분 아래 갈래(접근성 트리)의 정보가 비어
+        있거나 틀려서 생깁니다. 화면은 정상으로 보이므로 눈으로 확인하는 개발자는 알아채기 어렵습니다.
       </figcaption>
     </figure>
   );

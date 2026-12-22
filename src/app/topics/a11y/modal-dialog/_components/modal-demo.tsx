@@ -115,7 +115,7 @@ export function ModalDemo({ variant }: { variant: Variant }) {
       <label className="block text-sm">
         <span className="text-neutral-600 dark:text-neutral-400">주소</span>
         <input
-          data-label="주소 입력칸"
+          data-label="주소 입력 필드"
           defaultValue="서울시 중구 세종대로 110"
           className="mt-1 block w-full rounded-md border border-neutral-300 bg-transparent px-2 py-1.5 focus-visible:outline-2 focus-visible:outline-foreground dark:border-neutral-700"
         />
@@ -192,7 +192,7 @@ export function ModalDemo({ variant }: { variant: Variant }) {
           </li>
         ))}
       </ol>
-      <FocusAnnouncer target={rootRef} idleText="데모 안의 요소에 포커스가 가면 읽는 문장이 여기에 나온다" />
+      <FocusAnnouncer target={rootRef} idleText="데모 안의 요소에 포커스가 가면 읽는 문장이 여기에 나옵니다" />
       <ToneResult outcome={outcome} />
     </LiveDemo>
   );

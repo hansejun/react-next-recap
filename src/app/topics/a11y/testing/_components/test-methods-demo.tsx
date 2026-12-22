@@ -182,16 +182,16 @@ export function TestMethodsDemo() {
 
   const checks = report
     ? [
-        { name: 'getByTestId("add")', pass: report.testId, detail: report.testId ? "data-testid가 있다" : "요소가 없다" },
+        { name: 'getByTestId("add")', pass: report.testId, detail: report.testId ? "data-testid 있음" : "요소 없음" },
         {
           name: 'getByRole("button", { name: "담기" })',
           pass: report.byRole,
-          detail: report.byRole ? "역할이 button이고 이름이 “담기”인 요소가 있다" : "버튼 역할을 가진 “담기”가 없다",
+          detail: report.byRole ? "역할이 button이고 이름이 “담기”인 요소 있음" : "버튼 역할의 “담기” 없음",
         },
         {
           name: "toMatchAriaSnapshot(기준선)",
           pass: report.snapshot.same,
-          detail: report.snapshot.same ? "접근성 트리가 기준선과 같다" : "기준선과 다른 줄이 있다 (아래 빨간 줄)",
+          detail: report.snapshot.same ? "접근성 트리가 기준선과 같음" : "기준선과 다른 줄 있음 (아래 빨간 줄)",
         },
         {
           name: "axe-core 검사",
@@ -234,7 +234,7 @@ export function TestMethodsDemo() {
           </div>
           <div className="rounded-md border border-neutral-200 bg-neutral-50 dark:border-neutral-800 dark:bg-neutral-900">
             <p className="border-b border-neutral-200 px-3 py-2 text-xs font-medium text-neutral-500 dark:border-neutral-800">
-              ARIA 스냅샷 (빨간 줄은 기준선과 다르다)
+              ARIA 스냅샷 (빨간 줄은 기준선과 다른 줄)
             </p>
             <pre className="min-h-32 overflow-x-auto px-3 py-2 font-mono text-xs leading-5">
               {report
@@ -243,7 +243,7 @@ export function TestMethodsDemo() {
                       {line}
                     </div>
                   ))
-                : "테스트를 실행하면 여기에 나온다"}
+                : "테스트를 실행하면 여기에 나옵니다"}
             </pre>
           </div>
         </div>
@@ -296,8 +296,8 @@ export function TestMethodsDemo() {
 }
 
 const PLACEHOLDER = [
-  { name: 'getByTestId("add")', pass: false, detail: "data-testid로 찾는다" },
-  { name: 'getByRole("button", { name: "담기" })', pass: false, detail: "접근성 트리의 역할과 이름으로 찾는다" },
-  { name: "toMatchAriaSnapshot(기준선)", pass: false, detail: "접근성 트리 전체를 기준선과 비교한다" },
-  { name: "axe-core 검사", pass: false, detail: "규칙 100여 개로 위반을 찾는다" },
+  { name: 'getByTestId("add")', pass: false, detail: "data-testid로 찾음" },
+  { name: 'getByRole("button", { name: "담기" })', pass: false, detail: "접근성 트리의 역할과 이름으로 찾음" },
+  { name: "toMatchAriaSnapshot(기준선)", pass: false, detail: "접근성 트리 전체를 기준선과 비교" },
+  { name: "axe-core 검사", pass: false, detail: "규칙 100여 개로 위반을 찾음" },
 ];

@@ -157,7 +157,7 @@ export function ProductCardDemo({ variant }: { variant: Variant }) {
               카드 끝
             </button>
           </p>
-          <FocusAnnouncer target={cardRef} idleText="카드 안의 요소에 포커스가 가면 읽는 문장이 여기에 나온다" />
+          <FocusAnnouncer target={cardRef} idleText="카드 안의 요소에 포커스가 가면 읽는 문장이 여기에 나옵니다" />
         </div>
         <AccessibilityTreeView target={cardRef} />
       </div>
