@@ -39,7 +39,7 @@ export function PropagationDiagram() {
             </div>
           </Node>
           <p className="text-xs text-neutral-500">
-            에러가 루트까지 올라가고, React는 루트 전체를 언마운트한다. 화면이 통째로 빈다.
+            에러가 루트까지 올라가고, React는 루트 전체를 언마운트합니다. 화면이 통째로 비어 버립니다.
           </p>
         </div>
         <div className="space-y-2">
@@ -56,7 +56,7 @@ export function PropagationDiagram() {
             </div>
           </Node>
           <p className="text-xs text-neutral-500">
-            에러는 가장 가까운 바운더리에서 멈춘다. 그 안쪽만 폴백으로 바뀌고 바깥은 그대로다.
+            에러는 가장 가까운 바운더리에서 멈춥니다. 그 안쪽만 폴백 UI로 바뀌고 바깥은 그대로입니다.
           </p>
         </div>
       </div>

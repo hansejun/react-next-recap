@@ -133,7 +133,7 @@ function WidgetFallback({ error, resetErrorBoundary }: FallbackProps) {
 export function Dashboard({ withBoundary }: { withBoundary: boolean }) {
   const [broken, setBroken] = useState(false);
 
-  // 위젯 하나를 감싸는 경계. 미사용 버전에서는 아무것도 감싸지 않는다.
+  // 위젯 하나를 감싸는 바운더리. 미사용 버전에서는 아무것도 감싸지 않는다.
   const guard = (widget: ReactNode) =>
     withBoundary ? (
       <ErrorBoundary FallbackComponent={WidgetFallback} onError={reportError}>

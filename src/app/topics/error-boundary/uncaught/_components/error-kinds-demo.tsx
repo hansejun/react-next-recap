@@ -16,14 +16,14 @@ const KINDS: { kind: Kind; label: string }[] = [
 // 유형별 상태 표시: 색과 함께 글로도 구분한다
 const RESULT_VIEW: Record<Result, { tone: DemoTone; label: string }> = {
   idle: { tone: "neutral", label: "아직 실행 안 함" },
-  caught: { tone: "good", label: "잡힘 · 폴백 표시" },
+  caught: { tone: "good", label: "잡힘 · 폴백 UI 표시" },
   missed: { tone: "bad", label: "통과 · 화면 그대로" },
 };
 
 // 방금 조작의 결과 한 문장 (조작 전에는 무엇을 하면 되는지 알려 준다)
 const RESULT_SENTENCE: Record<Result, string> = {
   idle: "",
-  caught: "에러 바운더리가 잡아서 폴백이 떴습니다.",
+  caught: "에러 바운더리가 잡아서 폴백 UI가 떴습니다.",
   missed: "에러는 났지만 바운더리를 그냥 통과해 화면이 그대로입니다. 전역 이벤트로만 감지됩니다.",
 };
 
@@ -163,7 +163,7 @@ export function ErrorKindsDemo({ handled }: { handled: boolean }) {
   return (
     <LiveDemo
       title={handled ? "showBoundary와 트랜지션으로 넘긴 경우" : "에러를 그냥 던진 경우"}
-      task="세 버튼을 위에서부터 하나씩 눌러, 어느 에러를 에러 바운더리가 잡는지 보세요. 폴백이 뜨면 되돌리기를 누르고 다음 버튼을 누릅니다."
+      task="세 버튼을 위에서부터 하나씩 눌러, 어느 에러를 에러 바운더리가 잡는지 보세요. 폴백 UI가 뜨면 되돌리기를 누르고 다음 버튼을 누르세요."
       action={
         <DemoButton
           variant="quiet"

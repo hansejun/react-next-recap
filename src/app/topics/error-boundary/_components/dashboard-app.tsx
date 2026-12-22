@@ -80,7 +80,7 @@ function DashboardResult({ crashed, withBoundary }: { crashed: boolean; withBoun
   } else if (view.fallback) {
     tone = "good";
     badge = "위젯만 폴백";
-    text = `추천 글 자리만 폴백으로 바뀌었고, 프로필과 메모${view.memo > 0 ? `(${view.memo}자)` : ""}는 그대로입니다.`;
+    text = `추천 글 자리만 폴백 UI로 바뀌었고, 프로필과 메모${view.memo > 0 ? `(${view.memo}자)` : ""}는 그대로입니다.`;
   } else if (view.broken) {
     badge = "깨진 응답 켬";
     text = "이제 추천 글의 새로고침을 눌러 보세요.";
