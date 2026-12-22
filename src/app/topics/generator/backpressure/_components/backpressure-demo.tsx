@@ -10,8 +10,8 @@ export type BackpressureVariant = "push" | "pull";
 export const RUN_MS = 3_000;
 
 const VARIANT_TITLE: Record<BackpressureVariant, string> = {
-  push: "push: setInterval이 배열 대기열에 밀어 넣는다",
-  pull: "pull: for await (const e of logEvents())가 요청할 때만 만든다",
+  push: "push: setInterval이 배열 대기열에 이벤트를 밀어 넣는 방식",
+  pull: "pull: for await (const e of logEvents())가 요청할 때만 이벤트를 만드는 방식",
 };
 
 // 대기열 막대의 끝. push가 3초 동안 쌓는 양(450건)이다

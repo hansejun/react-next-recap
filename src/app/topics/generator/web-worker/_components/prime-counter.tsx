@@ -11,8 +11,8 @@ export type WorkerVariant = "main" | "once" | "stream";
 
 const VARIANT_TITLE: Record<WorkerVariant, string> = {
   main: "메인 스레드에서 계산",
-  once: "워커 + onmessage: 끝나면 결과를 한 번에 받는다",
-  stream: "워커 + 비동기 제너레이터: yield마다 진행률을 받는다",
+  once: "워커 + onmessage: 끝나면 결과를 한 번에 받는 방식",
+  stream: "워커 + 비동기 제너레이터: yield마다 진행률을 받는 방식",
 };
 
 interface RunMetrics {

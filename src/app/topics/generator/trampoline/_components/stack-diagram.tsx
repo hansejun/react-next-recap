@@ -41,14 +41,14 @@ export function StackDiagram() {
         where="콜 스택 (크기 고정, 약 1MB)"
         tone="rose"
         frames={["countRecursive(1)", "countRecursive(2)", "countRecursive(3)", "…", "countRecursive(6,000) → RangeError"]}
-        note="자식을 호출한 함수는 자식이 끝날 때까지 스택에 남는다. 깊이가 곧 스택 사용량이다."
+        note="자식을 호출한 함수는 자식이 끝날 때까지 스택에 남습니다. 깊이가 곧 스택 사용량입니다."
       />
       <Column
         title="트램펄린"
         where="배열 stack (힙 메모리)"
         tone="emerald"
         frames={["countStep(1) — yield 중", "countStep(2) — yield 중", "…", "countStep(1,000,000)"]}
-        note="콜 스택에는 while 반복문과 지금 진행 중인 next() 하나만 있다. 멈춘 제너레이터는 배열에 객체로 쌓인다."
+        note="콜 스택에는 while 반복문과 지금 실행 중인 next() 하나만 있습니다. 멈춘 제너레이터는 배열에 객체로 쌓입니다."
       />
     </figure>
   );

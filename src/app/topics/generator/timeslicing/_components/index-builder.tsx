@@ -22,10 +22,10 @@ export function IndexBuilder({ variant }: { variant: SlicingVariant }) {
   const maxTask = useRef(0);
   const buildStart = useRef(Number.POSITIVE_INFINITY);
   const [longTask, setLongTask] = useState<number | null>(null);
-  // 색인을 만드는 동안 입력창에 글자를 쳤는지 (결과 설명용)
+  // 인덱스를 만드는 동안 입력창에 글자를 쳤는지 (결과 설명용)
   const [typed, setTyped] = useState(false);
 
-  // 색인을 만드는 동안 일어난 입력 이벤트의 지연(Event Timing: 키를 누른 순간 ~ 다음 화면 그리기)과 Long Task를 기록한다
+  // 인덱스를 만드는 동안 일어난 입력 이벤트의 지연(Event Timing: 키를 누른 순간 ~ 다음 화면 그리기)과 Long Task를 기록한다
   useEffect(() => {
     const events = new PerformanceObserver((list) => {
       for (const entry of list.getEntries()) {
@@ -86,7 +86,7 @@ export function IndexBuilder({ variant }: { variant: SlicingVariant }) {
   return (
     <LiveDemo
       title={VARIANT_TITLE[variant]}
-      task="'색인 만들기'를 누른 직후 입력창에 바로 글자를 쳐 보세요(예: kenya). 글자가 곧바로 나타나는지 보세요."
+      task="'인덱스 만들기'를 누른 직후 입력창에 바로 글자를 쳐 보세요(예: kenya). 글자가 곧바로 나타나는지 보세요."
     >
       <div className="flex flex-wrap items-center gap-3">
         <DemoButton
@@ -95,7 +95,7 @@ export function IndexBuilder({ variant }: { variant: SlicingVariant }) {
           onClick={(event) => build(event.timeStamp)}
           disabled={building}
         >
-          색인 만들기 ({fmt(PRODUCTS.length)}개)
+          인덱스 만들기 ({fmt(PRODUCTS.length)}개)
         </DemoButton>
         <StatusPill
           state={state}
@@ -104,18 +104,18 @@ export function IndexBuilder({ variant }: { variant: SlicingVariant }) {
       </div>
       <div className="space-y-1.5">
         <label htmlFor={`query-${variant}`} className="block text-sm text-neutral-700 dark:text-neutral-300">
-          입력 테스트: 색인을 만드는 동안 여기에 글자를 쳐 보세요
+          입력 테스트: 인덱스를 만드는 동안 여기에 글자를 쳐 보세요
         </label>
         <input
           id={`query-${variant}`}
           data-input={variant}
           value={query}
           onChange={onInput}
-          placeholder="색인을 만드는 동안 입력해 보세요 (예: 케냐 베리)"
+          placeholder="인덱스를 만드는 동안 입력해 보세요 (예: 케냐 베리)"
           className="h-10 w-full rounded-md border border-neutral-400 bg-transparent px-3 text-sm outline-none focus:border-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground dark:border-neutral-600"
         />
         <p className="min-h-5 text-sm text-neutral-600 dark:text-neutral-400">
-          {index ? `"${query}" 검색 결과 ${fmt(search(index, query))}개` : "색인이 완성되면 검색 결과가 나옵니다."}
+          {index ? `"${query}" 검색 결과 ${fmt(search(index, query))}개` : "인덱스가 완성되면 검색 결과가 나옵니다."}
         </p>
       </div>
       <StatGrid
@@ -138,15 +138,15 @@ export function IndexBuilder({ variant }: { variant: SlicingVariant }) {
       <Verdict tone={tone}>
         {indexTime === null
           ? building
-            ? "색인을 만드는 중입니다. 지금 입력창에 글자를 쳐 보세요."
+            ? "인덱스를 만드는 중입니다. 지금 입력창에 글자를 쳐 보세요."
             : "버튼을 누르면 결과가 여기에 나옵니다. 입력이 곧바로 나타날수록 좋습니다."
           : frozen
-            ? `색인을 만드는 ${fmt(indexTime)}ms 동안 화면이 멈췄습니다. 친 글자가 ${fmt(inputDelay ?? 0)}ms 뒤에야 나타났습니다. 한 번에 끝까지 실행하면 브라우저가 입력을 처리할 틈이 없습니다.`
+            ? `인덱스를 만드는 ${fmt(indexTime)}ms 동안 화면이 멈췄습니다. 친 글자가 ${fmt(inputDelay ?? 0)}ms 뒤에야 나타났습니다. 한 번에 끝까지 실행하면 브라우저가 입력을 처리할 틈이 없습니다.`
             : typed || inputDelay !== null
               ? variant === "sliced"
-                ? `색인을 만드는 ${fmt(indexTime)}ms 동안에도 입력이 16ms 안에 나타났습니다. 5ms마다 브라우저에 제어권을 돌려주기 때문입니다. 대신 색인 완성은 그만큼 늦어집니다.`
-                : `이번에는 입력이 늦지 않았습니다. 하지만 한 번에 끝까지 실행하는 방식은 그동안 입력을 처리할 수 없으므로, 색인이 오래 걸리는 기기에서는 화면이 멈춥니다.`
-              : `색인이 ${fmt(indexTime)}ms 만에 끝났습니다. 만드는 동안 입력하지 않아 지연을 알 수 없습니다. 다시 만들고 바로 글자를 쳐 보세요.`}
+                ? `인덱스를 만드는 ${fmt(indexTime)}ms 동안에도 입력이 16ms 안에 나타났습니다. 5ms마다 브라우저에 제어권을 돌려주기 때문입니다. 대신 인덱스 완성은 그만큼 늦어집니다.`
+                : `이번에는 입력이 늦지 않았습니다. 하지만 한 번에 끝까지 실행하는 방식은 그동안 입력을 처리할 수 없으므로, 인덱스가 오래 걸리는 기기에서는 화면이 멈춥니다.`
+              : `인덱스가 ${fmt(indexTime)}ms 만에 끝났습니다. 만드는 동안 입력하지 않아 지연을 알 수 없습니다. 다시 만들고 바로 글자를 쳐 보세요.`}
       </Verdict>
     </LiveDemo>
   );

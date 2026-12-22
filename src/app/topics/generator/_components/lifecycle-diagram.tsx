@@ -67,7 +67,7 @@ export function LifecycleDiagram() {
         </span>
         <span className="flex items-center gap-1.5">
           <span className="inline-block h-3 w-3 rounded-sm bg-neutral-200 dark:bg-neutral-800" />
-          멈춰 있는 구간 (CPU를 쓰지 않는다)
+          멈춰 있는 구간 (CPU를 쓰지 않음)
         </span>
       </figcaption>
     </figure>

@@ -50,15 +50,15 @@ const lazyRows = STAGES.map((stage, s) => ({
 export function PipelineDiagram() {
   return (
     <figure className="space-y-5 rounded-lg border border-neutral-200 p-5 dark:border-neutral-800">
-      <p className="text-xs text-neutral-500">로그 16줄 중 에러가 3·7·12번째에 있고 첫 에러 2개가 필요하다고 단순화했다.</p>
+      <p className="text-xs text-neutral-500">로그 16줄 중 에러가 3·7·12번째에 있고 첫 에러 2개가 필요하다고 단순화했습니다.</p>
       <div className="grid gap-6 sm:grid-cols-2">
         <div className="space-y-2">
           <p className="font-mono text-sm font-semibold">배열 체이닝: 단계별로 끝까지</p>
-          <Grid rows={arrayRows} note="각 단계가 모든 줄을 처리한 뒤 다음 단계로 넘어간다. 2개를 찾은 뒤의 처리는 모두 버려진다." />
+          <Grid rows={arrayRows} note="각 단계가 모든 줄을 처리한 뒤 다음 단계로 넘어갑니다. 2개를 찾은 뒤의 처리는 모두 버려집니다." />
         </div>
         <div className="space-y-2">
           <p className="font-mono text-sm font-semibold">제너레이터: 값별로 끝까지</p>
-          <Grid rows={lazyRows} note="한 줄이 네 단계를 모두 통과한 뒤 다음 줄을 꺼낸다. 2개가 모이면 8번째 줄 이후는 읽지 않는다." />
+          <Grid rows={lazyRows} note="한 줄이 네 단계를 모두 통과한 뒤 다음 줄을 꺼냅니다. 2개가 모이면 8번째 줄 이후는 읽지 않습니다." />
         </div>
       </div>
       <figcaption className="flex flex-wrap gap-x-4 gap-y-1 border-t border-neutral-200 pt-3 text-xs text-neutral-500 dark:border-neutral-800">

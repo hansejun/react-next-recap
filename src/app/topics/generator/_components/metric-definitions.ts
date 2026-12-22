@@ -4,7 +4,7 @@ export const METRIC = {
   // 07.1 메모이제이션
   divisions: {
     name: "나눗셈 검사 횟수",
-    description: "소수인지 확인하려고 나눗셈을 해 본 횟수의 누적값. 계산량을 기기 속도와 관계없이 비교하는 지표다.",
+    description: "소수인지 확인하려고 나눗셈을 해 본 횟수의 누적값. 계산량을 기기 속도와 관계없이 비교하는 지표입니다.",
   },
   computeTime: {
     name: "누적 계산 시간",
@@ -17,11 +17,11 @@ export const METRIC = {
   // 07.2 무한 스트림
   datesCreated: {
     name: "만든 날짜 수",
-    description: "수업 날짜를 찾으려고 만들어 본 날짜(Date)의 개수. 필요한 것보다 많으면 버려지는 계산이다.",
+    description: "수업 날짜를 찾으려고 만들어 본 날짜(Date)의 개수. 필요한 것보다 많으면 버려지는 계산입니다.",
   },
   resultCount: {
     name: "찾은 수업 수",
-    description: "요청한 개수만큼 수업 날짜를 찾았는지. 요청보다 적으면 결과가 잘린 것이다.",
+    description: "요청한 개수만큼 수업 날짜를 찾았는지. 요청보다 적으면 결과가 잘린 것입니다.",
   },
   // 07.3 파이프라인
   parseCalls: {
@@ -43,7 +43,7 @@ export const METRIC = {
   // 07.4 웹 워커
   longTask: {
     name: "최장 Long Task",
-    description: "메인 스레드를 50ms 넘게 붙잡은 작업(Long Task) 중 가장 긴 것. 이 시간 동안 화면은 멈추고 클릭·입력에 반응할 수 없다.",
+    description: "메인 스레드를 50ms 넘게 붙잡은 작업(Long Task) 중 가장 긴 것. 이 시간 동안 화면은 멈추고 클릭·입력에 반응할 수 없습니다.",
   },
   firstResult: {
     name: "첫 결과 표시",
@@ -69,21 +69,21 @@ export const METRIC = {
   },
   latency: {
     name: "처리 지연 (마지막)",
-    description: "실행을 멈추기 직전에 처리된 이벤트가 만들어진 뒤 처리되기까지 기다린 시간. 대기열이 쌓이면 계속 늘어난다.",
+    description: "실행을 멈추기 직전에 처리된 이벤트가 만들어진 뒤 처리되기까지 기다린 시간. 대기열이 쌓이면 계속 늘어납니다.",
   },
   consumed: {
     name: "처리 / 생산",
-    description: "실행 시간 동안 소비자가 처리(전송)한 이벤트 수와 생산자가 만든 이벤트 수. 차이만큼 메모리에 남아 있다.",
+    description: "실행 시간 동안 소비자가 처리(전송)한 이벤트 수와 생산자가 만든 이벤트 수. 차이만큼 메모리에 남아 있습니다.",
   },
   // 07.7 시간 분할
   inputDelay: {
     name: "입력 반응 지연",
     description:
-      "색인을 만드는 동안 입력창에 글자를 쳤을 때, 키를 누른 순간부터 그 글자가 화면에 그려지기까지 걸린 시간 중 가장 긴 것(Event Timing API, INP와 같은 기준). 16ms 미만은 기록되지 않는다.",
+      "인덱스를 만드는 동안 입력창에 글자를 쳤을 때, 키를 누른 순간부터 그 글자가 화면에 그려지기까지 걸린 시간 중 가장 긴 것(Event Timing API, INP와 같은 기준). 16ms 미만은 기록되지 않습니다.",
   },
   indexTime: {
-    name: "색인 완료",
-    description: "'색인 만들기'를 누른 순간부터 상품 5만 개의 검색 색인이 완성되기까지 걸린 시간.",
+    name: "인덱스 완료",
+    description: "'인덱스 만들기'를 누른 순간부터 상품 5만 개의 검색 인덱스가 완성되기까지 걸린 시간.",
   },
 } as const;
 
@@ -117,7 +117,7 @@ export const MEASURED = {
     push: { maxQueue: "450건", latency: "2,245ms" },
     pull: { maxQueue: "0건", latency: "0ms" },
   },
-  // 07.7: 색인 만들기 시작 직후 "kenya berry" 입력 (CPU 4배 감속)
+  // 07.7: 인덱스 만들기 시작 직후 "kenya berry" 입력 (CPU 4배 감속)
   timeslicing: {
     sync: { inputDelay: "472ms", longTask: "482ms", indexTime: "480ms" },
     sliced: { inputDelay: "16ms", longTask: "0ms", indexTime: "609ms" },

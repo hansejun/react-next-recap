@@ -1,4 +1,4 @@
-// 상품 5만 개의 검색 색인 만들기 (학습용). 이름을 두 글자·세 글자씩 잘라(n-gram) 어떤 상품에 들어 있는지 기록한다.
+// 상품 5만 개의 검색 인덱스 만들기 (학습용). 이름을 두 글자·세 글자씩 잘라(n-gram) 어떤 상품에 들어 있는지 기록한다.
 
 export const PRODUCT_COUNT = 50_000;
 
@@ -26,7 +26,7 @@ function addToIndex(index: SearchIndex, product: { id: number; name: string }) {
   }
 }
 
-/** 상품 하나를 색인에 넣을 때마다 멈춘다. 언제 이어서 할지는 실행하는 쪽이 정한다. */
+/** 상품 하나를 인덱스에 넣을 때마다 멈춘다. 언제 이어서 할지는 실행하는 쪽이 정한다. */
 export function* buildIndex(products: typeof PRODUCTS): Generator<void, SearchIndex> {
   const index: SearchIndex = new Map();
   for (const product of products) {
