@@ -96,6 +96,15 @@ Next.js 공식 문서의 레이아웃을 기준으로 한다. 제목 크기, 여
 - 문장 속 코드는 `<code>`로 감싼다. 모양은 `src/app/globals.css`에서 한 번에 관리한다.
 - 제목 크기와 여백은 공용 컴포넌트에만 둔다. 글 파일에서 클래스로 덮어쓰지 않는다.
 
+## 문체
+
+글의 문장은 `post-style` 스킬(`.claude/skills/post-style/`)의 규칙과 검사를 따른다. 새 글을 쓰거나 글의 문장을 고칠 때 쓴다. 근거는 `reports/국내 기술블로그 문체 분석.md`다.
+
+- 글 본문(`p`, `li`, `Callout`, `summary`, `Term` 설명, 조작 후 `DemoResult`)은 **합니다체**로 쓴다. 독자에게 조작이나 행동을 요청할 때만 "-세요"를 쓴다.
+- 제목(`Section`·`SubSection`·글 제목)은 한다체 평서문이나 명사구로 쓴다. 표 칸·버튼·라벨은 명사형으로 둔다.
+- CLAUDE.md, 스킬 문서, 코드 주석, 커밋 메시지는 지금처럼 한다체로 쓴다.
+- 한 문장에는 생각을 하나만 담는다. 측정 조건과 결과를 한 문장에 몰아넣지 않고, "이 글은 ~를 다룬다" 같은 흐름 안내 문장은 쓰지 않는다.
+
 ## 시간 축 도식 (워터폴)
 
 로딩·렌더링·하이드레이션처럼 시간에 따라 진행되는 과정은 `Waterfall`(`src/components/waterfall.tsx`)로 그린다. 만들거나 고칠 때는 `waterfall` 스킬(`.claude/skills/waterfall/`)의 측정 → 구성 → 검사 절차를 따른다.
@@ -145,6 +154,7 @@ Next.js 공식 문서의 레이아웃을 기준으로 한다. 제목 크기, 여
    - 기본은 Server Component로 두고, 상호작용이 필요한 데모만 `"use client"` 컴포넌트로 분리해 `_components/`에 둔다.
    - 필요하면 `loading.tsx`, `error.tsx`, `layout.tsx`, Route Handler 등을 해당 주제 폴더 안에 추가한다. 다른 주제 폴더에는 영향을 주지 않는다.
 3. **확인**: `pnpm lint`, 타입 체크(`pnpm exec next typegen && pnpm exec tsc --noEmit`)를 통과시키고, 목차에서 각 글로 이동되는지 확인한다.
+   - 문체 검사(`node .claude/skills/post-style/scripts/check-style.mjs <주제 slug>`)의 후보를 읽고 고친다.
    - 새 글과 바꾼 UI는 Playwright로 스크린샷을 찍어 직접 본다. 코드 블록에 강조 표기(`[!code ...]`, `{}`)가 남지 않았는지, 툴팁이 잘리지 않는지, 여백이 고른지 확인한다.
 4. **커밋·푸시**: 주제 단위로 한국어 커밋 메시지를 작성해 `main`에 push한다.
 
