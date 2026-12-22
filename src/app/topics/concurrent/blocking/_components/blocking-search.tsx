@@ -13,7 +13,7 @@ export function BlockingSearch() {
   return (
     <LiveDemo
       title="동시성 기능 없이"
-      task="입력창에 'abcdef'를 빠르게 타이핑해 보세요. 글자가 손가락을 따라오는지 보세요."
+      task="입력창에 'abcdef'를 빠르게 타이핑해 보세요. 글자가 바로 따라오는지 보세요."
     >
       <input
         value={query}

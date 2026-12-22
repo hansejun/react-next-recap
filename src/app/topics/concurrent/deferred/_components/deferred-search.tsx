@@ -16,7 +16,7 @@ export function DeferredSearch() {
   return (
     <LiveDemo
       title="useDeferredValue 사용"
-      task="같은 'abcdef'를 빠르게 타이핑해 보세요. 이번에는 글자가 바로 따라오고 목록이 조금 뒤에 바뀝니다."
+      task="같은 'abcdef'를 빠르게 타이핑해 보세요. 이번에는 글자가 바로 따라오고 목록이 뒤따라 바뀝니다."
     >
       <input
         value={query}

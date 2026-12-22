@@ -4,17 +4,17 @@ export const METRIC = {
   maxLatency: {
     name: "최대 입력 지연 (INP 근사)",
     description:
-      "키를 누른 순간부터 그 결과가 화면에 그려질 때까지 걸린 시간 중 가장 긴 값. Core Web Vitals의 INP(Interaction to Next Paint)와 같은 방식이며 200ms 이하면 '좋음'으로 본다.",
+      "키를 누른 순간부터 그 결과가 화면에 그려질 때까지 걸린 시간 중 가장 긴 값. Core Web Vitals의 INP(Interaction to Next Paint)와 같은 방식이며 200ms 이하면 '좋음'으로 봅니다.",
   },
   longTasks: {
     name: "Long Task 수",
     description:
-      "메인 스레드를 50ms 넘게 연속으로 점유한 작업의 개수. Long Task가 실행되는 동안 브라우저는 입력·스크롤·애니메이션을 처리하지 못한다.",
+      "메인 스레드를 50ms 넘게 연속으로 사용한 작업의 개수. Long Task가 실행되는 동안 브라우저는 입력·스크롤·애니메이션을 처리하지 못합니다.",
   },
   typingDuration: {
     name: "16자 입력 처리 시간",
     description:
-      "50ms 간격으로 16자를 입력했을 때 마지막 키 입력까지 처리되는 데 걸린 시간. 이상적인 값은 약 800ms(16 × 50ms)이며, 메인 스레드가 막히면 키 입력이 밀려 늘어난다.",
+      "50ms 간격으로 16자를 입력했을 때 마지막 키 입력까지 처리되는 데 걸린 시간. 이상적인 값은 약 800ms(16 × 50ms)이며, 메인 스레드가 막히면 키 입력이 밀려 늘어납니다.",
   },
 } as const;
 

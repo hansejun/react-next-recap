@@ -33,23 +33,23 @@ export default function ConcurrentBlockingPage() {
     <article className="space-y-12">
       <PostHeader
         eyebrow="동시성 기능 · 01.1"
-        title="동시성 기능 미사용: 입력이 버벅이는 검색"
-        summary="검색어 상태 하나로 입력창과 무거운 결과 목록을 함께 렌더링하면, 키 입력마다 250ms짜리 렌더링이 메인 스레드를 막는다. 개선의 기준이 될 지표를 측정한다."
+        title="동시성 기능 미사용: 입력이 느린 검색"
+        summary="검색어 상태 하나로 입력창과 무거운 결과 목록을 함께 렌더링하면, 키 입력마다 250ms짜리 렌더링이 메인 스레드를 막습니다. 이 글은 개선 전의 기준 지표를 측정합니다."
       />
 
       <Section label="문제" title="타이핑한 글자가 늦게, 한꺼번에 나타난다">
         <p>
-          아래 검색창에 빠르게 타이핑해 보자. 글자가 바로 찍히지 않고 멈칫하다가 몇 글자씩 몰아서 나타난다.
-          실시간 지표의 입력 지연이 200ms를 훌쩍 넘는 것도 확인할 수 있다.
+          아래 검색창에 빠르게 타이핑해 보세요. 글자가 바로 찍히지 않고, 멈췄다가 몇 글자씩 한꺼번에 나타납니다.
+          실시간 지표에서 입력 지연이 200ms를 넘는 것도 확인할 수 있습니다.
         </p>
         <BlockingSearch />
       </Section>
 
-      <Section label="해결" title="원인 분석: 하나의 상태, 하나의 동기 렌더링">
+      <Section label="해결" title="원인 분석: 상태 하나로 동기 렌더링 한 번">
         <p>
-          현재 구현은 <code>query</code> 상태 하나를 입력창과 HeavyList가 함께 사용한다. 키를 누르면
+          현재 구현에서는 입력창과 HeavyList가 <code>query</code> 상태 하나를 함께 씁니다. 키를 누르면
           setQuery가 호출되고, React는 입력창과 HeavyList를 <strong>하나의 렌더링</strong>으로 묶어 끝까지
-          수행한다.
+          실행합니다. 아래는 입력창과 목록이 같은 <code>query</code>를 쓰는 코드와, 목록 항목의 렌더링 비용을 만드는 코드입니다.
         </p>
         <CodeBlock title="blocking/_components/blocking-search.tsx">{`
 const [query, setQuery] = useState("");
@@ -66,30 +66,30 @@ function SlowItem({ query, index }) {
 }
 `}</CodeBlock>
         <ul className="list-disc space-y-1 pl-5">
-          <li>React의 일반 업데이트는 동기적이며 중간에 멈출 수 없다.</li>
-          <li>렌더링이 끝나야 화면이 갱신되므로 입력창의 새 글자도 250ms 뒤에야 보인다.</li>
-          <li>그동안 들어온 다음 키 입력은 큐에서 대기하고, 이미 지나간 중간 검색어까지 모두 렌더링된다.</li>
+          <li>React의 일반 업데이트는 동기적으로 실행되며 중간에 멈출 수 없습니다.</li>
+          <li>렌더링이 끝나야 화면이 갱신되므로 입력창의 새 글자도 250ms 뒤에야 보입니다.</li>
+          <li>그동안 들어온 다음 키 입력은 대기하고, 이미 지나간 중간 검색어까지 모두 렌더링됩니다.</li>
         </ul>
         <Callout title="해결 방향">
-          입력창 갱신(긴급)과 목록 갱신(덜 급함)의 우선순위를 분리해야 한다. 목록 렌더링이 진행 중이어도 새
-          입력이 오면 입력부터 처리하고, 낡은 목록 렌더링은 버리면 된다.{" "}
+          입력창 갱신(긴급)과 목록 갱신(덜 급함)의 우선순위를 나눠야 합니다. 목록 렌더링이 진행 중이어도 새
+          입력이 오면 입력부터 처리하고, 이미 지난 검색어의 목록 렌더링은 버리면 됩니다.{" "}
           <Link href="/topics/concurrent/deferred" className="underline underline-offset-4">
             다음 글
           </Link>
-          에서 useDeferredValue로 이를 적용한다.
+          에서 useDeferredValue로 이를 적용합니다.
         </Callout>
       </Section>
 
-      <Section label="성과" title="16번의 키 입력이 모두 250ms짜리 Long Task가 됐다">
-        <p>검색창에 16자를 50ms 간격으로 입력하며 입력 지연과 Long Task를 쟀다. 다음 글의 개선 결과와 비교하는 기준이다.</p>
+      <Section label="성과" title="16번의 키 입력이 모두 250ms짜리 Long Task가 되었다">
+        <p>검색창에 16자를 50ms 간격으로 입력하며 입력 지연과 Long Task를 쟀습니다. 이 값이 다음 글의 개선 결과와 비교하는 기준입니다.</p>
         <MetricTable metrics={metrics} beforeLabel="측정값" afterLabel="목표" />
         <MeasureNote />
         <ul className="list-disc space-y-1 pl-5">
           <li>
-            키 입력 16회가 모두 Long Task가 되었다. 입력 1회 = 목록 렌더링 1회 = 약 250ms 차단.
+            키 입력 16회가 모두 Long Task가 되었습니다. 입력 1회마다 목록 렌더링이 1회 일어나고, 그때마다 메인 스레드가 약 250ms 막힙니다.
           </li>
           <li>
-            800ms면 끝나야 할 타이핑이 약 4.9초 걸렸다. 메인 스레드가 막혀 키 입력 자체가 밀렸기 때문이다.
+            800ms면 끝나야 할 타이핑이 약 4.9초 걸렸습니다. 메인 스레드가 막혀 키 입력 자체가 밀렸기 때문입니다.
           </li>
         </ul>
       </Section>
