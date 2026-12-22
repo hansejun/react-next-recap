@@ -85,7 +85,7 @@ const MessageBox = memo(function MessageBox({ contact, variant }: { contact: Con
       />
       {stale && (
         <p className="text-xs text-rose-600 dark:text-rose-400">
-          {CONTACTS.find((c) => c.id === draft.owner)?.name}에게 쓰던 글이 남아 있다
+          {CONTACTS.find((c) => c.id === draft.owner)?.name}에게 쓰던 글이 남아 있음
         </p>
       )}
       <button

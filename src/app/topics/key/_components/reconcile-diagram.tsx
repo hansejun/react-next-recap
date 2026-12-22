@@ -13,7 +13,7 @@ const LEGEND: { kind: CellKind | "state" | "wrong"; label: string }[] = [
   { kind: "changed", label: "내용을 바꿔 쓴 항목" },
   { kind: "created", label: "새로 만든 항목" },
   { kind: "state", label: "체크 state (A에 체크함)" },
-  { kind: "wrong", label: "엉뚱한 항목에 붙은 state" },
+  { kind: "wrong", label: "다른 항목에 붙은 state" },
 ];
 
 interface Cell {
@@ -68,7 +68,7 @@ export function ReconcileDiagram() {
       <div className="grid gap-8 sm:grid-cols-2">
         <Panel
           title="key={index}"
-          note="같은 key끼리 짝지으니 0번은 A→N, 1번은 B→A로 '내용이 바뀐 같은 항목'이 된다. 전부 다시 쓰고, 0번에 있던 체크는 N에 남는다."
+          note="같은 key끼리 짝지으니 0번은 A→N, 1번은 B→A로 '내용이 바뀐 같은 항목'이 됩니다. 전부 다시 쓰고, 0번에 있던 체크는 N에 남습니다."
           before={[
             { key: "0", label: "A", kind: "same", state: "right" },
             { key: "1", label: "B", kind: "same" },
@@ -83,7 +83,7 @@ export function ReconcileDiagram() {
         />
         <Panel
           title="key={todo.id}"
-          note="A, B, C는 같은 key로 다시 만나므로 그대로 둔다. N만 새로 만들고, 체크는 A를 따라간다."
+          note="A, B, C는 같은 key로 다시 만나므로 그대로 둡니다. N만 새로 만들고, 체크는 A를 따라갑니다."
           before={[
             { key: "a", label: "A", kind: "same", state: "right" },
             { key: "b", label: "B", kind: "same" },
