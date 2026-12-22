@@ -1,6 +1,6 @@
 import type { ButtonHTMLAttributes, ReactNode } from "react";
 
-// 학습 글의 "직접 해보기" 데모를 감싸는 공용 틀.
+// 학습 글의 인터랙티브 데모를 감싸는 공용 틀.
 // 할 일 한 문장(머리줄) → 조작 영역 → 결과 한 줄의 순서로 읽히게 한다.
 // 의미 색은 여기서만 정의해 글마다 같은 뜻으로 쓴다.
 
@@ -45,15 +45,12 @@ export function LiveDemo({
   // overflow를 숨기면 안 쪽 Term 툴팁이 잘리므로 숨기지 않는다. Term 툴팁은 fixed라 틀과 무관하게 화면 안에 놓인다.
   return (
     <figure className="relative rounded-lg border border-neutral-300 bg-background dark:border-neutral-700">
-      <figcaption className="flex flex-wrap items-center rounded-t-[7px] gap-x-3 gap-y-2 border-b border-neutral-200 bg-neutral-50 px-4 py-3 dark:border-neutral-800 dark:bg-neutral-900">
-        <span className="order-1 shrink-0 rounded bg-foreground px-2 py-0.5 text-xs leading-5 font-medium text-background">
-          직접 해보기
-        </span>
-        <div className="order-3 w-full min-w-0 text-sm leading-6 sm:order-2 sm:w-auto sm:flex-1">
+      <figcaption className="flex items-center rounded-t-[7px] gap-3 border-b border-neutral-200 bg-neutral-50 px-4 py-3 dark:border-neutral-800 dark:bg-neutral-900">
+        <div className="min-w-0 flex-1 text-sm leading-6">
           {title && <p className="font-semibold text-foreground">{title}</p>}
           <p className="text-neutral-700 dark:text-neutral-300">{task}</p>
         </div>
-        {action && <div className="order-2 ml-auto sm:order-3 sm:ml-0">{action}</div>}
+        {action && <div className="shrink-0">{action}</div>}
       </figcaption>
       <div className="space-y-4 p-4">{children}</div>
     </figure>
