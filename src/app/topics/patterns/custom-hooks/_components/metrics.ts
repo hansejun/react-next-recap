@@ -3,12 +3,12 @@
 export const METRIC = {
   requests: {
     name: "요청 수",
-    description: "검색어를 입력하는 동안 가짜 검색 API(searchProducts)가 호출된 횟수. 취소된 요청도 호출은 호출이므로 센다.",
+    description: "검색어를 입력하는 동안 가짜 검색 API(searchProducts)가 호출된 횟수. 취소한 요청도 호출이므로 셉니다.",
   },
   stale: {
     name: "stale 결과 표시 횟수",
     description:
-      "화면에 새 결과가 반영된 순간, 그 결과의 검색어가 입력창의 현재 검색어와 달랐던 횟수. 사용자가 입력과 맞지 않는 결과를 본 횟수다.",
+      "화면에 새 결과가 반영된 순간, 그 결과의 검색어가 입력창의 현재 검색어와 달랐던 횟수. 사용자가 입력과 맞지 않는 결과를 본 횟수입니다.",
   },
   finalMatch: {
     name: "최종 결과 일치",

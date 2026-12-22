@@ -64,7 +64,7 @@ export function TypeCheckDemo({ variants }: { variants: ("bad" | "good")[] }) {
       task={
         <>
           <strong>헤더를 memo로 감싸기</strong>를 켜 보세요. 성능을 위한 변경인데 카드의 헤더 자리가 유지되는지 각 카드 아래에서
-          확인합니다.
+          확인하세요.
         </>
       }
     >

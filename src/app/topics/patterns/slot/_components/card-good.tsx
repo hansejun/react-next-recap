@@ -4,7 +4,7 @@ import { createContext, use, useId, type ReactNode } from "react";
 
 // 올바른 카드 두 가지: (1) 이름 있는 슬롯 props + children, (2) Context를 함께 쓰는 조합 슬롯
 
-/** (1) 자리마다 이름을 붙인 props. 무엇이든 ReactNode를 꽂을 수 있다. */
+/** (1) 자리마다 이름을 붙인 props. 무엇이든 ReactNode를 넣을 수 있다. */
 interface SlotCardProps {
   children: ReactNode;
   header?: ReactNode;

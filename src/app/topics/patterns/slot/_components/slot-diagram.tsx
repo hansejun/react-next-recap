@@ -38,7 +38,7 @@ export function SlotDiagram() {
         <Card
           title="1. children"
           code={"<Card>\n  본문\n</Card>"}
-          note="이름 없는 기본 슬롯. 자리가 하나면 이것으로 충분하다."
+          note="이름 없는 기본 슬롯입니다. 자리가 하나면 이것으로 충분합니다."
         >
           <Box>틀 (고정)</Box>
           <Box tone="fill">children</Box>
@@ -47,7 +47,7 @@ export function SlotDiagram() {
         <Card
           title="2. 이름 있는 슬롯"
           code={"<Card\n  header={<H/>}\n  footer={<F/>}\n>본문</Card>"}
-          note="Vue·Web Components의 <slot name>에 해당. 자리마다 prop 이름을 붙인다."
+          note="Vue·Web Components의 <slot name>에 해당합니다. 자리마다 prop 이름을 붙입니다."
         >
           <Box tone="fill">header</Box>
           <Box tone="fill">children</Box>
@@ -56,7 +56,7 @@ export function SlotDiagram() {
         <Card
           title="3. Context 조합"
           code={"<Card>\n  <Card.Title/>\n  <Card.Body/>\n</Card>"}
-          note="Card가 Context로 id 등을 공유한다. 자식이 스스로 자리를 맡는다."
+          note="Card가 Context로 id 등을 공유합니다. 자식이 스스로 자리를 맡습니다."
         >
           <Box tone="slot">Card (Provider)</Box>
           <div className="ml-3 space-y-1.5 border-l border-dashed border-sky-400 pl-2">
@@ -67,7 +67,7 @@ export function SlotDiagram() {
         <Card
           title="4. asChild"
           code={'<Button asChild>\n  <a href="/"/>\n</Button>'}
-          note="Button이 자기 요소를 그리지 않고 자식 a에 props를 합쳐 그 a를 렌더한다."
+          note="Button이 자기 요소를 그리지 않고 자식 a에 props를 합쳐 그 a를 렌더합니다."
         >
           <Box tone="slot">{"Button (props만 제공)"}</Box>
           <div className="text-center text-[10px] text-neutral-400">className · onClick 병합</div>
@@ -85,7 +85,7 @@ export function SlotDiagram() {
         </span>
         <span className="flex items-center gap-1.5">
           <span className="inline-block h-3 w-3 rounded-sm border border-emerald-400 bg-emerald-50 dark:border-emerald-700 dark:bg-emerald-950/50" />
-          사용하는 쪽이 꽂는 내용
+          사용하는 쪽이 넘기는 내용
         </span>
       </figcaption>
     </figure>

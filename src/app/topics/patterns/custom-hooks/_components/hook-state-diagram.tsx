@@ -23,7 +23,7 @@ export function HookStateDiagram() {
           <Comp name="<HeaderSearch />" hook="useSearch(query)" state="query = 'coffee'" tone="sky" />
           <Comp name="<SidebarSearch />" hook="useSearch(query)" state="query = 'tea'" tone="sky" />
           <p className="text-xs text-neutral-500">
-            같은 훅이지만 두 state는 서로 모른다. 훅이 공유하는 것은 <strong>로직</strong>이지 값이 아니다.
+            같은 훅이지만 두 state는 서로 모릅니다. 훅이 공유하는 것은 값이 아니라 <strong>로직</strong>입니다.
           </p>
         </div>
         <div className="space-y-2">
@@ -37,7 +37,7 @@ export function HookStateDiagram() {
             <Comp name="<Banner />" hook="useOnlineStatus()" state="true" tone="amber" />
             <Comp name="<SendButton />" hook="useOnlineStatus()" state="true" tone="amber" />
           </div>
-          <p className="text-xs text-neutral-500">두 컴포넌트가 같은 저장소를 구독하므로 항상 같은 값을 본다.</p>
+          <p className="text-xs text-neutral-500">두 컴포넌트가 같은 저장소를 구독하므로 항상 같은 값을 읽습니다.</p>
         </div>
       </div>
       <figcaption className="flex flex-wrap gap-4 text-xs text-neutral-500">
@@ -47,7 +47,7 @@ export function HookStateDiagram() {
         </span>
         <span className="flex items-center gap-1.5">
           <span className="h-3 w-3 rounded border border-amber-400 bg-amber-50 dark:border-amber-700 dark:bg-amber-950/50" />
-          공유되는 값의 출처
+          공유하는 값의 출처
         </span>
       </figcaption>
     </figure>

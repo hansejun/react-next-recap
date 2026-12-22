@@ -25,9 +25,9 @@ export function HocDiagram() {
             <span className="rounded border border-sky-400 px-2 py-1 font-mono dark:border-sky-700">LoggedCard</span>
           </div>
           <Box label="LoggedCard (래퍼)" tone="wrapper">
-            <p className="text-xs text-neutral-600 dark:text-neutral-400">props를 가로채거나 더하고, 노출·클릭을 기록한다.</p>
+            <p className="text-xs text-neutral-600 dark:text-neutral-400">props를 가공하거나 추가하고, 노출과 클릭을 기록합니다.</p>
             <Box label="Card (원본)" tone="origin">
-              <p className="text-xs text-neutral-600 dark:text-neutral-400">자기 일만 한다.</p>
+              <p className="text-xs text-neutral-600 dark:text-neutral-400">자기 기능만 담당합니다.</p>
             </Box>
           </Box>
         </div>
@@ -38,7 +38,7 @@ export function HocDiagram() {
               <Box label="C (원본)" tone="origin" />
             </Box>
           </Box>
-          <p className="text-xs text-neutral-500">React DevTools에는 래퍼가 겹겹이 쌓인 트리로 보인다.</p>
+          <p className="text-xs text-neutral-500">React DevTools에서는 래퍼가 겹겹이 쌓인 트리로 보입니다.</p>
         </div>
       </div>
       <figcaption className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-neutral-500">
@@ -52,7 +52,7 @@ export function HocDiagram() {
         </span>
         <span>
           <code>React.memo(Component)</code>도, React 18까지의 <code>forwardRef(Component)</code>도 컴포넌트를 받아
-          새 컴포넌트를 돌려주는 HOC다.
+          새 컴포넌트를 반환하는 HOC입니다.
         </span>
       </figcaption>
     </figure>

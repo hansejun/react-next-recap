@@ -24,7 +24,7 @@ interface ItemProps {
   index: number;
   question: string;
   answer: string;
-  /** 사용처가 붙이는 클릭 분석 로그 */
+  /** 사용하는 쪽이 붙이는 클릭 분석 로그 */
   onTrack: (question: string) => void;
 }
 
@@ -33,7 +33,7 @@ const buttonClass =
 const panelClass = "border-t border-neutral-200 px-3 py-2 text-xs text-neutral-700 dark:border-neutral-800 dark:text-neutral-300";
 const frameClass = "overflow-hidden rounded border border-neutral-300 dark:border-neutral-700";
 
-/** ① 훅은 상태만 준다. aria 속성과 id 연결은 사용처가 직접 한다 */
+/** ① 훅은 상태만 준다. aria 속성과 id 연결은 사용하는 쪽이 직접 한다 */
 function PlainItem({ index, question, answer, onTrack }: ItemProps) {
   const { on, toggle } = useToggle();
   const panelId = useId();
@@ -47,7 +47,7 @@ function PlainItem({ index, question, answer, onTrack }: ItemProps) {
           onTrack(question);
           toggle();
         }}
-        // 사용처마다 빠뜨리는 속성이 다르다: 1번은 둘 다, 2번은 aria-controls, 3번은 둘 다 없다
+        // 사용하는 쪽마다 빠뜨리는 속성이 다르다: 1번은 둘 다, 2번은 aria-controls, 3번은 둘 다 없다
         aria-expanded={index < 2 ? on : undefined}
         aria-controls={index < 1 ? panelId : undefined}
         className={buttonClass}
@@ -218,12 +218,12 @@ function VariantPanel({ variant }: { variant: Variant }) {
   );
 }
 
-/** FAQ 아코디언 3개를 방식별로 비교한다. 사용처는 클릭 분석 로그(onClick)를 붙인다 */
+/** FAQ 아코디언 3개를 방식별로 비교한다. 사용하는 쪽은 클릭 분석 로그(onClick)를 붙인다 */
 export function FaqDemo({ variants }: { variants: Variant[] }) {
   return (
     <LiveDemo
       title="FAQ 아코디언 비교"
-      task="세 질문을 차례로 눌러 보세요. 패널이 열리는지, 클릭 분석 로그가 남는지, 접근성 속성이 붙어 있는지 각 패널 아래에서 확인합니다."
+      task="세 질문을 차례로 눌러 보세요. 패널이 열리는지, 클릭 분석 로그가 남는지, 접근성 속성이 붙어 있는지 각 패널 아래에서 확인하세요."
     >
       <div className={`grid gap-3 ${variants.length > 1 ? "sm:grid-cols-2" : ""}`}>
         {variants.map((variant) => (

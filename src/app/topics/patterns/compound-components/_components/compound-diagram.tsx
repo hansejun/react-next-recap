@@ -18,7 +18,7 @@ function Node({ label, tone = "plain", note }: { label: string; tone?: "plain" |
 function Tree() {
   return (
     <div className="space-y-2">
-      <p className="font-mono text-sm font-semibold">compound: 부품을 직접 조립한다</p>
+      <p className="font-mono text-sm font-semibold">compound: 하위 컴포넌트를 직접 조합한다</p>
       <Node label="<Tabs defaultValue='a'>" tone="provider" note="state: value  ·  Context로 제공" />
       <div className="ml-4 space-y-2 border-l border-dashed border-sky-400 pl-4">
         <Node label="<Tabs.List>" tone="part" />
@@ -34,8 +34,8 @@ function Tree() {
         </div>
       </div>
       <p className="text-xs text-neutral-500">
-        점선은 Context의 범위다. 부품은 부모-자식 관계가 아니어도(Panel은 List 밖) 같은 Provider 아래에만 있으면
-        상태를 공유한다. 배치·순서·감싸기는 사용하는 쪽이 정한다.
+        점선은 Context의 범위입니다. 하위 컴포넌트는 부모-자식 관계가 아니어도(Panel은 List 밖) 같은 Provider 아래에만 있으면
+        상태를 공유합니다. 배치·순서·감싸기는 사용하는 쪽이 정합니다.
       </p>
     </div>
   );
@@ -50,9 +50,9 @@ function Analogy() {
   <option value="b">스펙</option>
 </select>`}</pre>
       <p className="text-xs text-neutral-500">
-        <code>select</code> 혼자서는 의미가 없고 <code>option</code>도 마찬가지다. 둘이 짝을 이뤄 하나의 위젯이
-        되며, 옵션 목록을 prop 배열로 넘기지 않고 마크업으로 쓴다. compound components는 이 구조를 React 컴포넌트로
-        옮긴 것이다.
+        <code>select</code> 혼자서는 의미가 없고 <code>option</code>도 마찬가지입니다. 둘이 함께 하나의 위젯이
+        되며, 옵션 목록을 prop 배열로 넘기지 않고 마크업으로 씁니다. compound components는 이 구조를 React 컴포넌트로
+        옮긴 것입니다.
       </p>
       <div className="rounded border border-rose-300 bg-rose-50 p-2 text-xs text-rose-900 dark:border-rose-800 dark:bg-rose-950/50 dark:text-rose-200">
         <p className="font-mono font-semibold">monolithic: 한 컴포넌트에 props로 전부 넘긴다</p>
@@ -76,7 +76,7 @@ export function CompoundDiagram() {
         </span>
         <span className="flex items-center gap-1.5">
           <span className="inline-block h-3 w-3 rounded-sm border border-emerald-400 bg-emerald-50 dark:border-emerald-700 dark:bg-emerald-950/50" />
-          Context를 읽는 부품
+          Context를 읽는 하위 컴포넌트
         </span>
         <span className="flex items-center gap-1.5">
           <span className="inline-block h-3 w-3 rounded-sm border border-sky-400" />

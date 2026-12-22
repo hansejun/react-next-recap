@@ -8,9 +8,9 @@ const AMBER = `${BOX} border-amber-400 bg-amber-50 text-amber-900 dark:border-am
 const BAD = `${BOX} border-rose-400 bg-rose-50 text-rose-900 dark:border-rose-700 dark:bg-rose-950/50 dark:text-rose-200`;
 
 const LEGEND = [
-  { style: SKY, label: "state(단일 출처)" },
+  { style: SKY, label: "state(Single Source of Truth)" },
   { style: GOOD, label: "순수 함수·정상 흐름" },
-  { style: AMBER, label: "사용자가 끼워 넣는 부분" },
+  { style: AMBER, label: "사용하는 쪽이 추가하는 부분" },
   { style: BAD, label: "복사된 state·동기화 effect" },
 ];
 
@@ -36,7 +36,7 @@ export function LiftedStateDiagram() {
   return (
     <figure className="space-y-4">
       <div className="grid gap-4 sm:grid-cols-2">
-        <Panel title="(a) Lifting State Up" note="각자 state를 두고 맞추면 어긋나는 순간이 생긴다. 공통 부모로 올리면 값이 하나다.">
+        <Panel title="(a) Lifting State Up" note="각자 state를 두고 맞추면 서로 다른 값이 보이는 순간이 생깁니다. 공통 부모로 올리면 값이 하나입니다.">
           <div className="grid grid-cols-2 gap-3">
             <div className="space-y-1.5">
               <p className="text-xs text-rose-600 dark:text-rose-400">Before</p>
@@ -71,7 +71,7 @@ export function LiftedStateDiagram() {
           </div>
         </Panel>
 
-        <Panel title="(b) useReducer" note="전이를 reducer 한곳에 모으고, 상태는 판별 유니온으로 둔다. error와 data는 같은 상태에 함께 있을 수 없다.">
+        <Panel title="(b) useReducer" note="상태 변경을 reducer 한곳에 모으고, 상태는 Discriminated Union으로 정의합니다. error와 data는 같은 상태에 함께 있을 수 없습니다.">
           <div className="flex flex-wrap items-center gap-1.5 text-xs">
             <span className={NEUTRAL}>이벤트</span>
             <span className="text-neutral-400">→</span>
@@ -93,7 +93,7 @@ export function LiftedStateDiagram() {
           </div>
         </Panel>
 
-        <Panel title="(c) State Reducer" note="제어의 역전: 훅이 기본 전이를 갖고, 사용자가 reducer를 넘겨 결과를 덧붙이거나 바꾼다.">
+        <Panel title="(c) State Reducer" note="훅이 기본 상태 변경 로직을 가지고, 사용하는 쪽이 reducer를 넘겨 결과를 덧붙이거나 바꿉니다.">
           <div className="space-y-1.5">
             <div className={AMBER}>
               <p className="font-mono">{"useCart({ reducer: limited })"}</p>
@@ -110,7 +110,7 @@ export function LiftedStateDiagram() {
           </div>
         </Panel>
 
-        <Panel title="(d) 제어 / 비제어" note="비제어는 컴포넌트가 state를 갖고, 제어는 부모가 state를 갖는다. 끌어올리기는 비제어를 제어로 바꾸는 일이다.">
+        <Panel title="(d) 제어 / 비제어" note="비제어는 컴포넌트가 state를 가지고, 제어는 부모가 state를 가집니다. Lifting State Up은 비제어를 제어로 바꾸는 일입니다.">
           <div className="grid grid-cols-2 gap-3">
             <div className="space-y-1.5">
               <p className="text-xs text-neutral-500">비제어</p>

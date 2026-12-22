@@ -2,14 +2,14 @@
 
 export const METRIC = {
   mismatchedCommits: {
-    name: "어긋난 커밋 수",
+    name: "수량이 서로 다른 커밋 수",
     description:
-      "수량 선택기와 주문 요약이 서로 다른 수량을 보여 준 채로 커밋된 횟수. useLayoutEffect에서 두 DOM의 텍스트를 비교해 센다. 0이어야 한다.",
+      "수량 선택기와 주문 요약이 서로 다른 수량을 보여 준 채로 커밋된 횟수. useLayoutEffect에서 두 DOM의 텍스트를 비교해 셉니다. 0이어야 합니다.",
   },
   impossibleRenders: {
     name: "불가능한 상태가 렌더된 횟수",
     description:
-      "결제 영역에 로딩·오류·완료 표시 중 둘 이상이 동시에 그려진 렌더의 수(예: 로딩 중인데 오류도 보임). DOM의 표시 요소를 직접 세므로 상태 구현과 무관하게 같은 기준이다. 0이어야 한다.",
+      "결제 영역에 로딩·오류·완료 표시 중 둘 이상이 동시에 그려진 렌더의 수(예: 로딩 중인데 오류도 보임). DOM의 표시 요소를 직접 세므로 상태 구현과 상관없이 같은 기준입니다. 0이어야 합니다.",
   },
 } as const;
 
@@ -19,4 +19,4 @@ export const METRIC = {
 // 측정 시나리오(결제): 같은 페이지에서 변형마다 결제 버튼(data-action="pay-<변형>")을 눌러 첫 시도가 실패한
 // 것을 확인하고([data-flag="error"]), 같은 버튼으로 재시도해 완료([data-flag="data"])까지 기다린다.
 // 300ms 뒤 data-stat "impossible-<변형>" 값을 읽어 중앙값을 쓴다.
-// 결과: 수량 어긋난 커밋 effect 동기화 20회·끌어올림 0회(클릭당 커밋 3회·1회), 결제 불가능한 렌더 useState 2회·판별 유니온 0회.
+// 결과: 수량 불일치 커밋 effect 동기화 20회·끌어올림 0회(클릭당 커밋 3회·1회), 결제 불가능한 렌더 useState 2회·Discriminated Union 0회.

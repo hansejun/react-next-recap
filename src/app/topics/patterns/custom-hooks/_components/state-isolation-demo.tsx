@@ -77,8 +77,8 @@ export function StateIsolationDemo() {
         ) : (
           <p>
             <code>&lt;Counter{last} /&gt;</code>의 count만 올라갔고 {last === "A" ? "B" : "A"}는 그대로입니다. 훅을 호출할 때마다{" "}
-            <code>useState</code>가 새로 만들어져 값이 따로이기 때문입니다. 반대로 <code>useOnlineStatus()</code>는 브라우저 하나의
-            값을 읽으니 두 곳이 늘 같습니다.
+            <code>useState</code>가 새로 만들어져 값이 따로 있기 때문입니다. 반대로 <code>useOnlineStatus()</code>는 브라우저 하나의
+            값을 읽으므로 두 곳이 항상 같습니다.
           </p>
         )}
       </DemoResult>

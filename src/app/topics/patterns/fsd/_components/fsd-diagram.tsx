@@ -43,7 +43,7 @@ export function FsdDiagram() {
             </div>
           </div>
           <p className="text-[11px] text-neutral-400">
-            같은 레이어의 다른 슬라이스끼리도 서로 import하지 않는다.
+            같은 레이어의 다른 슬라이스끼리도 서로 import하지 않습니다.
           </p>
         </div>
 
@@ -79,8 +79,8 @@ export function FsdDiagram() {
         </div>
       </div>
       <figcaption className="text-xs text-neutral-500">
-        레이어는 책임의 높이, 슬라이스는 그 레이어 안의 업무 영역, 세그먼트는 슬라이스 안의 코드 종류다. 슬라이스는
-        index.ts로만 바깥에 열려 있다.
+        레이어는 책임의 수준, 슬라이스는 그 레이어 안의 업무 영역, 세그먼트는 슬라이스 안의 코드 종류입니다. 슬라이스는
+        index.ts로만 바깥에 공개됩니다.
       </figcaption>
     </figure>
   );

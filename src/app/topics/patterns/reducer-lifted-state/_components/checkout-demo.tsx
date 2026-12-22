@@ -10,7 +10,7 @@ export type Variant = "bad" | "good";
 
 const VARIANT_LABEL: Record<Variant, string> = {
   bad: "useState 여러 개 (isLoading, error, data)",
-  good: "판별 유니온 + reducer",
+  good: "Discriminated Union + reducer",
 };
 
 const counters: Record<Variant, { impossible: number }> = {

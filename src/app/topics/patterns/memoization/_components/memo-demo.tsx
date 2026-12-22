@@ -113,7 +113,7 @@ function RowList({ children }: { children: React.ReactNode }) {
   );
 }
 
-// (a) 메모 없음: 부모가 렌더되면 1,000행 전부 렌더된다
+// (a) memo 없음: 부모가 렌더되면 1,000행 전부 렌더된다
 function NoMemoList() {
   const [note, setNote] = useState("");
   const [selected, setSelected] = useState<number | null>(null);
@@ -292,7 +292,7 @@ export function MemoDemo({ variants }: { variants: Variant[] }) {
   return (
     <LiveDemo
       title="글자 한 개가 목록에 미치는 영향"
-      task="입력란에 글자를 입력해 보세요. 메모는 목록과 상관없는데 행이 다시 렌더되는지 각 패널 아래에서 확인합니다. 행을 클릭하면 선택 표시가 바뀝니다."
+      task="입력란에 글자를 입력해 보세요. 입력란은 목록과 상관없는데 행이 다시 렌더되는지 각 패널 아래에서 확인하세요. 행을 클릭하면 선택 표시가 바뀝니다."
     >
       <div className="grid gap-3 sm:grid-cols-2">
         {variants.map((variant) => (

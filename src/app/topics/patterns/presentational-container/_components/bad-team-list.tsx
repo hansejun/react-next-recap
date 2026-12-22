@@ -59,13 +59,13 @@ export function BadTeamList({ scenario }: { scenario: Scenario }) {
       {loading && <p className="animate-pulse text-neutral-500">팀원을 불러오는 중...</p>}
       {!loading && error && (
         <p className="text-rose-600 dark:text-rose-400">
-          불러오지 못했다.{" "}
+          불러오지 못했습니다.{" "}
           <button type="button" onClick={() => setAttempt((n) => n + 1)} className="underline underline-offset-2">
             다시 시도
           </button>
         </p>
       )}
-      {!loading && !error && members?.length === 0 && <p className="text-neutral-500">아직 팀원이 없다.</p>}
+      {!loading && !error && members?.length === 0 && <p className="text-neutral-500">아직 팀원이 없습니다.</p>}
       {!loading && !error && members && members.length > 0 && (
         <ul className="space-y-1">
           {visible.map((member) => (
@@ -73,7 +73,7 @@ export function BadTeamList({ scenario }: { scenario: Scenario }) {
               {member.name} <span className="text-xs text-neutral-500">{member.role}</span>
             </li>
           ))}
-          {visible.length === 0 && <li className="text-neutral-500">이 역할의 팀원이 없다.</li>}
+          {visible.length === 0 && <li className="text-neutral-500">이 역할의 팀원이 없습니다.</li>}
         </ul>
       )}
     </div>

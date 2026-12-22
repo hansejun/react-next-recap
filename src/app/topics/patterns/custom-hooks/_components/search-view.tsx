@@ -35,7 +35,7 @@ export function SearchView({
       >
         {resultQuery !== "" && (
           <>
-            &quot;{resultQuery}&quot; 결과 {items.length}개{mismatch && " (입력과 다르다)"}
+            &quot;{resultQuery}&quot; 결과 {items.length}개{mismatch && " (입력과 다름)"}
           </>
         )}
       </p>

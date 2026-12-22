@@ -10,7 +10,7 @@ export const LAYER_ORDER: Layer[] = ["app", "pages", "widgets", "features", "ent
 export interface FileNode {
   /** src 기준 경로 */
   path: string;
-  /** 이 파일이 개념상 속하는 레이어 (타입 기준 구조에서는 파일 위치와 무관하다) */
+  /** 이 파일이 개념상 속하는 레이어 (종류별 폴더 구조에서는 파일 위치와 무관하다) */
   layer: Layer;
   slice?: string;
   /** "폴더 수"를 셀 때 쓰는 단위: bad는 최상위 폴더, good는 슬라이스 폴더 */

@@ -104,14 +104,14 @@ export function MemoDiagram() {
             <Node tone="rose">{"items={[a, b]}"}</Node>
           </div>
           <p className="text-xs text-neutral-500">
-            렌더 때마다 새 객체·함수·배열이 만들어진다. 내용은 같아도 참조가 달라서{" "}
-            <code className="font-mono">Object.is({"{}"}, {"{}"})</code>는 false이고, memo는 매번 렌더를 통과시킨다.
+            렌더할 때마다 새 객체·함수·배열이 만들어집니다. 내용이 같아도 참조가 달라서{" "}
+            <code className="font-mono">Object.is({"{}"}, {"{}"})</code>는 false이고, memo는 매번 렌더를 건너뛰지 못합니다.
           </p>
         </div>
       </div>
 
       <div className="space-y-3 border-t border-neutral-200 pt-5 dark:border-neutral-800">
-        <p className="text-xs font-semibold">메모 전에 구조부터: 자주 바뀌는 state를 렌더 범위 밖으로</p>
+        <p className="text-xs font-semibold">memo 전에 구조부터: 자주 바뀌는 state를 렌더 범위 밖으로</p>
         <div className="grid gap-6 sm:grid-cols-2">
           <Tree
             title="state를 아래로 내리기"
@@ -124,7 +124,7 @@ export function MemoDiagram() {
               { text: "├─ NoteInput  (note state)", tone: "emerald" },
               { text: "└─ ProductList  ← 영향 없음", tone: "emerald" },
             ]}
-            note="state를 쓰는 컴포넌트로 state를 옮기면 바뀌는 범위가 그 컴포넌트로 줄어든다."
+            note="state를 쓰는 컴포넌트로 옮기면 다시 렌더되는 범위가 그 컴포넌트로 줄어듭니다."
           />
           <Tree
             title="children으로 넘기기"
@@ -137,7 +137,7 @@ export function MemoDiagram() {
               { text: "" },
               { text: "<Layout><ProductList /></Layout>" },
             ]}
-            note="element를 바깥에서 만들어 children으로 받으면, Layout의 state가 바뀌어도 children은 같은 참조라 다시 렌더되지 않는다."
+            note="element를 바깥에서 만들어 children으로 받으면, Layout의 state가 바뀌어도 children은 같은 참조라 다시 렌더되지 않습니다."
           />
         </div>
       </div>

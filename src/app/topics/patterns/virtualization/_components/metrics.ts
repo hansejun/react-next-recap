@@ -5,7 +5,7 @@ export type Mode = "all" | "virtual";
 export const METRIC = {
   domNodes: {
     name: "DOM 노드 수",
-    description: "목록 컨테이너 안의 모든 요소 수(행과 행 안의 요소 포함). 많을수록 스타일 계산·레이아웃·메모리 비용이 커진다.",
+    description: "목록 컨테이너 안의 모든 요소 수(행과 행 안의 요소 포함). 많을수록 스타일 계산, 레이아웃, 메모리 비용이 커집니다.",
   },
   initialRender: {
     name: "초기 렌더 시간",
@@ -18,7 +18,7 @@ export const METRIC = {
   },
   longTaskMax: {
     name: "Long Task 최장",
-    description: "마지막 초기화(행 수 변경 또는 초기화 버튼) 이후 관찰된 가장 긴 Long Task. 50ms 이하의 작업은 Long Task가 아니다.",
+    description: "마지막 초기화(행 수 변경 또는 초기화 버튼) 이후 관찰된 가장 긴 Long Task. 50ms 이하의 작업은 Long Task가 아닙니다.",
   },
   longTaskSum: {
     name: "Long Task 합계",

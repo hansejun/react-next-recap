@@ -105,8 +105,8 @@ export function AtomicViewer({ structure }: { structure: Structure }) {
           </div>
         ))}
         <p className="text-xs text-neutral-600 dark:text-neutral-400">
-          분홍색 칸은 도메인을 아는 atoms·molecules이고, 파란 테두리는 SearchField를 가져갈 때 함께 들어오는
-          컴포넌트다. 네트워크 요청은 보내지 않고 카운터로 시뮬레이션한다.
+          분홍색 박스는 도메인을 아는 atoms·molecules이고, 파란 테두리는 SearchField를 가져갈 때 함께 들어오는
+          컴포넌트입니다. 네트워크 요청은 보내지 않고 카운터로 시뮬레이션합니다.
         </p>
       </div>
 

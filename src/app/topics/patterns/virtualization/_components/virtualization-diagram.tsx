@@ -60,8 +60,8 @@ export function VirtualizationDiagram() {
             </Block>
           </div>
           <p className="text-xs text-neutral-500">
-            spacer가 전체 높이를 차지해 스크롤바 길이와 위치가 &quot;전부 렌더했을 때&quot;와 같아진다. 실제 행은 spacer
-            안에서 절대 위치로 놓이고, 스크롤해도 같은 DOM 개수만 유지된다.
+            spacer가 전체 높이를 차지해 스크롤바 길이와 위치가 &quot;전부 렌더했을 때&quot;와 같아집니다. 실제 행은 spacer
+            안에서 절대 위치로 놓이고, 스크롤해도 DOM 개수가 그대로입니다.
           </p>
         </div>
 
@@ -77,8 +77,8 @@ export function VirtualizationDiagram() {
             <span className="block text-neutral-500">y(i) = i × rowHeight</span>
           </pre>
           <p className="text-xs text-neutral-500">
-            예: rowHeight 32, 뷰포트 320, scrollTop 6400이면 first=200, last=210, overscan 3이면 197~213번 행만 DOM에
-            있다. 행 수가 10,000이든 1,000,000이든 DOM 개수는 같다.
+            예를 들어 rowHeight가 32, 뷰포트가 320, scrollTop이 6400이면 first=200, last=210입니다. overscan이 3이면 197~213번 행만 DOM에
+            있습니다. 행 수가 10,000이든 1,000,000이든 DOM 개수는 같습니다.
           </p>
         </div>
       </div>
@@ -137,17 +137,17 @@ export function VariableHeightDiagram() {
       </div>
       <ol className="list-decimal space-y-1 pl-5 text-xs text-neutral-600 dark:text-neutral-400">
         <li>
-          행 높이를 측정할 때마다 <code className="font-mono">offsets[i + 1] = offsets[i] + height[i]</code>로 누적한다.
+          행 높이를 측정할 때마다 <code className="font-mono">offsets[i + 1] = offsets[i] + height[i]</code>로 누적합니다.
         </li>
         <li>
           scrollTop = {SCROLL_TOP}이면 <code className="font-mono">offsets[i] ≤ {SCROLL_TOP}</code>인 가장 큰 i가 첫
-          행이다.
+          행입니다.
         </li>
         <li>
-          offsets는 정렬돼 있으므로 이분 탐색(O(log n))으로 찾는다: mid=3, 144 ≤ 150이라 lo=3 → mid=4, 200 &gt; 150이라
-          hi=3 → <strong>첫 행은 3번</strong>.
+          offsets는 정렬돼 있으므로 이분 탐색(O(log n))으로 찾습니다. mid=3일 때 144 ≤ 150이므로 lo=3이 되고, mid=4일 때 200 &gt; 150이므로
+          hi=3이 됩니다. 따라서 <strong>첫 행은 3번</strong>입니다.
         </li>
-        <li>측정 전 행은 estimateSize로 가정한 높이를 쓰고, 측정되면 그 행 이후의 오프셋을 다시 계산한다.</li>
+        <li>측정 전 행은 estimateSize로 가정한 높이를 쓰고, 측정하면 그 행 이후의 오프셋을 다시 계산합니다.</li>
       </ol>
     </figure>
   );

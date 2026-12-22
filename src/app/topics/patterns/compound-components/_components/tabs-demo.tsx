@@ -131,7 +131,7 @@ function TabResult({ tabs, score }: { tabs: TabItem[]; score: { clicks: number; 
         </p>
       ) : (
         <p>
-          <span className={`mr-2 rounded px-1.5 py-0.5 text-xs font-semibold ${DEMO_TONE.bad.pill}`}>어긋남</span>
+          <span className={`mr-2 rounded px-1.5 py-0.5 text-xs font-semibold ${DEMO_TONE.bad.pill}`}>불일치</span>
           &quot;{labelOf(tabs, score.last)}&quot; 탭을 눌렀는데{" "}
           {score.panel === "-" ? "보이는 내용이 없습니다" : `"${labelOf(tabs, score.panel)}" 탭의 내용이 보입니다`}.
         </p>

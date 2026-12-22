@@ -79,7 +79,7 @@ export function NestingDemo({ variants }: { variants: ("nested" | "hooks")[] }) 
   return (
     <LiveDemo
       title="같은 값 세 개를 얻는 두 방법"
-      task="마우스를 움직이고 브라우저 창 너비를 바꿔 보세요. 값은 똑같이 갱신되는데, 값을 얻으려고 코드가 몇 겹 감싸는지 아래 결과 칸에서 비교합니다."
+      task="마우스를 움직이고 브라우저 창 너비를 바꿔 보세요. 값은 똑같이 갱신되는데, 값을 얻으려고 코드가 몇 겹 감싸는지 아래 결과 영역에서 비교합니다."
     >
       <div className={`grid gap-3 ${variants.length > 1 ? "sm:grid-cols-2" : ""}`}>
         {variants.includes("nested") && (

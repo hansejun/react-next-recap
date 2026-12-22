@@ -114,7 +114,7 @@ function GoodPicker({ qty, onChange }: { qty: number; onChange: (qty: number) =>
   return <QuantityStepper variant="good" qty={qty} onChange={onChange} />;
 }
 
-/** 좋은 예: state를 공통 부모로 올리고 reducer로 전이를 모은다. 두 영역은 같은 값을 props로 받는다 */
+/** 좋은 예: state를 공통 부모로 올리고 reducer로 상태 변경을 모은다. 두 영역은 같은 값을 props로 받는다 */
 function GoodCart() {
   const { state, setQuantity } = useCart();
   const item = state.items[0];
@@ -145,7 +145,7 @@ function VariantStats({ variant }: { variant: Variant }) {
     <div className="space-y-3">
       <DemoResult className="min-h-[6.5rem]">
         {values.clicks === 0 ? (
-          <p>+를 눌러 보세요. 클릭 한 번에 화면이 몇 번 갱신되는지, 두 영역의 수량이 어긋나는지 여기에 알려 줍니다.</p>
+          <p>+를 눌러 보세요. 클릭 한 번에 화면이 몇 번 갱신되는지, 두 영역의 수량이 서로 다른지 여기에 알려 줍니다.</p>
         ) : broken ? (
           <p>
             <span className={`mr-2 rounded px-1.5 py-0.5 text-xs font-semibold ${DEMO_TONE.bad.pill}`}>여러 번 갱신됨</span>
@@ -155,7 +155,7 @@ function VariantStats({ variant }: { variant: Variant }) {
         ) : (
           <p>
             <span className={`mr-2 rounded px-1.5 py-0.5 text-xs font-semibold ${DEMO_TONE.good.pill}`}>한 번에 갱신됨</span>
-            클릭 {values.clicks}번에 커밋 {values.commits}번이고, 두 영역의 수량이 어긋난 순간이 없었습니다.
+            클릭 {values.clicks}번에 커밋 {values.commits}번이고, 두 영역의 수량이 다른 순간이 없었습니다.
           </p>
         )}
       </DemoResult>
@@ -199,7 +199,7 @@ export function CartSyncDemo({ variants }: { variants: Variant[] }) {
   return (
     <LiveDemo
       title="수량 선택기와 주문 요약"
-      task="+를 눌러 수량을 올려 보세요. 클릭 한 번에 화면이 몇 번 갱신되는지, 선택기와 요약의 수량이 어긋나는지 아래 결과 칸에 표시됩니다."
+      task="+를 눌러 수량을 올려 보세요. 클릭 한 번에 화면이 몇 번 갱신되는지, 선택기와 요약의 수량이 서로 다른지 아래 결과 영역에 표시됩니다."
     >
       <div className={`grid gap-3 ${variants.length > 1 ? "sm:grid-cols-2" : ""}`}>
         {variants.map((variant) => (

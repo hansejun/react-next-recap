@@ -128,7 +128,7 @@ export function PreviewGallery() {
                   }`}
                 >
                   <p className="font-semibold">{state.label}</p>
-                  <p>{ok ? "미리보기 가능 (정상 응답일 때만)" : "재현 불가: 서버를 그 상태로 만들어야 한다"}</p>
+                  <p>{ok ? "미리보기 가능 (정상 응답일 때만)" : "재현하려면 서버를 그 상태로 만들어야 함"}</p>
                 </li>
               );
             })}

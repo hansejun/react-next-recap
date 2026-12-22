@@ -132,7 +132,7 @@ function Readout({ variant, bumps }: { variant: Variant; bumps: number }) {
         <p>확인하는 중입니다…</p>
       ) : value > 0 ? (
         <p>
-          <span className={`mr-2 rounded px-1.5 py-0.5 text-xs font-semibold ${DEMO_TONE.bad.pill}`}>헛렌더</span>
+          <span className={`mr-2 rounded px-1.5 py-0.5 text-xs font-semibold ${DEMO_TONE.bad.pill}`}>불필요한 렌더</span>
           카운터만 올렸는데 행 {value.toLocaleString()}개가 다시 렌더됐습니다.
         </p>
       ) : (

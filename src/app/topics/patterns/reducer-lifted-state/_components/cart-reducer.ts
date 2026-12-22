@@ -32,7 +32,7 @@ export type CheckoutAction =
 
 export type CartAction = ItemAction | CheckoutAction;
 
-/** 결제 전이: 어떤 상태에서 어떤 상태로 갈 수 있는지를 한곳에 모았다 */
+/** 결제 상태 변경: 어떤 상태에서 어떤 상태로 갈 수 있는지를 한곳에 모았다 */
 export function checkoutReducer(state: CheckoutState, action: CheckoutAction): CheckoutState {
   switch (action.type) {
     case "checkout/start":
@@ -88,7 +88,7 @@ export function getTotal(state: CartState) {
   return state.items.reduce((sum, item) => sum + item.price * item.quantity, 0);
 }
 
-/** State Reducer: 사용자가 reducer를 넘기면 기본 전이 대신(또는 위에 덧붙여) 쓴다 */
+/** State Reducer: 사용자가 reducer를 넘기면 기본 상태 변경 대신(또는 위에 덧붙여) 쓴다 */
 export function useCart({ reducer = cartReducer }: { reducer?: CartReducer } = {}) {
   const [state, dispatch] = useReducer(reducer, INITIAL_CART);
   return {

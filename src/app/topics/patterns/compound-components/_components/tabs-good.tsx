@@ -88,7 +88,7 @@ export function TabsPanel({ value, children }: { value: string; children: ReactN
   );
 }
 
-/** 정적 속성을 타입 안전하게 붙여 주는 헬퍼. 반환 타입이 Root & 하위 부품이라 자동완성이 된다. */
+/** 정적 속성을 타입 안전하게 붙여 주는 헬퍼. 반환 타입이 Root & 하위 컴포넌트라 자동완성이 된다. */
 function withSubcomponents<Root extends object, Subs extends Record<string, unknown>>(
   root: Root,
   subcomponents: Subs,

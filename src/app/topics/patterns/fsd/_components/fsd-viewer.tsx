@@ -9,7 +9,7 @@ import { METRIC } from "./metrics";
 type Mode = "modify" | "delete" | null;
 
 const TITLE: Record<Structure, string> = {
-  bad: "타입 기준 폴더",
+  bad: "종류별 폴더",
   good: "Feature-Sliced Design",
 };
 
@@ -177,7 +177,7 @@ export function FsdViewer({ structures }: { structures: Structure[] }) {
   const compare = structures.length > 1;
   return (
     <LiveDemo
-      title={compare ? "같은 앱을 두 구조로 비교" : "타입 기준 폴더에서 기능 하나 다루기"}
+      title={compare ? "같은 앱을 두 구조로 비교" : "종류별 폴더에서 기능 하나 다루기"}
       task={
         <>
           <strong>장바구니 담기 수정</strong>을 눌러, 기능 하나를 고칠 때 건드려야 하는 파일이 어떻게 흩어져 있는지 보세요.
@@ -260,8 +260,8 @@ export function FsdViewer({ structures }: { structures: Structure[] }) {
         })}
       </div>
       <p className="text-xs text-neutral-600 dark:text-neutral-400">
-        노란 칸은 기능(add-to-cart) 파일, 파란 칸은 삭제할 때 함께 고쳐야 하는 바깥 파일이다. import 화살표는 초록이 허용, 분홍이 규칙
-        위반이다.
+        노란 박스는 기능(add-to-cart) 파일이고, 파란 박스는 삭제할 때 함께 고쳐야 하는 바깥 파일입니다. import 화살표는 초록이 허용, 분홍이 규칙
+        위반입니다.
       </p>
     </LiveDemo>
   );

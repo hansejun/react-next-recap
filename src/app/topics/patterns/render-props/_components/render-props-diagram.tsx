@@ -1,9 +1,9 @@
 // Render Props 구조: 로직을 가진 컴포넌트가 자기 상태를 인자로 함수를 호출하고, 반환된 JSX가 그 컴포넌트의 자리에 그려진다 (정적 도식)
 
 const UIS = [
-  { label: "점 UI", note: "좌표에 점을 찍는다" },
+  { label: "점 UI", note: "좌표에 점을 찍음" },
   { label: "텍스트 UI", note: "x: 120, y: 48" },
-  { label: "격자 UI", note: "칸을 강조한다" },
+  { label: "격자 UI", note: "셀을 강조함" },
 ];
 
 export function RenderPropsDiagram() {
@@ -13,7 +13,7 @@ export function RenderPropsDiagram() {
         {/* 로직을 가진 컴포넌트 */}
         <div className="space-y-2 rounded-md border border-sky-400 bg-sky-50 p-3 dark:border-sky-700 dark:bg-sky-950/40">
           <p className="font-mono text-xs font-semibold text-sky-900 dark:text-sky-200">{"<Mouse>"}</p>
-          <p className="text-xs text-neutral-600 dark:text-neutral-400">상태 (x, y)를 들고 있다. 무엇을 그릴지는 모른다.</p>
+          <p className="text-xs text-neutral-600 dark:text-neutral-400">상태 (x, y)를 가집니다. 무엇을 그릴지는 모릅니다.</p>
           <div className="rounded border border-dashed border-sky-400 px-2 py-1.5 text-center font-mono text-xs dark:border-sky-700">
             return children(&#123; x, y &#125;)
           </div>
@@ -52,7 +52,7 @@ export function RenderPropsDiagram() {
           <span className="inline-block h-2.5 w-2.5 rounded-sm bg-emerald-400" />
           사용하는 쪽이 정하는 UI
         </span>
-        <span>같은 로직에 UI만 바꿔 끼운다. 반환된 JSX는 <code>&lt;Mouse&gt;</code>가 있는 자리에 그려진다.</span>
+        <span>같은 로직에 UI만 바꿔서 씁니다. 반환한 JSX는 <code>&lt;Mouse&gt;</code>가 있는 자리에 그려집니다.</span>
       </figcaption>
     </figure>
   );

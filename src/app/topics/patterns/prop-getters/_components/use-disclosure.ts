@@ -27,7 +27,7 @@ export function mergeRefs<T>(...refs: (Ref<T> | undefined)[]): RefCallback<T> {
   };
 }
 
-// ① 상태만 돌려주는 훅: 접근성 속성은 사용처가 알아서 붙여야 한다
+// ① 상태만 돌려주는 훅: 접근성 속성은 사용하는 쪽이 알아서 붙여야 한다
 export function useToggle(initial = false) {
   const [on, setOn] = useState(initial);
   return { on, toggle: () => setOn((value) => !value) };

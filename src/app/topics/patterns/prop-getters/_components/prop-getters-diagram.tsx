@@ -11,7 +11,7 @@ function Arrow() {
 }
 
 const LEGEND = [
-  { style: USER, label: "사용자(사용처)가 넘기는 props" },
+  { style: USER, label: "사용자(사용하는 쪽)가 넘기는 props" },
   { style: NEUTRAL, label: "훅 내부 props" },
   { style: MERGE, label: "합쳐진 결과" },
   { style: BAD, label: "덮어써져 사라지는 동작" },
@@ -25,7 +25,7 @@ export function PropGettersDiagram() {
           <p className="font-mono text-sm font-semibold">Props Collection</p>
           <div className={NEUTRAL}>
             <p className="font-mono">useDisclosure()</p>
-            <p className="mt-1 text-neutral-500">상태 + 미리 만든 객체</p>
+            <p className="mt-1 text-neutral-500">상태와 미리 만든 객체</p>
           </div>
           <Arrow />
           <div className={NEUTRAL}>
@@ -45,7 +45,7 @@ export function PropGettersDiagram() {
             </p>
           </div>
           <div className={BAD}>
-            <p>뒤에 온 onClick이 내부 onClick(toggle)을 덮어쓴다. 앞에 두면 사용자 핸들러가 무시된다.</p>
+            <p>뒤에 온 onClick이 내부 onClick(toggle)을 덮어씁니다. 앞에 두면 사용자 핸들러가 무시됩니다.</p>
           </div>
         </div>
 
@@ -75,7 +75,7 @@ export function PropGettersDiagram() {
           <Arrow />
           <div className={MERGE}>
             <p className="font-mono">{"<button {...getTogglerProps({ onClick: track })} />"}</p>
-            <p className="mt-1">track과 toggle이 모두 실행되고 aria가 붙는다.</p>
+            <p className="mt-1">track과 toggle이 모두 실행되고 aria가 붙습니다.</p>
           </div>
         </div>
       </div>
@@ -88,7 +88,7 @@ export function PropGettersDiagram() {
         ))}
       </ul>
       <figcaption className="text-xs text-neutral-500">
-        Props Collection은 값을 그대로 건네고, Prop Getter는 사용자 props를 받아 규칙대로 합쳐서 건넨다.
+        Props Collection은 값을 그대로 건네고, Prop Getter는 사용자 props를 받아 규칙에 따라 합쳐서 건넵니다.
       </figcaption>
     </figure>
   );

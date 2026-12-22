@@ -20,34 +20,34 @@ const NAMESPACE: { name: string; code: string; shaking: string; types: string; r
   {
     name: "(a) 정적 속성",
     code: "Object.assign(Tabs, { List, Trigger })",
-    shaking: "Tabs를 import하면 하위 부품도 함께 딸려 온다. 안 쓰는 부품도 번들에 남는다.",
-    types: "Object.assign의 반환 타입으로 추론된다.",
-    rsc: "클라이언트 모듈의 export는 참조로 바뀌므로 서버 컴포넌트에서 Tabs.List 점 표기가 안 되는 경우가 있다.",
-    autocomplete: "Tabs. 까지만 치면 후보가 뜬다.",
+    shaking: "Tabs를 import하면 하위 컴포넌트도 함께 따라옵니다. 쓰지 않는 컴포넌트도 번들에 남습니다.",
+    types: "Object.assign의 반환 타입으로 추론됩니다.",
+    rsc: "클라이언트 모듈의 export는 참조로 바뀌므로 서버 컴포넌트에서 Tabs.List 점 표기가 동작하지 않는 경우가 있습니다.",
+    autocomplete: "Tabs.까지만 입력하면 후보가 뜹니다.",
   },
   {
     name: "(b) 개별 named export",
     code: "export { TabsList, TabsTrigger }",
-    shaking: "쓰는 것만 import하므로 가장 유리하다.",
-    types: "각자 독립된 타입이라 가장 단순하다.",
-    rsc: "각각이 클라이언트 참조로 export되어 서버 컴포넌트에서도 안전하다.",
-    autocomplete: "import 문에서 이름을 직접 골라야 한다. 이름에 접두사(Tabs)를 반복한다.",
+    shaking: "쓰는 것만 import하므로 가장 유리합니다.",
+    types: "각자 독립된 타입이라 가장 단순합니다.",
+    rsc: "각각이 클라이언트 참조로 export되어 서버 컴포넌트에서도 안전합니다.",
+    autocomplete: "import 문에서 이름을 직접 골라야 합니다. 이름마다 접두사(Tabs)를 반복해야 합니다.",
   },
   {
     name: "(c) 모듈 네임스페이스",
     code: "import * as Tabs from './tabs'",
-    shaking: "번들러가 사용하는 멤버만 남길 수 있다.",
-    types: "모듈 export 그대로 타입이 된다.",
-    rsc: "점 표기 대상이 객체가 아니라 모듈이므로 서버 컴포넌트에서도 동작한다. Radix가 쓰는 방식이다.",
-    autocomplete: "Tabs. 뒤에 Root, List, Trigger 후보가 뜬다. 사용자가 import * as를 써야 한다.",
+    shaking: "번들러가 사용하는 멤버만 남길 수 있습니다.",
+    types: "모듈 export가 그대로 타입이 됩니다.",
+    rsc: "점 표기 대상이 객체가 아니라 모듈이므로 서버 컴포넌트에서도 동작합니다. Radix가 쓰는 방식입니다.",
+    autocomplete: "Tabs. 뒤에 Root, List, Trigger 후보가 뜹니다. 사용하는 쪽에서 import * as를 써야 합니다.",
   },
   {
-    name: "(d) 헬퍼로 붙이기",
+    name: "(d) 헬퍼 함수로 붙이기",
     code: "withSubcomponents(Root, { List, Trigger })",
-    shaking: "(a)와 같다. 붙이는 순간 모두 연결된다.",
-    types: "반환 타입이 Root & Subs로 추론되어 수동 타입 선언이 필요 없다.",
-    rsc: "(a)와 같은 제약이 있다.",
-    autocomplete: "(a)와 같다. 붙이는 규칙을 한 군데에 모아 둘 수 있다.",
+    shaking: "(a)와 같습니다. 붙이는 순간 하위 컴포넌트가 모두 연결됩니다.",
+    types: "반환 타입이 Root & Subs로 추론되어 타입을 직접 선언할 필요가 없습니다.",
+    rsc: "(a)와 같은 제약이 있습니다.",
+    autocomplete: "(a)와 같습니다. 붙이는 규칙을 한 곳에 모을 수 있습니다.",
   },
 ];
 
@@ -56,15 +56,15 @@ export default function CompoundComponentsPage() {
     <article className="space-y-12">
       <PostHeader
         eyebrow="디자인 패턴 · 08.5"
-        title="Compound Components: 함께 동작하는 부품으로 API 만들기"
-        summary="여러 부품이 하나의 상태를 공유하며 짝을 이뤄 동작하게 만들고, 배치와 조립은 사용하는 쪽에 맡기는 패턴이다. props를 하나씩 늘려 가는 대신 Context로 부품을 연결하면, 감싸기·순서 변경·동적 추가에도 깨지지 않는다."
+        title="Compound Components: 하위 컴포넌트를 조합해서 쓰는 API 만들기"
+        summary="Compound Components는 여러 컴포넌트가 하나의 상태를 공유하며 함께 동작하게 만들고, 배치와 조합은 사용하는 쪽에 맡기는 패턴입니다. props를 계속 늘리는 대신 Context로 하위 컴포넌트를 연결하면, 다른 컴포넌트로 감싸거나 순서를 바꾸거나 동적으로 추가해도 동작합니다."
       />
 
       <Section title="한눈에 보기: 구조">
         <p>
-          <code>{"<Tabs>"}</code>가 선택 상태를 들고 Context로 제공하고, <code>Tabs.List</code>,{" "}
-          <code>Tabs.Trigger</code>, <code>Tabs.Panel</code>이 그 상태를 읽는다. HTML의{" "}
-          <code>{"<select>"}</code>와 <code>{"<option>"}</code>이 짝을 이루는 것과 같은 구조다.
+          <code>{"<Tabs>"}</code>가 선택 상태를 가지고 Context로 제공하면, <code>Tabs.List</code>,{" "}
+          <code>Tabs.Trigger</code>, <code>Tabs.Panel</code>이 그 상태를 읽습니다. HTML에서{" "}
+          <code>{"<select>"}</code>와 <code>{"<option>"}</code>이 함께 동작하는 것과 같은 구조입니다.
         </p>
         <CompoundDiagram />
         <CodeBlock title="사용하는 모습 (예시)" highlightLines={[1]}>{`
@@ -78,59 +78,59 @@ export default function CompoundComponentsPage() {
 </Tabs>
 `}</CodeBlock>
         <p>
-          한편 같은 구조를 &quot;레이아웃의 빈자리에 내용을 꽂는다&quot;는 관점에서 보면{" "}
+          같은 구조를 &quot;레이아웃의 정해진 자리에 내용을 넣는다&quot;는 관점에서 보면{" "}
           <Link href="/topics/patterns/slot" className="underline underline-offset-4">
             Slot(08.11)
           </Link>
-          이 된다. 이 글은 부품들이 <strong>상태를 공유하며 함께 동작</strong>하는 쪽에, Slot은{" "}
-          <strong>자리를 정하고 내용을 꽂는</strong> 쪽에 초점을 둔다.
+          이 됩니다. 이 글은 하위 컴포넌트들이 <strong>상태를 공유하며 함께 동작</strong>하는 점을, Slot은{" "}
+          <strong>자리를 정하고 내용을 넣는</strong> 점을 다룹니다.
         </p>
       </Section>
 
-      <Section title="언제 쓰나">
+      <Section title="언제 쓰는가">
         <ul className="list-disc space-y-1 pl-5">
           <li>
-            부품끼리 상태를 공유해야 하는 헤드리스 UI: Tabs, Accordion, Select, Menu, Dialog, Popover.
+            하위 컴포넌트끼리 상태를 공유해야 하는 헤드리스 UI: Tabs, Accordion, Select, Menu, Dialog, Popover
           </li>
           <li>
             사용하는 쪽이 배치를 바꾸고 싶은 컴포넌트: 트리거와 패널 사이에 구분선을 넣거나, 탭 옆에 배지·아이콘을
-            붙이거나, 특정 항목만 다른 레이아웃으로 그릴 때.
+            붙이거나, 특정 항목만 다른 레이아웃으로 그릴 때
           </li>
           <li>
             대표 사례: Radix UI(<code>Tabs.Root</code>, <code>Tabs.List</code>), Headless UI, Reach UI, React Aria.
-            대부분의 헤드리스 UI 라이브러리가 이 패턴이다.
+            대부분의 헤드리스 UI 라이브러리가 이 패턴을 씁니다.
           </li>
         </ul>
-        <Callout title="지금도 쓰나">
+        <Callout title="지금도 쓰는 패턴인가">
           <ul className="list-disc space-y-1 pl-5">
             <li>
-              <strong>현역 표준 패턴이다.</strong> Context와 <code>use</code>로 구현하는 방식은 Hooks 이후에도
-              그대로 유효하다.
+              <strong>지금도 표준으로 쓰는 패턴입니다.</strong> Context와 <code>use</code>로 구현하는 방식은 Hooks 이후에도
+              그대로 유효합니다.
             </li>
             <li>
               <strong>
                 <Term description="React.Children.map으로 자식을 순회하며 cloneElement로 props를 끼워 넣는 구현. 자식이 직접 자식이어야 하고 순서(index)에 의존한다.">
                   Children/cloneElement
                 </Term>{" "}
-                기반 구현은 구식이다.
+                기반 구현은 이제 쓰지 않습니다.
               </strong>{" "}
-              React 문서도 <code>Children</code>·<code>cloneElement</code> 사용을 취약한 방식으로 보고 Context 등의
-              대안을 권한다. 아래 &quot;문제&quot;에서 어떻게 깨지는지 직접 본다.
+              React 문서도 <code>Children</code>·<code>cloneElement</code> 사용을 깨지기 쉬운 방식으로 보고 Context 등의
+              대안을 권합니다. 아래 &quot;문제&quot;에서 어떻게 깨지는지 직접 확인합니다.
             </li>
             <li>
-              <strong>Server Components 주의.</strong> 클라이언트 컴포넌트에 붙인 정적 속성(
-              <code>Tabs.List</code>)을 서버 컴포넌트에서 점 표기로 쓰면 문제가 생길 수 있다. 그래서 개별
+              <strong>서버 컴포넌트에서는 주의가 필요합니다.</strong> 클라이언트 컴포넌트에 붙인 정적 속성(
+              <code>Tabs.List</code>)을 서버 컴포넌트에서 점 표기로 쓰면 오류가 날 수 있습니다. 그래서 개별
               export(<code>TabsList</code>)를 함께 제공하는 라이브러리가 많고, Radix는 모듈 네임스페이스(
-              <code>import * as Tabs</code>)로 이 문제를 피한다.
+              <code>import * as Tabs</code>)로 이 문제를 피합니다.
             </li>
           </ul>
         </Callout>
       </Section>
 
-      <Section label="문제" title="props 폭발, 그리고 cloneElement가 깨지는 순간">
+      <Section label="문제" title="props가 계속 늘어나고, cloneElement 방식은 쉽게 깨진다">
         <SubSection title="1. 모놀리식 API">
           <p>
-            탭 목록을 데이터로 받아 컴포넌트 하나가 모든 것을 그리면 처음엔 간단하다. 하지만 요구가 생길 때마다 prop이 늘어난다.
+            탭 목록을 데이터로 받아 컴포넌트 하나가 모든 것을 그리면 처음에는 간단합니다. 하지만 요구사항이 생길 때마다 prop이 늘어납니다.
           </p>
         </SubSection>
         <CodeBlock title="patterns/compound-components/_components/monolithic-tabs.ts (예시)" highlightLines={[1]}>{`
@@ -146,12 +146,12 @@ export default function CompoundComponentsPage() {
 />
 `}</CodeBlock>
         <p>
-          children을 뺀 설정 props만 7개다. 새 요구마다 prop과 분기가 늘고, 사용하지 않는 사람도 이 API 전체를 알아야
-          한다.
+          children을 뺀 설정 props만 7개입니다. 새 요구사항마다 prop과 분기가 늘고, 일부 기능만 쓰는 사람도 이 API 전체를 알아야
+          합니다.
         </p>
         <SubSection title="2. cloneElement 기반 구현">
           <p>
-            prop 폭발을 피하려고 자식을 직접 쓰게 하되, 부모가 <code>Children.map</code>으로 자식에 props를 끼워 넣는 구현이다.
+            prop이 늘어나는 것을 피하려고 자식을 직접 쓰게 하고, 부모가 <code>Children.map</code>으로 자식에 props를 넣어 주는 구현입니다.
           </p>
         </SubSection>
         <CodeBlock title="patterns/compound-components/_components/tabs-bad.tsx">{`
@@ -172,25 +172,25 @@ function BadTabs({ children, panels }) {
 }
 `}</CodeBlock>
         <p>
-          아래 데모에서 <strong>트리거를 Badge로 감싸기</strong>를 켜고 탭을 클릭해 보자. 탭 아래 결과 칸이 &quot;어긋남&quot;으로 바뀐다. 감싼{" "}
-          <code>WithBadge</code>가 props를 받아 버리고 안쪽 트리거에 넘기지 않으므로 아무 탭도 동작하지 않는다.{" "}
-          <strong>마지막 트리거를 Fragment로 묶기</strong>도 같은 식으로 마지막 탭이 죽는다. 또 리뷰 탭을 선택한 뒤{" "}
-          <strong>맨 앞에 탭 추가</strong>를 누르면, 선택이 &quot;리뷰&quot;가 아니라 &quot;2번째 자리&quot;에 붙어 있어
-          다른 탭 내용이 보인다.
+          아래 데모에서 <strong>트리거를 Badge로 감싸기</strong>를 켜고 탭을 클릭하세요. 탭 아래 결과 영역에 &quot;불일치&quot;가 표시됩니다. 감싼{" "}
+          <code>WithBadge</code>가 props를 받고 안쪽 트리거에 넘기지 않으므로 어떤 탭도 동작하지 않습니다.{" "}
+          <strong>마지막 트리거를 Fragment로 묶기</strong>를 켜면 같은 이유로 마지막 탭이 동작하지 않습니다. 또 리뷰 탭을 선택한 뒤{" "}
+          <strong>맨 앞에 탭 추가</strong>를 누르면, 선택이 &quot;리뷰&quot;가 아니라 &quot;2번째 자리&quot;에 남아
+          다른 탭의 내용이 보입니다.
         </p>
         <TabsDemo variants={["bad"]} />
       </Section>
 
-      <Section label="해결" title="Context로 연결하고 value로 식별한다">
+      <Section label="해결" title="Context로 연결하고 value로 구분한다">
         <p>
-          <strong>원인:</strong> 부모가 자식 요소를 &quot;열어 보고&quot; props를 끼우는 방식은 자식이{" "}
-          <strong>정확히 직접 자식</strong>이고 <strong>순서가 고정</strong>이어야만 성립한다. 컴포넌트 구성은 감싸고
-          나누고 조건부로 그리는 것이 본질인데, 이 방식은 그 자유를 막는다.
+          <strong>원인:</strong> 부모가 자식 요소를 직접 순회하며 props를 넣는 방식은 자식이{" "}
+          <strong>직접 자식</strong>이고 <strong>순서가 고정</strong>일 때만 동작합니다. 컴포넌트는 다른 컴포넌트로 감싸고,
+          나누고, 조건부로 그리는 일이 흔한데 이 방식은 그런 구성을 허용하지 않습니다.
         </p>
         <p>
-          <strong>해결:</strong> 상태를 Context로 제공하면 부품이 트리의 어디에 있든 상태를 읽는다. 식별은 index가
-          아니라 각 부품이 받는 <code>value</code>로 한다. 그러면 순서가 바뀌거나 탭이 추가되어도 &quot;리뷰 탭&quot;은
-          계속 &quot;리뷰 탭&quot;이다.
+          <strong>해결:</strong> 상태를 Context로 제공하면 하위 컴포넌트가 트리의 어디에 있든 상태를 읽을 수 있습니다. 탭은 index가
+          아니라 각 컴포넌트가 받는 <code>value</code>로 구분합니다. 그러면 순서가 바뀌거나 탭이 추가되어도 &quot;리뷰 탭&quot;은
+          계속 &quot;리뷰 탭&quot;입니다.
         </p>
         <CodeBlock title="patterns/compound-components/_components/tabs-good.tsx">{`
 const TabsContext = createContext<TabsContextValue | null>(null);
@@ -221,16 +221,16 @@ function TabsPanel({ value, children }) {
 }
 `}</CodeBlock>
         <p>
-          같은 조작을 나란히 해 보자. 감싸기, Fragment, 맨 앞에 탭 추가를 켜도 오른쪽(Context)은 정상이다. 탭 추가는
-          <code>tabs.map</code>으로 데이터를 렌더하는 일반적인 방식 그대로이고, 각 부품이 <code>value</code>로 자신을
-          알기 때문에 선택이 유지된다.
+          같은 조작을 두 구현에서 나란히 해 보세요. 감싸기, Fragment, 맨 앞에 탭 추가를 켜도 오른쪽(Context)은 정상입니다. 탭 추가는
+          <code>tabs.map</code>으로 데이터를 렌더하는 일반적인 방식 그대로입니다. 각 하위 컴포넌트가 <code>value</code>로 자신을
+          구분하므로 선택이 유지됩니다.
         </p>
         <TabsDemo variants={["bad", "good"]} />
 
-        <SubSection title="네임스페이스를 어떻게 붙이나">
+        <SubSection title="네임스페이스를 붙이는 방법">
           <p>
-            <code>Tabs.List</code> 같은 이름 붙이기에는 네 가지 방식이 있고, 트리 셰이킹·타입·RSC·자동완성에서 서로
-            다르다.
+            <code>Tabs.List</code>처럼 이름을 붙이는 방법은 네 가지입니다. 방법마다 트리 셰이킹, 타입 추론, RSC 호환, 자동완성이
+            다릅니다.
           </p>
           <div className="overflow-x-auto">
             <table className="w-full min-w-[720px] text-left text-sm">
@@ -276,19 +276,19 @@ export const Tabs = withSubcomponents(TabsRoot, {
 // 서버 컴포넌트에서 쓸 수 있도록 개별 export도 함께 제공한다
 export { TabsList, TabsTrigger, TabsPanel };
 `}</CodeBlock>
-          <Callout title="이 글의 데모는 어떤 방식인가">
-            데모는 (d)로 <code>Tabs.List</code> 점 표기를 만들고 (b)의 개별 export도 함께 둔다. 이 앱은 데모를 클라이언트
-            컴포넌트에서만 쓰므로 둘 다 동작한다. 라이브러리를 만든다면 서버 컴포넌트 사용을 염두에 두고 (b)나 (c)를
-            제공하는 편이 안전하다.
+          <Callout title="이 글의 데모가 쓴 방식">
+            데모는 (d)로 <code>Tabs.List</code> 점 표기를 만들고 (b)의 개별 export도 함께 둡니다. 이 앱은 데모를 클라이언트
+            컴포넌트에서만 쓰므로 둘 다 동작합니다. 라이브러리를 만든다면 서버 컴포넌트에서도 쓸 수 있도록 (b)나 (c)를
+            제공하는 편이 안전합니다.
           </Callout>
         </SubSection>
 
-        <SubSection title="보통 어떻게 테스트하나">
+        <SubSection title="테스트하는 방법">
           <p>
-            compound 컴포넌트는 &quot;사용하는 모양 그대로&quot; 렌더해서 사용자 관점으로 검증한다. role(
-            <code>tab</code>, <code>tabpanel</code>)로 요소를 찾고, 클릭·키보드 조작 뒤 접근성 속성과 보이는 패널을
-            단언한다. Context에 어떤 값이 들었는지 같은 구현 세부는 테스트하지 않는다. 그래야 내부를 바꿔도 테스트가
-            깨지지 않는다.
+            compound 컴포넌트는 사용하는 코드 그대로 렌더해서 사용자 관점에서 검증합니다. role(
+            <code>tab</code>, <code>tabpanel</code>)로 요소를 찾고, 클릭이나 키보드 조작 뒤에 접근성 속성과 보이는 패널을
+            assert합니다. Context에 어떤 값이 들어 있는지 같은 구현 세부 사항은 테스트하지 않습니다. 그래야 내부 구현을 바꿔도 테스트가
+            깨지지 않습니다.
           </p>
           <CodeBlock title="patterns/compound-components/tabs.test.tsx (예시)">{`
 import { render, screen } from "@testing-library/react";
@@ -340,11 +340,11 @@ it("Provider 밖에서 쓰면 에러를 던진다", () => {
         </SubSection>
       </Section>
 
-      <Section label="비교" title="감싸거나 순서가 바뀌어도 Context 방식만 올바른 패널을 연다">
+      <Section label="비교" title="감싸거나 순서를 바꿔도 Context 방식만 올바른 패널을 보여 준다">
         <p>
-          같은 조작을 두 구현에 해 보고 화면에서 일어난 일을 적었다. 트리거를 감싼 뒤에는 개요·스펙·리뷰 탭을 차례로
-          눌렀다. 공개 API 크기는 모놀리식이 설정 props 7개, compound가 3개다. 새 요구가 올 때 모놀리식은 prop이
-          늘고 compound는 부품을 조합해서 푼다. 고르는 기준은 아래 트레이드오프에 적었다.
+          같은 조작을 두 구현에서 해 보고 화면에서 일어난 일을 적었습니다. 트리거를 감싼 뒤에는 개요·스펙·리뷰 탭을 차례로
+          눌렀습니다. 공개 API 크기는 모놀리식이 설정 props 7개, compound가 3개입니다. 새 요구사항이 생기면 모놀리식은 prop이
+          늘고, compound는 하위 컴포넌트를 조합해서 해결합니다. 고르는 기준은 아래 트레이드오프에 적었습니다.
         </p>
         <OutcomeTable
           columns={["cloneElement + index", "Context + value"]}
@@ -352,15 +352,15 @@ it("Provider 밖에서 쓰면 에러를 던진다", () => {
             {
               action: "트리거를 Badge로 감싸고 탭 세 개를 차례로 누른다",
               results: [
-                "세 번 중 두 번은 누른 탭이 아니라 엉뚱한 패널이 보인다",
-                "누른 탭의 패널이 매번 열린다",
+                "세 번 중 두 번은 누른 탭과 다른 패널이 보입니다",
+                "누른 탭의 패널이 매번 열립니다",
               ],
             },
             {
               action: "리뷰 탭을 고른 뒤 맨 앞에 탭을 추가한다",
               results: [
-                "선택이 리뷰가 아니라 같은 자리의 다른 탭으로 옮겨 간다",
-                "리뷰 탭이 계속 선택되어 있다",
+                "선택이 리뷰가 아니라 같은 자리(index)의 다른 탭으로 옮겨 갑니다",
+                "리뷰 탭이 계속 선택되어 있습니다",
               ],
             },
           ]}
@@ -369,21 +369,21 @@ it("Provider 밖에서 쓰면 에러를 던진다", () => {
         <Callout title="개선되지 않은 것">
           <ul className="list-disc space-y-1 pl-5">
             <li>
-              <strong>탭을 추가한 직후 마지막 탭을 누르는 경우는 두 방식 모두 정상이었다.</strong> index 기반 구현도 클릭한
-              위치의 index로 다시 선택하므로, 추가 직후 새로 클릭하는 경우에는 어긋나지 않는다. index 방식이 깨지는 것은
-              이미 선택된 상태가 유지되어야 할 때와 자식이 감싸질 때다.
+              <strong>탭을 추가한 직후 마지막 탭을 누르는 경우는 두 방식 모두 정상이었습니다.</strong> index 기반 구현도 클릭한
+              위치의 index로 다시 선택하므로, 추가 직후 새로 클릭하는 경우에는 문제가 없습니다. index 방식이 깨지는 경우는
+              이미 선택된 상태를 유지해야 할 때와 자식을 다른 컴포넌트로 감쌌을 때입니다.
             </li>
             <li>
-              <strong>Context 리렌더.</strong> 값이 바뀌면 Context를 읽는 모든 부품이 다시 렌더된다. 탭이 수백 개거나
-              패널이 무거우면 값을 분리(상태 Context와 dispatch Context)하거나 <code>memo</code>가 필요하다.
+              <strong>Context 값이 바뀌면 다시 렌더됩니다.</strong> 값이 바뀌면 Context를 읽는 모든 하위 컴포넌트가 다시 렌더됩니다. 탭이 수백 개거나
+              패널이 무거우면 Context를 상태용과 dispatch용으로 나누거나 <code>memo</code>를 써야 합니다.
             </li>
             <li>
-              <strong>잘못된 배치를 막지 못한다.</strong> <code>Tabs.Trigger</code>를 <code>Tabs.List</code> 밖에 둬도
-              타입 오류가 나지 않는다. 짝이 맞지 않는 <code>value</code>(오타)도 런타임에서야 드러난다.
+              <strong>잘못된 배치를 막지 못합니다.</strong> <code>Tabs.Trigger</code>를 <code>Tabs.List</code> 밖에 둬도
+              타입 오류가 나지 않습니다. 짝이 맞지 않는 <code>value</code>(오타)도 실행해 봐야 알 수 있습니다.
             </li>
             <li>
-              <strong>문서화 비용.</strong> 어떤 부품을 어떤 순서로 조립해야 하는지 사용하는 쪽이 알아야 해서 예제와
-              문서가 필요하다.
+              <strong>문서화가 필요합니다.</strong> 어떤 하위 컴포넌트를 어떻게 조합해야 하는지 사용하는 쪽이 알아야 하므로 예제와
+              문서가 필요합니다.
             </li>
           </ul>
         </Callout>
@@ -402,37 +402,36 @@ it("Provider 밖에서 쓰면 에러를 던진다", () => {
               <tr className="align-top">
                 <td className="py-3 pr-4 font-medium">장점</td>
                 <td className="py-3">
-                  배치·순서·감싸기의 자유, 작은 공개 API, 새 요구가 와도 prop이 늘지 않음, 부품별 접근성 속성 캡슐화.
+                  배치·순서·감싸기가 자유롭고, 공개 API가 작으며, 새 요구사항이 와도 prop이 늘지 않고, 접근성 속성을 하위 컴포넌트마다 캡슐화할 수 있습니다.
                 </td>
               </tr>
               <tr className="align-top">
                 <td className="py-3 pr-4 font-medium">단점</td>
                 <td className="py-3">
-                  Context 리렌더, 잘못된 배치를 허용, 문서화 필요, 부품 조합을 타입으로 강제하기 어려움, 서버 컴포넌트와
-                  점 표기의 호환 이슈.
+                  Context 값이 바뀔 때 다시 렌더되고, 잘못된 배치를 막지 못하고, 문서화가 필요하고, 하위 컴포넌트 조합을 타입으로 강제하기 어렵고, 서버 컴포넌트에서 점 표기가 동작하지 않을 수 있습니다.
                 </td>
               </tr>
               <tr className="align-top">
                 <td className="py-3 pr-4 font-medium">대안</td>
                 <td className="py-3">
-                  항목이 단순하고 고정이면 설정 객체 props, 빈자리에 내용을 꽂는 것이 목적이면{" "}
+                  항목이 단순하고 고정이면 설정 객체 props를 씁니다. 정해진 자리에 내용을 넣는 것이 목적이면{" "}
                   <Link href="/topics/patterns/slot" className="underline underline-offset-4">
                     Slot(08.11)
                   </Link>
-                  , 동작만 재사용하고 마크업은 완전히 맡기려면{" "}
+                  을 씁니다. 동작만 재사용하고 마크업은 사용하는 쪽에 맡기려면{" "}
                   <Link href="/topics/patterns/prop-getters" className="underline underline-offset-4">
                     Prop Getters(08.10)
                   </Link>
-                  .
+                  을 씁니다.
                 </td>
               </tr>
             </tbody>
           </table>
         </div>
         <p>
-          <strong>이럴 땐 쓰지 않는다:</strong> 부품 사이에 공유할 상태가 없는 단순한 레이아웃, 항목이 고정되어 있고
-          사용자가 조립할 일이 없는 내부 전용 컴포넌트, 한 번만 쓰는 화면. 이때는 props 몇 개로 충분하고 부품을 쪼갠
-          비용이 더 크다.
+          <strong>이럴 땐 쓰지 않습니다.</strong> 하위 컴포넌트 사이에 공유할 상태가 없는 단순한 레이아웃, 항목이 고정되어 있고
+          사용하는 쪽이 조합할 일이 없는 내부 전용 컴포넌트, 한 번만 쓰는 화면이 해당합니다. 이때는 props 몇 개로 충분하고 컴포넌트를 쪼개는
+          비용이 더 큽니다.
         </p>
       </Section>
 

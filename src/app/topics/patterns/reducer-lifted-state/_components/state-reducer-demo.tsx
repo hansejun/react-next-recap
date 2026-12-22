@@ -16,7 +16,7 @@ const limitedReducer: CartReducer = (state, action) => {
   };
 };
 
-/** useCart({ reducer })로 기본 전이에 "수량 최대 5개" 규칙을 덧붙이는 예 */
+/** useCart({ reducer })로 기본 상태 변경에 "수량 최대 5개" 규칙을 덧붙이는 예 */
 export function StateReducerDemo() {
   const [limited, setLimited] = useState(false);
   const { state, setQuantity } = useCart({ reducer: limited ? limitedReducer : cartReducer });
