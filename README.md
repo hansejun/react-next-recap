@@ -192,6 +192,7 @@ React 밖에서 바뀌는 값을 안전하게 구독하는 훅: 동작 원리, �
 | 13.5 | 시각적 회귀 테스트와 ARIA 스냅샷 | 픽셀 비교, ARIA 스냅샷, 동작 단언이 각각 어떤 변경을 잡는지 비교하고 렌더링 차이로 생기는 가짜 실패 다루기 | `/topics/frontend-testing/visual-regression` |
 | 13.6 | AI 하네스: 에이전트의 결과물을 테스트와 CI로 검사하기 | 프롬프트 규칙만으로는 막지 못하는 AI의 결과물을 hook, 테스트 잠금, CI, 브라우저 검증으로 걸러 내는 하네스 설계 | `/topics/frontend-testing/ai-harness` |
 | 13.7 | AI가 작성한 테스트 검증하기 | 커버리지 100%인 AI 테스트가 버그를 놓치는 것을 뮤테이션 테스트로 확인하고, 테스트의 유효성을 검증하는 다섯 가지 장치 정리 | `/topics/frontend-testing/ai-test-verification` |
+| 13.8 | AI와 TDD: 누가 테스트를 먼저 쓰는가 | 에이전트에게 TDD 절차를 시키는 관점과 사람이 쓴 테스트를 목표로 주는 관점을 국내외 글과 실험으로 비교하고, 프론트엔드에서 테스트를 먼저 쓸 대상 정하기 | `/topics/frontend-testing/ai-tdd` |
 
 ## 실행
 

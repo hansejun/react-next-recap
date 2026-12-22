@@ -371,8 +371,8 @@ specs/의 수용 기준과 바뀐 테스트 파일만 읽고 아래 질문에만
         <Link href="/topics/frontend-testing/ai-harness" className={link}>
           ← 13.6 AI 하네스: 에이전트의 결과물을 테스트와 CI로 검사하기
         </Link>
-        <Link href="/topics/frontend-testing" className={link}>
-          프론트엔드 테스트 개요 →
+        <Link href="/topics/frontend-testing/ai-tdd" className={link}>
+          13.8 AI와 TDD: 누가 테스트를 먼저 쓰는가 →
         </Link>
       </PostFooter>
     </article>

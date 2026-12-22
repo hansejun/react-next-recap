@@ -69,6 +69,13 @@ const QUESTIONS: { question: string; answer: string; page: string; slug: string 
     page: "13.6, 13.7",
     slug: "ai-harness",
   },
+  {
+    question: "AI 에이전트에게 TDD를 시키나?",
+    answer:
+      "TDD 절차를 에이전트에게 지시하는 방법은 근거가 없습니다. 한 실험에서 뮤테이션 점수는 비슷했고 토큰은 3배 넘게 들었습니다. 대신 사람이 명세에서 기대값을 정한 테스트를 먼저 주고 잠급니다. 새 테스트가 수정 전 코드에서 실패하는지는 CI가 확인합니다.",
+    page: "13.8",
+    slug: "ai-tdd",
+  },
 ];
 
 const CASES: { company: string; title: string; href: string; lesson: string; page: string }[] = [
@@ -114,6 +121,13 @@ const CASES: { company: string; title: string; href: string; lesson: string; pag
     lesson: "“테스트가 실패하면 테스트부터 고치지 말고 원인을 분석하라”는 규칙을 하네스에 넣었습니다.",
     page: "13.6",
   },
+  {
+    company: "Sauce (모비두)",
+    title: "AI가 쓴 테스트를 어떻게 신뢰할 수 있을까 (2026-08)",
+    href: "https://sauce.im/blog/ai-tests",
+    lesson: "사람이 테스트 케이스 표를 먼저 승인하고, 기대값이 어긋난 실패는 AI가 고치지 않고 사람에게 넘깁니다.",
+    page: "13.8",
+  },
 ];
 
 const PAGES = [
@@ -124,6 +138,7 @@ const PAGES = [
   { slug: "visual-regression", title: "13.5 시각적 회귀 테스트와 ARIA 스냅샷" },
   { slug: "ai-harness", title: "13.6 AI 하네스: 에이전트의 결과물을 테스트와 CI로 검사하기" },
   { slug: "ai-test-verification", title: "13.7 AI가 작성한 테스트 검증하기" },
+  { slug: "ai-tdd", title: "13.8 AI와 TDD: 누가 테스트를 먼저 쓰는가" },
 ];
 
 export default function FrontendTestingOverviewPage() {
@@ -171,7 +186,7 @@ export default function FrontendTestingOverviewPage() {
             <Term description="AI 에이전트에서 모델을 뺀 모든 것. 규칙 문서, 도구, 검사, 실행 환경, 권한이 여기에 들어갑니다. 행동 전에 방향을 알려 주는 가이드(guide)와 행동 뒤에 결과를 확인하는 센서(sensor)로 이뤄집니다.">
               하네스
             </Term>
-            로 쓰는 방법과, AI가 작성한 테스트를 검증하는 방법을 다룹니다.
+            로 쓰는 방법과, AI가 작성한 테스트를 검증하는 방법을 다룹니다. 13.8은 에이전트와 TDD를 함께 쓰는 방법을 비교합니다.
           </p>
         </SubSection>
       </Section>
@@ -356,7 +371,7 @@ export default function FrontendTestingOverviewPage() {
         <p>
           13.1~13.5는 계층마다 흔한 실수를 문제 → 해결 → 비교 순서로 재현합니다. 13.6은 AI 에이전트의 결과물을 자동으로 검사하는
           하네스를, 13.7은 AI가 작성한 테스트가 결함을 잡아내는 능력을 측정하는 방법을 다룹니다. 이 주제에서 가장 중요한 두
-          글입니다.
+          글입니다. 13.8은 AI 에이전트와 TDD를 함께 쓸 때 테스트를 누가 먼저 써야 하는지를 국내외 글과 실험으로 비교합니다.
         </p>
         <ol className="space-y-2">
           {PAGES.map((page) => (
