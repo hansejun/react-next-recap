@@ -214,8 +214,8 @@ export function DemoFrame({
         ))}
       </div>
       <p className="text-xs text-neutral-600 dark:text-neutral-400">
-        실제 페이지를 iframe으로 띄운 것이다. 지표는 지금 이 브라우저에서 측정한 값이라, 글의 측정값(느린 네트워크
-        조건)보다 훨씬 작게 나온다.
+        실제 페이지를 iframe으로 띄운 것입니다. 지표는 지금 이 브라우저에서 측정한 값이라, 글의 측정값(느린 네트워크
+        조건)보다 훨씬 작게 나옵니다.
       </p>
     </LiveDemo>
   );
