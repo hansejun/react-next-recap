@@ -4,23 +4,23 @@ export const METRIC = {
   // 01 상태 변경
   scrollGap: {
     name: "맨 아래까지 남은 거리",
-    description: "전송한 뒤 채팅 목록이 맨 아래에서 몇 px 떨어져 멈췄는지. 0px이면 방금 보낸 메시지가 온전히 보인다.",
+    description: "전송한 뒤 채팅 목록이 맨 아래에서 몇 px 떨어져 멈췄는지. 0px이면 방금 보낸 메시지가 온전히 보입니다.",
   },
   // 공통
   nextPaint: {
     name: "클릭 → 다음 페인트",
     description:
-      "클릭한 순간부터 그 결과가 담긴 첫 프레임이 그려지기까지 걸린 시간. INP가 재는 구간과 같다. requestAnimationFrame 직후의 태스크 시각으로 근사한다.",
+      "클릭한 순간부터 그 결과가 담긴 첫 프레임이 그려지기까지 걸린 시간. INP가 재는 구간과 같습니다. requestAnimationFrame 직후의 태스크 시각으로 근사합니다.",
   },
   longestTask: {
     name: "가장 긴 작업",
     description:
-      "메인 스레드를 쉬지 않고 붙잡은 가장 긴 시간(Long Tasks API). 이 동안에는 입력도 페인트도 처리되지 않는다. 50ms 미만은 보고되지 않는다.",
+      "메인 스레드가 쉬지 않고 일한 가장 긴 시간(Long Tasks API). 이 동안에는 입력도 페인트도 처리되지 않습니다. 50ms 미만은 보고되지 않습니다.",
   },
   // 02 로딩 표시
   loadingVisible: {
     name: "로딩 표시가 보인 시간",
-    description: "'집계 중...' 문구가 실제로 화면에 그려져 있던 시간. 프레임마다 DOM을 확인해 잰다.",
+    description: "'집계 중...' 문구가 실제로 화면에 그려져 있던 시간. 프레임마다 DOM을 확인해 잽니다.",
   },
   resultShown: {
     name: "결과 표시까지",
@@ -38,11 +38,11 @@ export const METRIC = {
   },
   requests: {
     name: "요청 횟수",
-    description: "실행 버튼을 한 번 누른 뒤 1초 동안 상품 목록을 요청한 횟수. 응답은 20ms 뒤에 온다고 가정한다.",
+    description: "실행 버튼을 한 번 누른 뒤 1초 동안 상품 목록을 요청한 횟수. 응답은 20ms 뒤에 온다고 가정합니다.",
   },
   frames: {
     name: "그려진 프레임",
-    description: "반복이 시작되고 끝날 때까지 브라우저가 화면을 그릴 기회를 얻은 횟수. 0이면 화면이 멈춘 것이다.",
+    description: "반복이 시작되고 끝날 때까지 브라우저가 화면을 그릴 기회를 얻은 횟수. 0이면 화면이 멈춘 것입니다.",
   },
 } as const;
 

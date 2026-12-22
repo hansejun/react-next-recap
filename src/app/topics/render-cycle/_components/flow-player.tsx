@@ -145,7 +145,7 @@ export function FlowPlayer({ scenarios, caption }: { scenarios: FlowScenario[]; 
           {position.index + 1}. {step.title}
           {step.backTo && (
             <span className="ml-2 text-xs font-medium text-rose-600 dark:text-rose-400">
-              ↩ {step.backTo}번으로 되돌아간다
+              ↩ {step.backTo}번으로 되돌아갑니다
             </span>
           )}
         </p>

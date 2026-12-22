@@ -21,7 +21,7 @@ const count = (kind: LoopKind) => {
 /** 데모용 안전장치: 1초가 지나면 반복을 멈춘다 */
 const expired = (kind: LoopKind) => performance.now() > stats[kind].until;
 
-/** 고리 1: 렌더 중 setState */
+/** 무한 루프 1: 렌더 중 setState */
 function RenderLoop() {
   const [open, setOpen] = useState(false);
   count("render");
@@ -33,7 +33,7 @@ function RenderLoop() {
   );
 }
 
-/** 고리 2: useLayoutEffect의 setState */
+/** 무한 루프 2: useLayoutEffect의 setState */
 function LayoutLoop() {
   const ref = useRef<HTMLDivElement>(null);
   const [height, setHeight] = useState(0);
@@ -50,7 +50,7 @@ function LayoutLoop() {
   );
 }
 
-/** 고리 3: useEffect의 setState */
+/** 무한 루프 3: useEffect의 setState */
 function EffectLoop() {
   const [tick, setTick] = useState(0);
   count("effect");
@@ -121,7 +121,7 @@ function LoopCard({ kind, label, Component, first }: (typeof LOOPS)[number] & { 
           <span className="text-neutral-600 dark:text-neutral-400">실행하면 1초 동안 일어난 일이 여기에 나옵니다.</span>
         ) : kind === "effect" ? (
           <>
-            에러 없이 <Emph tone="bad">1초 내내 렌더를 반복했습니다.</Emph> 프레임도 그려져서 화면이 살아 있는 것처럼 보입니다.
+            에러 없이 <Emph tone="bad">1초 내내 렌더를 반복했습니다.</Emph> 프레임도 그려져서 화면이 정상으로 보입니다.
           </>
         ) : (
           <>
@@ -154,8 +154,8 @@ function LoopCard({ kind, label, Component, first }: (typeof LOOPS)[number] & { 
 export function LoopDemo() {
   return (
     <LiveDemo
-      title="무한 렌더가 되는 세 가지 고리"
-      task="'렌더 중 setState'의 실행을 눌러 보세요. 그다음 다른 두 칸도 눌러 어떤 고리는 에러로 끊기고 어떤 고리는 1초 내내 도는지 비교해 보세요."
+      title="무한 렌더링이 되는 세 가지 경우"
+      task="'렌더 중 setState'의 실행을 누르세요. 그다음 다른 두 항목도 눌러, 어떤 경우는 에러로 끊기고 어떤 경우는 1초 내내 반복하는지 비교하세요."
     >
       <div className="grid gap-4 sm:grid-cols-3">
         {LOOPS.map((loop, index) => (

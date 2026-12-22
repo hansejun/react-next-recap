@@ -19,18 +19,18 @@ const ORIGINS: { from: string; where: string; sliced: string; effect: string }[]
 ];
 
 const PHASES: { name: string; does: string; can: string }[] = [
-  { name: "렌더", does: "컴포넌트 함수를 불러 새 결과를 계산하고 이전 결과와 비교한다.", can: "DOM은 그대로다. 버려지거나 다시 실행될 수 있으므로 순수해야 한다." },
-  { name: "커밋", does: "차이를 DOM에 반영하고 ref를 연결한 뒤 useLayoutEffect를 실행한다.", can: "중간에 나뉘지 않는다. 새 DOM을 잴 수 있지만 화면은 아직 옛것이다." },
-  { name: "useEffect", does: "구독, 요청, 로깅처럼 화면과 바로 관련 없는 일을 한다.", can: "페인트 전일 수도 뒤일 수도 있다. 순서에 기대지 않는다." },
-  { name: "페인트", does: "브라우저가 스타일, 레이아웃을 계산하고 픽셀을 그린다.", can: "React의 일이 아니다. 메인 스레드가 비어야 일어난다." },
+  { name: "렌더", does: "컴포넌트 함수를 호출해 새 결과를 계산하고 이전 결과와 비교합니다.", can: "DOM은 그대로입니다. 결과가 버려지거나 다시 실행될 수 있으므로 컴포넌트는 순수해야 합니다." },
+  { name: "커밋", does: "차이를 DOM에 반영하고 ref를 연결한 뒤 useLayoutEffect를 실행합니다.", can: "중간에 나뉘지 않습니다. 새 DOM의 크기를 잴 수 있지만 화면은 아직 이전 그대로입니다." },
+  { name: "useEffect", does: "구독, 요청, 로깅처럼 화면과 바로 관련 없는 일을 합니다.", can: "페인트 전에 실행될 수도 있고 뒤에 실행될 수도 있습니다. 페인트와의 순서에 의존하면 안 됩니다." },
+  { name: "페인트", does: "브라우저가 스타일과 레이아웃을 계산하고 픽셀을 그립니다.", can: "React가 하는 일이 아닙니다. 메인 스레드가 비어야 실행됩니다." },
 ];
 
 const PAGES = [
-  { slug: "state-update", title: "11.1 상태 변경 한 번의 여정", question: "메시지를 보냈는데 왜 맨 아래까지 스크롤되지 않을까?" },
+  { slug: "state-update", title: "11.1 상태 변경이 DOM과 화면에 반영되는 순서", question: "메시지를 보냈는데 왜 맨 아래까지 스크롤되지 않을까?" },
   { slug: "loading-paint", title: "11.2 보이지 않는 로딩 표시", question: "setLoading(true)를 불렀는데 왜 로딩이 안 보일까?" },
-  { slug: "transition", title: "11.3 startTransition의 흐름", question: "무거운 표를 그리는데 어떻게 버튼이 먼저 반응할까?" },
-  { slug: "layout-effect", title: "11.4 useLayoutEffect의 흐름", question: "팝오버가 왜 엉뚱한 곳에 떴다가 튀어 오를까?" },
-  { slug: "infinite-loop", title: "11.5 무한 렌더링의 고리", question: "어떤 무한 렌더는 에러가 나고 어떤 것은 조용할까?" },
+  { slug: "transition", title: "11.3 startTransition의 흐름", question: "무거운 표를 그리는 중에도 어떻게 버튼이 먼저 반응할까?" },
+  { slug: "layout-effect", title: "11.4 useLayoutEffect의 흐름", question: "팝오버가 왜 잘못된 위치에 한 번 나타났다가 옮겨질까?" },
+  { slug: "infinite-loop", title: "11.5 무한 렌더링: setState 위치별 증상과 해결", question: "어떤 무한 렌더링은 에러가 나고 어떤 것은 조용할까?" },
 ];
 
 export default function RenderCycleOverviewPage() {
@@ -39,49 +39,49 @@ export default function RenderCycleOverviewPage() {
       <PostHeader
         eyebrow="React · 렌더링 사이클"
         title="렌더링 사이클: 클릭에서 페인트까지"
-        summary="React의 렌더링은 화면을 그리는 일이 아니라 무엇을 바꿀지 계산하는 일이다. 실제로 픽셀이 바뀌려면 이벤트 루프가 React에 차례를 주고, React가 DOM을 바꾸고, 다시 브라우저에 차례가 돌아와야 한다. 이 주제는 세 가지를 하나의 흐름으로 이어서 본다."
+        summary="React의 렌더링은 화면을 그리는 일이 아니라 DOM에서 무엇을 바꿀지 계산하는 일입니다. 화면의 픽셀이 바뀌려면 먼저 React가 렌더하고 커밋해서 DOM을 바꿔야 합니다. 그다음 브라우저가 페인트해야 합니다. 이 주제는 state 변경, 렌더와 커밋, 페인트가 이벤트 루프에서 이어지는 순서를 단계별로 보여 줍니다."
       />
 
       <Section title="왜 필요한가">
         <p>
-          React 문서는 렌더와 커밋을 설명하고, 브라우저 문서는 이벤트 루프와 페인트를 설명한다. 그런데 실무의 문제는 대개
-          그 <strong>경계</strong>에서 생긴다. state를 바꿨는데 DOM은 그대로이고, DOM이 바뀌었는데 화면은 그대로인
-          순간이 있다.
+          React 문서는 렌더와 커밋을 설명하고, 브라우저 문서는 이벤트 루프와 페인트를 설명합니다. 그런데 실무의 문제는 대개
+          두 설명이 만나는 <strong>지점</strong>에서 생깁니다. state를 바꿨는데 DOM은 그대로이거나, DOM이 바뀌었는데 화면은 그대로인
+          순간이 있기 때문입니다.
         </p>
         <ul className="list-disc space-y-1 pl-5">
           <li>
-            <strong>state와 DOM 사이</strong>: 메시지를 추가하고 바로 스크롤하면 새 메시지가 빠진 높이로 움직인다.
+            <strong>state와 DOM 사이</strong>: 메시지를 추가하고 바로 스크롤하면 새 메시지가 빠진 높이까지만 스크롤됩니다.
           </li>
           <li>
-            <strong>DOM과 화면 사이</strong>: 로딩 표시를 켰는데 한 번도 보이지 않는다.
+            <strong>DOM과 화면 사이</strong>: 로딩 표시를 켰는데 화면에 한 번도 나타나지 않습니다.
           </li>
           <li>
-            <strong>렌더와 렌더 사이</strong>: 팝오버가 잘못된 위치에 한 번 보였다가 튄다.
+            <strong>렌더와 렌더 사이</strong>: 팝오버가 잘못된 위치에 한 번 보였다가 올바른 위치로 이동합니다.
           </li>
         </ul>
-        <p>이런 문제는 API를 외워서는 풀기 어렵다. 지금이 흐름의 어디인지 알면 원인과 해결책이 함께 보인다.</p>
+        <p>이런 문제는 API 사용법만 외워서는 풀기 어렵습니다. 지금 코드가 실행되는 시점이 렌더, 커밋, 페인트 중 어디인지 알아야 원인과 해결책을 찾을 수 있습니다.</p>
       </Section>
 
       <Section title="한눈에 보기: 이벤트 루프 안의 React">
         <p>
-          메인 스레드는 하나다. JavaScript 실행, React의 렌더, 브라우저의 페인트가 모두 이 스레드에서 차례를 기다린다.
-          그 순서를 정하는 것이{" "}
-          <Term description="태스크를 하나 꺼내 실행하고, 마이크로태스크를 모두 비우고, 필요하면 화면을 그리는 일을 반복하는 브라우저의 구조.">
+          메인 스레드는 하나뿐입니다. JavaScript 실행, React의 렌더, 브라우저의 페인트가 모두 이 스레드에서 한 번에 하나씩
+          실행됩니다. 그 순서를 정하는 것이{" "}
+          <Term description="태스크를 하나 꺼내 실행하고, 마이크로태스크를 모두 비우고, 필요하면 화면을 그리는 일을 반복하는 브라우저의 구조입니다.">
             이벤트 루프
           </Term>
-          다.
+          입니다. 아래 도식은 태스크, 마이크로태스크, 페인트가 한 사이클에서 실행되는 순서입니다.
         </p>
         <CycleDiagram />
       </Section>
 
       <Section title="단계별로 따라가기">
         <p>
-          채팅 메시지를 하나 추가하는 상황이다. 단계를 넘기며 아래의 <strong>DOM</strong>과 <strong>화면</strong>이 언제
-          달라지고 언제 다시 같아지는지 보자. 두 번째 탭은 같은 setState를 네트워크 응답에서 불렀을 때다.
+          아래 도식은 채팅 메시지를 하나 추가하는 상황입니다. 단계를 넘기면서 <strong>DOM</strong>과 <strong>화면</strong>이 언제
+          달라지고 언제 다시 같아지는지 보세요. 두 번째 탭은 같은 setState를 네트워크 응답에서 불렀을 때입니다.
         </p>
         <FlowPlayer
           scenarios={[clickScenario, asyncScenario]}
-          caption="가로는 시간 순서, 세로는 누가 일하는지를 나타낸다. 위쪽의 태스크·프레임 묶음은 브라우저가 차례를 넘기는 단위다. 칸을 눌러 바로 이동할 수도 있다."
+          caption="가로는 시간 순서, 세로는 일을 하는 주체를 나타냅니다. 위쪽의 태스크·프레임 묶음은 브라우저가 작업을 나누는 단위입니다. 단계를 눌러 바로 이동할 수도 있습니다."
         />
       </Section>
 
@@ -92,7 +92,7 @@ export default function RenderCycleOverviewPage() {
               <tr>
                 <th className="py-2 pr-4 font-medium">단계</th>
                 <th className="py-2 pr-4 font-medium">하는 일</th>
-                <th className="py-2 font-medium">기억할 것</th>
+                <th className="py-2 font-medium">알아 둘 점</th>
               </tr>
             </thead>
             <tbody className={tbody}>
@@ -110,11 +110,11 @@ export default function RenderCycleOverviewPage() {
 
       <Section title="핵심 개념: setState를 부른 곳이 흐름을 정한다">
         <p>
-          같은 <code>setState</code>라도 어디서 불렀는지에 따라 React가 매기는 우선순위(
-          <Term description="React가 업데이트의 급한 정도를 구분하는 내부 값. 같은 lane의 업데이트는 한 번의 렌더로 묶인다.">
+          같은 <code>setState</code>라도 어디서 불렀는지에 따라 React가 정하는 우선순위(
+          <Term description="React가 업데이트의 급한 정도를 구분하는 내부 값. 같은 lane의 업데이트는 한 번의 렌더로 묶입니다.">
             lane
           </Term>
-          )가 다르고, 렌더가 실행되는 자리도 달라진다.
+          )가 다르고, 렌더가 실행되는 자리도 달라집니다. 아래 표는 부른 곳별로 이 차이를 보여 줍니다.
         </p>
         <div className="overflow-x-auto">
           <table className="w-full text-left text-sm">
@@ -139,8 +139,8 @@ export default function RenderCycleOverviewPage() {
           </table>
         </div>
         <p>
-          공식 문서에 모두 적힌 약속은 아니다. 이 프로젝트가 쓰는 React 19.3의 <code>react-dom-client</code> 소스에서
-          확인한 동작이며, 버전에 따라 바뀔 수 있다. 핵심만 줄이면 다음과 같다.
+          이 표는 공식 문서에 모두 적힌 내용이 아닙니다. 이 프로젝트가 쓰는 React 19.3의 <code>react-dom-client</code> 소스에서
+          확인한 동작이며, 버전에 따라 바뀔 수 있습니다. 아래는 소스에서 렌더 시점을 정하는 부분만 줄인 코드입니다.
         </p>
         <CodeBlock title="react-dom-client: 마이크로태스크에서 하는 일 (요약)">{`
 function processRootScheduleInMicrotask() {
@@ -158,26 +158,26 @@ function processRootScheduleInMicrotask() {
       </Section>
 
       <Section title="주의할 점">
-        <Callout title="useEffect는 '페인트 뒤'가 아니다">
-          흔히 그렇게 외우지만 절반만 맞다. 클릭에서 시작한 업데이트라면 페인트 전에 실행된다(11.1의 실제 기록에서 볼 수
-          있다). 반드시 페인트 전이어야 하면 <code>useLayoutEffect</code>를, 반드시 페인트 뒤여야 하면 직접 기다리는 코드를
-          쓴다.
+        <Callout title="useEffect가 항상 페인트 뒤에 실행되는 것은 아니다">
+          useEffect는 페인트 뒤에 실행된다고 흔히 알려져 있지만 절반만 맞습니다. 클릭에서 시작한 업데이트라면 페인트 전에 실행됩니다(11.1의 실제 기록에서 볼 수
+          있습니다). 반드시 페인트 전에 실행해야 하면 <code>useLayoutEffect</code>를 쓰고, 반드시 페인트 뒤에 실행해야 하면 페인트를 직접 기다리는 코드를
+          씁니다.
         </Callout>
         <Callout title="렌더 횟수와 페인트 횟수는 다르다">
-          한 프레임 안에 렌더가 여러 번 일어나면 마지막 DOM만 그려진다. 반대로 렌더가 없어도 스크롤이나 애니메이션 때문에
-          프레임은 그려진다. 렌더가 많다고 꼭 화면이 깜빡이지 않고, 렌더가 한 번이라고 꼭 빠르지도 않다.
+          한 프레임 안에 렌더가 여러 번 일어나면 마지막 DOM만 그려집니다. 반대로 렌더가 없어도 스크롤이나 애니메이션 때문에
+          프레임은 그려집니다. 그래서 렌더가 많다고 화면이 깜빡이는 것은 아니고, 렌더가 한 번이라고 빠른 것도 아닙니다.
         </Callout>
-        <Callout title="내 앱에서 직접 보려면">
-          Chrome 개발자 도구의 Performance 패널로 기록하면 개발 모드의 React가 Scheduler와 Components 트랙을 함께 남긴다.
-          우선순위별 렌더, 커밋, 이펙트가 브라우저의 태스크·페인트와 같은 시간 축에 놓인다. 개발 모드는 StrictMode 때문에
-          컴포넌트와 이펙트를 한 번씩 더 실행하므로, 횟수와 시간은 프로덕션 빌드에서 잰다.
+        <Callout title="내 앱에서 직접 확인하는 방법">
+          Chrome 개발자 도구의 Performance 패널로 기록하면 개발 모드의 React가 Scheduler와 Components 트랙을 함께 남깁니다.
+          우선순위별 렌더, 커밋, 이펙트가 브라우저의 태스크·페인트와 같은 시간 축에 표시됩니다. 개발 모드는 StrictMode 때문에
+          컴포넌트와 이펙트를 한 번씩 더 실행하므로, 횟수와 시간은 프로덕션 빌드에서 재야 합니다.
         </Callout>
       </Section>
 
       <Section title="실습">
         <p>
-          다섯 가지 실무 상황을 같은 도식으로 따라간다. 데모를 실행하면 클릭부터 페인트까지 실제로 일어난 일이 시간 축에
-          기록된다.
+          다섯 가지 실무 상황을 같은 도식으로 확인합니다. 데모를 실행하면 클릭부터 페인트까지 실제로 일어난 일이 시간 축에
+          기록됩니다.
         </p>
         <ol className="space-y-3">
           {PAGES.map((page) => (

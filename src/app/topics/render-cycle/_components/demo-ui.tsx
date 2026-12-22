@@ -88,7 +88,7 @@ export function TraceTimeline({ entries, id, rows: expectedRows = 8 }: { entries
   if (!entries || entries.length === 0) {
     return (
       <p style={{ minHeight }} className="flex items-center justify-center rounded bg-neutral-50 px-3 py-4 text-center text-xs text-neutral-600 dark:bg-neutral-900 dark:text-neutral-400">
-        조작하면 클릭부터 화면까지 실제로 일어난 일의 기록이 여기에 나타난다.
+        조작하면 클릭부터 화면까지 실제로 일어난 일의 기록이 여기에 나타납니다.
       </p>
     );
   }
