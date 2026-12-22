@@ -1,0 +1,48 @@
+/* 보완한 dialog의 열고 닫는 애니메이션.
+   닫히면 dialog는 곧바로 display: none이 되고 최상위 레이어에서 빠진다.
+   display와 overlay를 allow-discrete로 함께 전환해야 그 순간이 애니메이션이 끝날 때까지 미뤄진다.
+   allow-discrete는 transition 축약형 안에 적는다. transition-behavior로 따로 적으면 빌드 중 축약형에 합쳐지며 빠진다. */
+.smooth-dialog {
+  opacity: 0;
+  scale: 0.96;
+  transition:
+    opacity 0.2s ease-out,
+    scale 0.2s ease-out,
+    overlay 0.2s allow-discrete,
+    display 0.2s allow-discrete;
+}
+.smooth-dialog[open] {
+  opacity: 1;
+  scale: 1;
+}
+/* 열린 첫 프레임의 시작값. 이것이 없으면 열 때는 전환할 "이전 값"이 없어 바로 나타난다 */
+@starting-style {
+  .smooth-dialog[open] {
+    opacity: 0;
+    scale: 0.96;
+  }
+}
+
+.smooth-dialog::backdrop {
+  background-color: rgb(0 0 0 / 0);
+  transition:
+    background-color 0.2s ease-out,
+    overlay 0.2s allow-discrete,
+    display 0.2s allow-discrete;
+}
+.smooth-dialog[open]::backdrop {
+  background-color: rgb(0 0 0 / 0.4);
+}
+@starting-style {
+  .smooth-dialog[open]::backdrop {
+    background-color: rgb(0 0 0 / 0);
+  }
+}
+
+/* 움직임을 줄이라고 설정한 사용자에게는 애니메이션 없이 바로 열고 닫는다 */
+@media (prefers-reduced-motion: reduce) {
+  .smooth-dialog,
+  .smooth-dialog::backdrop {
+    transition: none;
+  }
+}

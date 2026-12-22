@@ -466,6 +466,11 @@ export const topics: Topic[] = [
         title: "AI로 접근성 검증하기",
         description: "AI 에이전트에 접근성 검사를 맡기는 흐름과, AI가 만든 코드·대체 텍스트·검사 결과를 평가하는 기준",
       },
+      {
+        slug: "dialog-limits",
+        title: "네이티브 요소의 한계와 직접 구현할 때",
+        description: "dialog·select·details·날짜 입력처럼 네이티브 요소가 맡지 않는 일을 채우고, 언제 직접 만들어야 하는지 구분하기",
+      },
     ],
   },
   {
