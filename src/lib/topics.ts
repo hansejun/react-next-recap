@@ -61,7 +61,7 @@ export const topics: Topic[] = [
       {
         slug: "blocking",
         title: "미사용",
-        description: "검색어 입력마다 HeavyList를 동기 렌더링해 입력이 버벅이는 상황 확인",
+        description: "검색어 입력마다 HeavyList를 동기 렌더링해 입력이 느려지는 상황 확인",
       },
       {
         slug: "deferred",
@@ -120,7 +120,7 @@ export const topics: Topic[] = [
       {
         slug: "index-key",
         title: "잘못된 key: index와 Math.random()",
-        description: "맨 앞에 항목을 추가하면 체크가 엉뚱한 항목에 붙고, 무작위 key는 매번 전부 다시 마운트되는 상황 확인",
+        description: "맨 앞에 항목을 추가하면 체크가 다른 항목에 붙고, 무작위 key는 매번 전부 다시 마운트되는 상황 확인",
       },
       {
         slug: "stable-key",
@@ -171,21 +171,21 @@ export const topics: Topic[] = [
       {
         slug: "code-splitting",
         title: "코드 스플리팅: 차트 코드를 필요할 때 받기",
-        description: "거의 열지 않는 차트를 lazy로 분리하고, 클릭 후 대기를 미리 받기와 트랜지션으로 메우기",
+        description: "거의 열지 않는 차트를 lazy로 분리하고, 클릭 후 대기를 미리 받기와 트랜지션으로 줄이기",
       },
       {
         slug: "streaming-hydration",
         title: "스트리밍 SSR과 선택적 하이드레이션",
-        description: "무거운 댓글 목록을 경계로 감싸 버튼을 먼저 하이드레이션하고, 클릭이 사라지는 구간 줄이기",
+        description: "무거운 댓글 목록을 경계로 감싸 버튼을 먼저 하이드레이션하고, 클릭이 무시되는 구간 줄이기",
       },
       {
         slug: "resource-loading",
-        title: "리소스 로딩: 이미지 선캐싱과 스타일시트",
+        title: "리소스 로딩: 이미지 미리 받기와 스타일시트",
         description: "이미지를 Promise로 감싸 캡션과 함께 보여 주고 다음 사진을 미리 받기, precedence로 FOUC 없애기",
       },
       {
         slug: "transition",
-        title: "전환 중 화면 유지",
+        title: "트랜지션으로 이전 화면 유지하기",
         description: "탭을 바꿀 때 내용이 fallback으로 사라지는 문제를 startTransition으로 이전 화면을 유지해 해결",
       },
       {
@@ -213,7 +213,7 @@ export const topics: Topic[] = [
       },
       {
         slug: "pipeline",
-        title: "함수형 컴포지션과 파이프라인",
+        title: "함수 합성과 파이프라인",
         description: "배열 체이닝 대신 지연 단계를 pipe로 이어 로그 10만 줄에서 첫 에러 10개만 처리하기",
       },
       {
@@ -234,7 +234,7 @@ export const topics: Topic[] = [
       {
         slug: "timeslicing",
         title: "시간 분할 (Time Slicing)",
-        description: "색인 작업을 yield로 쪼개 5ms씩 실행하고 브라우저에 양보해 입력 반응 지키기",
+        description: "인덱스 작업을 yield로 쪼개 5ms씩 실행하고 브라우저에 양보해 입력 반응 지키기",
       },
     ],
   },
@@ -309,7 +309,7 @@ export const topics: Topic[] = [
   {
     slug: "hydration",
     title: "Hydration",
-    description: "서버 HTML에 이벤트를 연결하는 하이드레이션이 언제 일어나는지, 서버와 브라우저의 결과가 어긋나는 원인과 그 비용",
+    description: "서버 HTML에 이벤트를 연결하는 하이드레이션이 언제 일어나는지, 서버와 브라우저의 결과가 달라지는 원인과 그 비용",
     category: "react-next",
     pages: [
       {
@@ -340,7 +340,7 @@ export const topics: Topic[] = [
       {
         slug: "blast-radius",
         title: "불일치의 비용과 범위",
-        description: "작은 불일치 하나가 페이지 전체를 다시 그려 입력을 지우는 문제와 Suspense 경계로 피해 범위 좁히기",
+        description: "작은 불일치 하나가 페이지 전체를 다시 그려 입력을 지우는 문제와 Suspense 경계로 영향 범위 좁히기",
       },
     ],
   },
@@ -395,8 +395,8 @@ export const topics: Topic[] = [
     pages: [
       {
         slug: "state-update",
-        title: "상태 변경 한 번의 여정",
-        description: "메시지를 보내고 바로 스크롤하면 덜 내려가는 문제로, 클릭에서 마이크로태스크·렌더·커밋·페인트까지 이어지는 흐름 따라가기",
+        title: "상태 변경이 DOM과 화면에 반영되는 순서",
+        description: "메시지를 보내고 바로 스크롤하면 덜 내려가는 문제로, 클릭에서 마이크로태스크·렌더·커밋·페인트까지 이어지는 순서 확인하기",
       },
       {
         slug: "loading-paint",
@@ -415,8 +415,8 @@ export const topics: Topic[] = [
       },
       {
         slug: "infinite-loop",
-        title: "무한 렌더링의 고리",
-        description: "렌더 중·useLayoutEffect·useEffect의 setState가 만드는 고리가 어디서 닫히고 왜 증상이 다른지 비교",
+        title: "무한 렌더링: setState 위치별 증상과 해결",
+        description: "렌더 중·useLayoutEffect·useEffect에서 setState를 부를 때 무한 루프의 증상이 왜 다른지 비교",
       },
     ],
   },
@@ -449,7 +449,7 @@ export const topics: Topic[] = [
       {
         slug: "form-feedback",
         title: "폼 오류와 동적 알림",
-        description: "빨간 테두리로만 알리던 입력 오류를 label·aria-invalid·aria-describedby·aria-live로 들리게 하기",
+        description: "빨간 테두리로만 알리던 입력 오류를 label·aria-invalid·aria-describedby·aria-live로 스크린 리더가 읽게 하기",
       },
       {
         slug: "color",
@@ -487,16 +487,16 @@ export const topics: Topic[] = [
       {
         slug: "integration-msw",
         title: "통합 테스트와 MSW",
-        description: "훅을 통째로 mock한 테스트가 놓치는 데이터 처리 버그를 네트워크만 가짜로 두는 테스트로 잡고, 테스트 사이의 캐시를 격리하기",
+        description: "훅을 통째로 모킹한 테스트가 놓치는 데이터 처리 버그를 서버 응답만 Mock으로 바꾸는 테스트로 잡고, 테스트 사이의 캐시를 격리하기",
       },
       {
         slug: "mock-contract",
-        title: "목 데이터와 실서버의 정합성",
-        description: "서버 응답이 바뀌어도 통과하는 목 데이터를 응답 타입, OpenAPI 생성, 런타임 검증으로 단계별로 묶기",
+        title: "Mock 데이터와 실서버 응답의 정합성",
+        description: "서버 응답이 바뀌어도 테스트가 통과하는 문제를 응답 타입 지정, OpenAPI 생성, 실서버 응답 검증으로 단계별로 잡기",
       },
       {
         slug: "e2e",
-        title: "E2E 테스트: 핵심 여정과 플래키",
+        title: "E2E 테스트: 핵심 사용자 흐름과 flaky 테스트",
         description: "고정 대기 때문에 가끔 실패하는 E2E를 web-first 단언으로 고치고, 시나리오 범위와 서버 쪽 준비(데이터·로그인·외부 장벽) 정하기",
       },
       {
@@ -506,12 +506,12 @@ export const topics: Topic[] = [
       },
       {
         slug: "ai-harness",
-        title: "AI 하네스: 테스트를 에이전트의 피드백 루프로",
+        title: "AI 하네스: 에이전트의 결과물을 테스트와 CI로 검사하기",
         description: "프롬프트 규칙만으로는 막지 못하는 AI의 결과물을 hook, 테스트 잠금, CI, 브라우저 검증으로 걸러 내는 하네스 설계",
       },
       {
         slug: "ai-test-verification",
-        title: "AI가 짠 테스트 검증하기",
+        title: "AI가 작성한 테스트 검증하기",
         description: "커버리지 100%인 AI 테스트가 버그를 놓치는 것을 뮤테이션 테스트로 확인하고, 테스트의 유효성을 검증하는 다섯 가지 장치 정리",
       },
     ],

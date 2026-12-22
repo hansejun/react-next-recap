@@ -24,7 +24,7 @@ React·Next.js를 비롯한 웹 개발 지식을 학습하고 정리하는 프�
 
 | 번호 | 글 | 내용 | 경로 |
 | --- | --- | --- | --- |
-| 01.1 | 미사용 | 검색어 입력마다 HeavyList를 동기 렌더링해 입력이 버벅이는 상황 확인 | `/topics/concurrent/blocking` |
+| 01.1 | 미사용 | 검색어 입력마다 HeavyList를 동기 렌더링해 입력이 느려지는 상황 확인 | `/topics/concurrent/blocking` |
 | 01.2 | useDeferredValue 사용 | 검색어 변경에 따른 목록 렌더링의 우선순위를 낮춰 입력 반응성 유지 | `/topics/concurrent/deferred` |
 
 #### 02. 무한 스크롤
@@ -52,7 +52,7 @@ key를 잘못 정했을 때 state가 어긋나고 사라지는 문제와 올바�
 
 | 번호 | 글 | 내용 | 경로 |
 | --- | --- | --- | --- |
-| 04.1 | 잘못된 key: index와 Math.random() | 맨 앞에 항목을 추가하면 체크가 엉뚱한 항목에 붙고, 무작위 key는 매번 전부 다시 마운트되는 상황 확인 | `/topics/key/index-key` |
+| 04.1 | 잘못된 key: index와 Math.random() | 맨 앞에 항목을 추가하면 체크가 다른 항목에 붙고, 무작위 key는 매번 전부 다시 마운트되는 상황 확인 | `/topics/key/index-key` |
 | 04.2 | 고유 id를 key로 쓰기 | 항목의 id를 key로 써서 state가 항목을 따라가고 바뀐 항목만 처리되게 수정 | `/topics/key/stable-key` |
 | 04.3 | key로 state 초기화하기 | 대화 상대를 바꿔도 남는 입력 초안을 useEffect 대신 key로 초기화 | `/topics/key/reset-state` |
 
@@ -73,10 +73,10 @@ key를 잘못 정했을 때 state가 어긋나고 사라지는 문제와 올바�
 
 | 번호 | 글 | 내용 | 경로 |
 | --- | --- | --- | --- |
-| 06.1 | 코드 스플리팅: 차트 코드를 필요할 때 받기 | 거의 열지 않는 차트를 lazy로 분리하고, 클릭 후 대기를 미리 받기와 트랜지션으로 메우기 | `/topics/suspense/code-splitting` |
-| 06.2 | 스트리밍 SSR과 선택적 하이드레이션 | 무거운 댓글 목록을 경계로 감싸 버튼을 먼저 하이드레이션하고, 클릭이 사라지는 구간 줄이기 | `/topics/suspense/streaming-hydration` |
-| 06.3 | 리소스 로딩: 이미지 선캐싱과 스타일시트 | 이미지를 Promise로 감싸 캡션과 함께 보여 주고 다음 사진을 미리 받기, precedence로 FOUC 없애기 | `/topics/suspense/resource-loading` |
-| 06.4 | 전환 중 화면 유지 | 탭을 바꿀 때 내용이 fallback으로 사라지는 문제를 startTransition으로 이전 화면을 유지해 해결 | `/topics/suspense/transition` |
+| 06.1 | 코드 스플리팅: 차트 코드를 필요할 때 받기 | 거의 열지 않는 차트를 lazy로 분리하고, 클릭 후 대기를 미리 받기와 트랜지션으로 줄이기 | `/topics/suspense/code-splitting` |
+| 06.2 | 스트리밍 SSR과 선택적 하이드레이션 | 무거운 댓글 목록을 경계로 감싸 버튼을 먼저 하이드레이션하고, 클릭이 무시되는 구간 줄이기 | `/topics/suspense/streaming-hydration` |
+| 06.3 | 리소스 로딩: 이미지 미리 받기와 스타일시트 | 이미지를 Promise로 감싸 캡션과 함께 보여 주고 다음 사진을 미리 받기, precedence로 FOUC 없애기 | `/topics/suspense/resource-loading` |
+| 06.4 | 트랜지션으로 이전 화면 유지하기 | 탭을 바꿀 때 내용이 fallback으로 사라지는 문제를 startTransition으로 이전 화면을 유지해 해결 | `/topics/suspense/transition` |
 | 06.5 | 서드파티 SDK의 비동기 초기화 | 컴포넌트마다 useEffect로 하던 SDK 초기화를 하나의 Promise와 use()로 바꾸고 렌더보다 먼저 시작하기 | `/topics/suspense/third-party-init` |
 
 #### 08. React 디자인 패턴
@@ -100,7 +100,7 @@ key를 잘못 정했을 때 state가 어긋나고 사라지는 문제와 올바�
 
 #### 09. Hydration
 
-서버 HTML에 이벤트를 연결하는 하이드레이션이 언제 일어나는지, 서버와 브라우저의 결과가 어긋나는 원인과 그 비용 — [`/topics/hydration`](src/app/topics/hydration/page.tsx)
+서버 HTML에 이벤트를 연결하는 하이드레이션이 언제 일어나는지, 서버와 브라우저의 결과가 달라지는 원인과 그 비용 — [`/topics/hydration`](src/app/topics/hydration/page.tsx)
 
 | 번호 | 글 | 내용 | 경로 |
 | --- | --- | --- | --- |
@@ -109,7 +109,7 @@ key를 잘못 정했을 때 state가 어긋나고 사라지는 문제와 올바�
 | 09.3 | 잘못된 HTML 중첩 | p 안의 div, 링크 안의 링크처럼 브라우저 파서가 고쳐 버리는 마크업을 올바른 구조로 바꾸기 | `/topics/hydration/invalid-nesting` |
 | 09.4 | 하이드레이션 전에 DOM을 바꾸는 외부 코드 | 브라우저 확장·서드파티 스크립트·CDN이 바꾼 HTML과 충돌하지 않도록 마운트 지점과 실행 시점 나누기 | `/topics/hydration/external-dom` |
 | 09.5 | 렌더마다 달라지는 ID | 모듈 카운터와 난수로 만든 ID가 라벨·aria 연결을 끊는 문제를 useId로 해결하기 | `/topics/hydration/unstable-id` |
-| 09.6 | 불일치의 비용과 범위 | 작은 불일치 하나가 페이지 전체를 다시 그려 입력을 지우는 문제와 Suspense 경계로 피해 범위 좁히기 | `/topics/hydration/blast-radius` |
+| 09.6 | 불일치의 비용과 범위 | 작은 불일치 하나가 페이지 전체를 다시 그려 입력을 지우는 문제와 Suspense 경계로 영향 범위 좁히기 | `/topics/hydration/blast-radius` |
 
 #### 10. useSyncExternalStore
 
@@ -131,11 +131,11 @@ React 밖에서 바뀌는 값을 안전하게 구독하는 훅: 동작 원리, �
 
 | 번호 | 글 | 내용 | 경로 |
 | --- | --- | --- | --- |
-| 11.1 | 상태 변경 한 번의 여정 | 메시지를 보내고 바로 스크롤하면 덜 내려가는 문제로, 클릭에서 마이크로태스크·렌더·커밋·페인트까지 이어지는 흐름 따라가기 | `/topics/render-cycle/state-update` |
+| 11.1 | 상태 변경이 DOM과 화면에 반영되는 순서 | 메시지를 보내고 바로 스크롤하면 덜 내려가는 문제로, 클릭에서 마이크로태스크·렌더·커밋·페인트까지 이어지는 순서 확인하기 | `/topics/render-cycle/state-update` |
 | 11.2 | 보이지 않는 로딩 표시 | 무거운 작업 앞의 setLoading(true)가 그려지지 않는 이유와 페인트가 끝날 때까지 양보하는 방법 | `/topics/render-cycle/loading-paint` |
 | 11.3 | startTransition의 흐름 | 무거운 표 렌더를 약 5ms 조각으로 나눠 태스크 사이에 입력과 프레임이 끼어들게 하기 | `/topics/render-cycle/transition` |
 | 11.4 | useLayoutEffect의 흐름 | 크기를 재고 다시 배치하는 팝오버에서 두 렌더 사이의 페인트를 없애 깜빡임 막기 | `/topics/render-cycle/layout-effect` |
-| 11.5 | 무한 렌더링의 고리 | 렌더 중·useLayoutEffect·useEffect의 setState가 만드는 고리가 어디서 닫히고 왜 증상이 다른지 비교 | `/topics/render-cycle/infinite-loop` |
+| 11.5 | 무한 렌더링: setState 위치별 증상과 해결 | 렌더 중·useLayoutEffect·useEffect에서 setState를 부를 때 무한 루프의 증상이 왜 다른지 비교 | `/topics/render-cycle/infinite-loop` |
 
 ### JavaScript
 
@@ -149,11 +149,11 @@ React 밖에서 바뀌는 값을 안전하게 구독하는 훅: 동작 원리, �
 | --- | --- | --- | --- |
 | 07.1 | 메모이제이션과 캐싱 전략 | 페이지마다 처음부터 계산하던 소수 목록을 멈춘 자리에서 이어 가는 제너레이터와 접두사 캐시로 바꾸기 | `/topics/generator/memoization` |
 | 07.2 | 무한 데이터 스트림 처리 | 1년치 날짜 배열 대신 끝없는 날짜 제너레이터에서 필요한 수업만 꺼내기 | `/topics/generator/infinite-stream` |
-| 07.3 | 함수형 컴포지션과 파이프라인 | 배열 체이닝 대신 지연 단계를 pipe로 이어 로그 10만 줄에서 첫 에러 10개만 처리하기 | `/topics/generator/pipeline` |
+| 07.3 | 함수 합성과 파이프라인 | 배열 체이닝 대신 지연 단계를 pipe로 이어 로그 10만 줄에서 첫 에러 10개만 처리하기 | `/topics/generator/pipeline` |
 | 07.4 | 웹 워커 연동 | 워커 계산을 yield마다 보내고 메인 스레드에서 비동기 제너레이터로 받아 진행률과 취소 붙이기 | `/topics/generator/web-worker` |
 | 07.5 | 트램펄린: 콜 스택 없이 재귀하기 | 재귀 호출을 yield로 바꾸고 반복문이 대신 실행해 스택 오버플로 없이 깊은 트리 세기 | `/topics/generator/trampoline` |
 | 07.6 | 백프레셔 관리 | 생산자가 밀어 넣던 이벤트를 비동기 제너레이터로 소비자가 당길 때만 만들게 하기 | `/topics/generator/backpressure` |
-| 07.7 | 시간 분할 (Time Slicing) | 색인 작업을 yield로 쪼개 5ms씩 실행하고 브라우저에 양보해 입력 반응 지키기 | `/topics/generator/timeslicing` |
+| 07.7 | 시간 분할 (Time Slicing) | 인덱스 작업을 yield로 쪼개 5ms씩 실행하고 브라우저에 양보해 입력 반응 지키기 | `/topics/generator/timeslicing` |
 
 ### 웹 플랫폼
 
@@ -169,7 +169,7 @@ React 밖에서 바뀌는 값을 안전하게 구독하는 훅: 동작 원리, �
 | 12.2 | 키보드 탐색과 포커스 표시 | 지워진 포커스 테두리와 화면과 다른 Tab 순서를 :focus-visible, DOM 순서, 건너뛰기 링크로 바로잡기 | `/topics/a11y/keyboard-focus` |
 | 12.3 | 모달의 포커스 관리 | 열어도 포커스가 뒤에 남는 div 모달을 dialog와 showModal로 바꿔 포커스 이동·가두기·복귀 맞추기 | `/topics/a11y/modal-dialog` |
 | 12.4 | ARIA 위젯과 roving tabindex | HTML에 없는 탭 UI를 role·aria-selected·aria-controls와 방향키 이동으로 만들기 | `/topics/a11y/aria-widget` |
-| 12.5 | 폼 오류와 동적 알림 | 빨간 테두리로만 알리던 입력 오류를 label·aria-invalid·aria-describedby·aria-live로 들리게 하기 | `/topics/a11y/form-feedback` |
+| 12.5 | 폼 오류와 동적 알림 | 빨간 테두리로만 알리던 입력 오류를 label·aria-invalid·aria-describedby·aria-live로 스크린 리더가 읽게 하기 | `/topics/a11y/form-feedback` |
 | 12.6 | 색 대비와 색에 기대지 않는 표시 | 연한 회색 글자와 색으로만 구분한 상태를 명암비 4.5:1과 글자·모양으로 보완하기 | `/topics/a11y/color` |
 | 12.7 | 접근성 테스트 자동화 | getByRole, ARIA 스냅샷, axe-core로 접근성을 테스트에 넣고 자동 검사가 잡지 못하는 것 확인하기 | `/topics/a11y/testing` |
 | 12.8 | AI로 접근성 검증하기 | AI 에이전트에 접근성 검사를 맡기는 흐름과, AI가 만든 코드·대체 텍스트·검사 결과를 평가하는 기준 | `/topics/a11y/ai-audit` |
@@ -186,12 +186,12 @@ React 밖에서 바뀌는 값을 안전하게 구독하는 훅: 동작 원리, �
 | 번호 | 글 | 내용 | 경로 |
 | --- | --- | --- | --- |
 | 13.1 | 단위 테스트와 리팩터링 내성 | 구현 세부를 검사하는 테스트가 리팩터링에는 깨지고 버그는 통과시키는 문제를 동작 기준 테스트로 바꾸기 | `/topics/frontend-testing/unit` |
-| 13.2 | 통합 테스트와 MSW | 훅을 통째로 mock한 테스트가 놓치는 데이터 처리 버그를 네트워크만 가짜로 두는 테스트로 잡고, 테스트 사이의 캐시를 격리하기 | `/topics/frontend-testing/integration-msw` |
-| 13.3 | 목 데이터와 실서버의 정합성 | 서버 응답이 바뀌어도 통과하는 목 데이터를 응답 타입, OpenAPI 생성, 런타임 검증으로 단계별로 묶기 | `/topics/frontend-testing/mock-contract` |
-| 13.4 | E2E 테스트: 핵심 여정과 플래키 | 고정 대기 때문에 가끔 실패하는 E2E를 web-first 단언으로 고치고, 시나리오 범위와 서버 쪽 준비(데이터·로그인·외부 장벽) 정하기 | `/topics/frontend-testing/e2e` |
+| 13.2 | 통합 테스트와 MSW | 훅을 통째로 모킹한 테스트가 놓치는 데이터 처리 버그를 서버 응답만 Mock으로 바꾸는 테스트로 잡고, 테스트 사이의 캐시를 격리하기 | `/topics/frontend-testing/integration-msw` |
+| 13.3 | Mock 데이터와 실서버 응답의 정합성 | 서버 응답이 바뀌어도 테스트가 통과하는 문제를 응답 타입 지정, OpenAPI 생성, 실서버 응답 검증으로 단계별로 잡기 | `/topics/frontend-testing/mock-contract` |
+| 13.4 | E2E 테스트: 핵심 사용자 흐름과 flaky 테스트 | 고정 대기 때문에 가끔 실패하는 E2E를 web-first 단언으로 고치고, 시나리오 범위와 서버 쪽 준비(데이터·로그인·외부 장벽) 정하기 | `/topics/frontend-testing/e2e` |
 | 13.5 | 시각적 회귀 테스트와 ARIA 스냅샷 | 픽셀 비교, ARIA 스냅샷, 동작 단언이 각각 어떤 변경을 잡는지 비교하고 렌더링 차이로 생기는 가짜 실패 다루기 | `/topics/frontend-testing/visual-regression` |
-| 13.6 | AI 하네스: 테스트를 에이전트의 피드백 루프로 | 프롬프트 규칙만으로는 막지 못하는 AI의 결과물을 hook, 테스트 잠금, CI, 브라우저 검증으로 걸러 내는 하네스 설계 | `/topics/frontend-testing/ai-harness` |
-| 13.7 | AI가 짠 테스트 검증하기 | 커버리지 100%인 AI 테스트가 버그를 놓치는 것을 뮤테이션 테스트로 확인하고, 테스트의 유효성을 검증하는 다섯 가지 장치 정리 | `/topics/frontend-testing/ai-test-verification` |
+| 13.6 | AI 하네스: 에이전트의 결과물을 테스트와 CI로 검사하기 | 프롬프트 규칙만으로는 막지 못하는 AI의 결과물을 hook, 테스트 잠금, CI, 브라우저 검증으로 걸러 내는 하네스 설계 | `/topics/frontend-testing/ai-harness` |
+| 13.7 | AI가 작성한 테스트 검증하기 | 커버리지 100%인 AI 테스트가 버그를 놓치는 것을 뮤테이션 테스트로 확인하고, 테스트의 유효성을 검증하는 다섯 가지 장치 정리 | `/topics/frontend-testing/ai-test-verification` |
 
 ## 실행
 
