@@ -60,7 +60,9 @@ export function SidebarNav({
     <nav
       ref={navRef}
       aria-label="학습 주제"
-      className="min-h-0 flex-1 divide-y divide-neutral-200 overflow-y-auto overscroll-contain px-3 pb-8 pt-2 text-sm dark:divide-neutral-800"
+      // 그룹을 펼쳐 목록이 길어지면 스크롤바가 생긴다. 자리를 미리 비워 두어 펼칠 때 내용이 옆으로 밀리지 않게 한다.
+      // scrollbar-width는 주지 않는다. Chrome은 그 속성이 있으면 globals.css의 스크롤바 모양을 무시한다
+      className="min-h-0 flex-1 divide-y divide-neutral-200 overflow-y-auto overscroll-contain px-3 pb-8 pt-2 text-sm [scrollbar-gutter:stable] dark:divide-neutral-800"
     >
       {groups.map((group) => (
         <GroupSection
@@ -136,7 +138,7 @@ function GroupSection({
     // 그룹 사이는 구분선으로 나눈다 (첫 그룹은 위 여백 없음)
     <section className="py-3 first:pt-0">
       <div className="flex items-center gap-0.5 pb-1">
-        <h2 className="min-w-0 flex-1 text-[13px] font-semibold">
+        <h2 className="min-w-0 flex-1 font-semibold">
           <Link
             href={group.href}
             onClick={() => {
@@ -148,7 +150,7 @@ function GroupSection({
             className={`block rounded-md px-2 py-1.5 transition-colors ${
               groupCurrent
                 ? "bg-neutral-200/70 text-foreground dark:bg-neutral-800"
-                : // 그룹 제목은 주제 링크(neutral-600)보다 진하게 써서 한눈에 구분되게 한다
+                : // 그룹 제목은 주제 링크(neutral-600)보다 진하고 굵게 써서 한눈에 구분되게 한다
                   "text-neutral-900 hover:bg-neutral-200/40 dark:text-neutral-100 dark:hover:bg-neutral-900"
             }`}
           >
@@ -162,7 +164,8 @@ function GroupSection({
           onClick={() => setGroupOpen(group.id, !open)}
         />
       </div>
-      <ul id={listId} hidden={!open} className="space-y-0.5">
+      {/* 주제는 그룹 제목보다 한 단계 들여 써서 그룹 → 주제 → 하위 글의 위계가 보이게 한다 */}
+      <ul id={listId} hidden={!open} className="space-y-0.5 pl-3">
         {group.topics.map((topic) => {
           const active = pathname === topic.href || pathname.startsWith(`${topic.href}/`);
           const topicOpen = toggled[topic.href] ?? active;
