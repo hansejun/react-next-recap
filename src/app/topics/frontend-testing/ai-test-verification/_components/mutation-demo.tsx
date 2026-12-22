@@ -1,8 +1,10 @@
 "use client";
 
 import { useState } from "react";
-import { DemoButton, LiveDemo } from "@/components/live-demo";
-import { StatusPill, ToneResult, type Outcome } from "../../_components/demo-ui";
+import { CheckIcon, TriangleAlertIcon } from "lucide-react";
+import { DEMO_TONE, DemoButton, LiveDemo } from "@/components/live-demo";
+import { Term } from "@/components/term";
+import { SELECTED, ToneResult, type Outcome } from "../../_components/demo-ui";
 import { BRANCHES, MUTANTS, SOURCE, SUITES, branchCoverage, passes, type Mutant } from "./mutation";
 
 // 커버리지가 모두 100%인 세 테스트 묶음에 뮤턴트 여섯 개를 하나씩 넣어 돌린다.
@@ -21,11 +23,40 @@ function runMutation(): Report {
   };
 }
 
+// 표의 열: 묶음 이름, 분기 커버리지, 뮤턴트 여섯 칸, 뮤테이션 점수. 머리줄과 모든 행이 같은 열을 쓴다
+// 좁은 화면에서는 이름과 점수를 윗줄에, 뮤턴트 여섯 칸을 아랫줄에 둔다
+const ROW = "grid grid-cols-6 items-center gap-x-1.5 sm:grid-cols-[9rem_5rem_repeat(6,minmax(0,1fr))_4.5rem] sm:gap-x-2";
+
+/** 뮤턴트 한 칸. 상자는 버그를 놓친(생존) 칸에만 둔다 */
+function Cell({ killed, label }: { killed: boolean | null; label: string }) {
+  const look =
+    killed === null
+      ? "border-transparent text-neutral-400 dark:text-neutral-500"
+      : killed
+        ? "border-transparent text-neutral-700 dark:text-neutral-300"
+        : `font-semibold ${DEMO_TONE.bad.card}`;
+  return (
+    <div
+      className={`flex h-12 flex-col items-center justify-center rounded-md border px-1 text-[13px] leading-4 whitespace-nowrap sm:h-9 sm:flex-row sm:gap-1 ${look}`}
+    >
+      {/* 좁은 화면에서는 위의 뮤턴트 이름 줄을 숨기므로 칸 안에 함께 적는다 */}
+      <span className="mb-0.5 text-[10px] font-normal text-neutral-500 sm:hidden">{label}</span>
+      <span className="inline-flex items-center gap-1">
+        {killed === true && <CheckIcon aria-hidden className="size-3.5 shrink-0 max-sm:hidden" />}
+        {killed === false && <TriangleAlertIcon aria-hidden className="size-3.5 shrink-0 max-sm:hidden" />}
+        {killed === null ? "-" : killed ? "잡음" : "생존"}
+      </span>
+    </div>
+  );
+}
+
 export function MutationDemo() {
   const [report, setReport] = useState<Report | null>(null);
   const [focus, setFocus] = useState<Mutant>(MUTANTS[0]);
 
   const scores = report?.killed.map((row) => row.filter(Boolean).length);
+  const focusColumn = MUTANTS.indexOf(focus);
+  const survivors = report ? SUITES.filter((_, row) => !report.killed[row][focusColumn]).map((suite) => suite.name) : [];
 
   const outcome: Outcome = !report
     ? {
@@ -36,105 +67,87 @@ export function MutationDemo() {
     : {
         tone: "bad",
         label: "결과",
-        text: `커버리지는 셋 다 100%인데, 뮤턴트를 잡은 수는 ${SUITES.map((suite, index) => `${suite.name} ${scores![index]}개`).join(", ")}입니다. 뮤턴트 열을 눌러 어떤 버그가 살아남았는지 보세요.`,
+        text: `커버리지는 셋 다 100%인데, 뮤턴트를 잡은 수는 ${SUITES.map((suite, index) => `${suite.name} ${scores![index]}개`).join(", ")}입니다. 뮤턴트를 눌러 어떤 버그가 살아남았는지 보세요.`,
       };
 
   return (
     <LiveDemo
       title="커버리지 100%인 테스트 세 묶음, 버그를 몇 개 잡나"
-      task="뮤테이션 테스트를 실행하고, 뮤턴트 열을 눌러 각 테스트 묶음이 어떤 버그를 놓치는지 보세요."
+      task="뮤테이션 테스트를 실행하고, 뮤턴트를 하나씩 골라 각 테스트 묶음이 어떤 버그를 놓치는지 보세요."
       action={
         <DemoButton variant="primary" onClick={() => setReport(runMutation())} data-action="run-mutation">
           뮤테이션 테스트 실행
         </DemoButton>
       }
     >
-      <div className="grid gap-3">
-        <div className="min-w-0">
-          <p className="mb-1 font-mono text-[11px] text-neutral-500">src/shipping.ts · {focus.id} 적용</p>
-          <pre className="overflow-x-auto rounded-md bg-[#24292e] px-4 py-3 font-mono text-xs leading-5 text-neutral-200">
-            {SOURCE.map((line, index) =>
-              index === focus.line ? (
-                <div key={index}>
-                  <div className="bg-rose-500/20 text-rose-300">- {line}</div>
-                  <div className="bg-emerald-500/20 text-emerald-300">+ {focus.after}</div>
-                </div>
-              ) : (
-                <div key={index}>{"  " + line}</div>
-              ),
-            )}
-          </pre>
+      <div>
+        <div className="grid grid-cols-6 gap-2 sm:flex sm:flex-wrap">
+          {MUTANTS.map((mutant) => (
+            <DemoButton
+              key={mutant.id}
+              variant="outline"
+              aria-pressed={focus.id === mutant.id}
+              onClick={() => setFocus(mutant)}
+              data-action={`mutant-${mutant.id}`}
+              className={`max-sm:justify-center max-sm:px-0 ${focus.id === mutant.id ? SELECTED : ""}`}
+            >
+              {mutant.id}
+            </DemoButton>
+          ))}
         </div>
-        <div className="rounded-md border border-neutral-200 p-3 text-xs dark:border-neutral-800">
-          <p className="font-semibold">
-            {focus.id} · <span className="font-mono font-normal">{focus.operator}</span>
+        {/* 고른 뮤턴트가 바꾼 줄과, 살아남으면 놓치는 버그. 골라도 높이가 변하지 않는다 */}
+        <div className="mt-3 rounded-md bg-[#24292e] px-4 py-3 font-mono text-xs leading-5 text-neutral-200">
+          <p className="text-neutral-400">
+            src/shipping.ts {focus.line + 1}번째 줄 · {focus.operator}
           </p>
-          <p className="mt-1 text-neutral-600 dark:text-neutral-400">살아남으면 놓치는 버그: {focus.meaning}</p>
-          <p className="mt-2 min-h-8 text-neutral-600 dark:text-neutral-400">
-            {report
-              ? (() => {
-                  const column = MUTANTS.indexOf(focus);
-                  const survivors = SUITES.filter((_, row) => !report.killed[row][column]).map((suite) => suite.name);
-                  return survivors.length ? `살아남은 묶음: ${survivors.join(", ")}` : "세 묶음 모두 잡았다";
-                })()
-              : "실행하면 이 뮤턴트를 어느 묶음이 잡는지 나온다"}
-          </p>
+          <div className="mt-1 overflow-x-auto">
+            <div className="w-max min-w-full whitespace-pre bg-rose-500/20 text-rose-300">- {SOURCE[focus.line]}</div>
+            <div className="w-max min-w-full whitespace-pre bg-emerald-500/20 text-emerald-300">+ {focus.after}</div>
+          </div>
         </div>
+        <p className="mt-3 h-[4.5rem] text-sm leading-6 text-neutral-600 sm:h-6 dark:text-neutral-400">
+          살아남으면 놓치는 버그는 “{focus.meaning}”입니다.
+          {report && (survivors.length ? ` 살아남은 묶음: ${survivors.join(", ")}.` : " 세 묶음 모두 잡습니다.")}
+        </p>
       </div>
 
-      <div className="overflow-x-auto">
-        <table className="w-full min-w-[40rem] text-left text-sm">
-          <thead className="border-b border-neutral-300 text-xs text-neutral-500 dark:border-neutral-700">
-            <tr>
-              <th className="py-2 pr-3 font-medium">AI가 짠 테스트</th>
-              <th className="py-2 pr-3 font-medium">분기 커버리지</th>
-              {MUTANTS.map((mutant) => (
-                <th key={mutant.id} className="py-1 pr-1 font-medium">
-                  <button
-                    type="button"
-                    onClick={() => setFocus(mutant)}
-                    aria-pressed={focus.id === mutant.id}
-                    data-action={`mutant-${mutant.id}`}
-                    className={`rounded px-1.5 py-0.5 font-mono ${focus.id === mutant.id ? "bg-foreground text-background" : "hover:bg-neutral-100 dark:hover:bg-neutral-800"}`}
-                  >
-                    {mutant.id}
-                  </button>
-                </th>
-              ))}
-              <th className="py-2 font-medium">뮤테이션 점수</th>
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-neutral-200 dark:divide-neutral-800">
-            {SUITES.map((suite, row) => (
-              <tr key={suite.id}>
-                <td className="py-2 pr-3 align-top">
-                  <span className="font-medium">{suite.name}</span>
-                  <span className="block max-w-56 text-[11px] leading-4 text-neutral-500">{suite.origin}</span>
-                </td>
-                <td className="py-2 pr-3 align-top font-mono text-xs tabular-nums">
-                  {report ? `${report.coverage[row]}/${BRANCHES.length} (${Math.round((report.coverage[row] / BRANCHES.length) * 100)}%)` : "-"}
-                </td>
-                {MUTANTS.map((mutant, column) => (
-                  <td key={mutant.id} className={`py-2 pr-1 align-top ${focus.id === mutant.id ? "bg-neutral-50 dark:bg-neutral-900" : ""}`}>
-                    {report ? (
-                      <StatusPill status={report.killed[row][column] ? "pass" : "fail"}>
-                        {report.killed[row][column] ? "잡음" : "생존"}
-                      </StatusPill>
-                    ) : (
-                      <StatusPill status="idle">대기</StatusPill>
-                    )}
-                  </td>
-                ))}
-                <td className="py-2 align-top font-mono text-xs font-semibold tabular-nums" data-stat={`score-${suite.id}`}>
-                  {scores ? `${scores[row]}/${MUTANTS.length} (${Math.round((scores[row] / MUTANTS.length) * 100)}%)` : "-"}
-                </td>
-              </tr>
+      <div className="text-sm">
+        <div className={`${ROW} pb-2 text-xs text-neutral-500 max-sm:hidden`}>
+          <span>AI가 작성한 테스트</span>
+          <span>분기 커버리지</span>
+          {MUTANTS.map((mutant) => (
+            <span key={mutant.id} className={`text-center font-mono ${focus.id === mutant.id ? "font-semibold text-foreground" : ""}`}>
+              {mutant.id}
+            </span>
+          ))}
+          <span className="text-right">잡은 수</span>
+        </div>
+        {SUITES.map((suite, row) => (
+          <div key={suite.id} className={`${ROW} gap-y-2 border-t border-neutral-200 py-3 dark:border-neutral-800`}>
+            <span className="col-span-6 font-semibold sm:col-span-1">
+              <Term description={suite.origin}>{suite.name}</Term>
+            </span>
+            <span className="font-mono text-xs tabular-nums max-sm:hidden">
+              {report ? `${Math.round((report.coverage[row] / BRANCHES.length) * 100)}%` : <span className="text-neutral-400 dark:text-neutral-500">-</span>}
+            </span>
+            {/* 좁은 화면에서는 이름 줄 오른쪽에 커버리지와 점수를 함께 적는다 */}
+            <span
+              className="order-last col-span-6 text-right text-xs text-neutral-600 sm:hidden dark:text-neutral-400"
+              aria-hidden
+            >
+              {report ? `커버리지 ${Math.round((report.coverage[row] / BRANCHES.length) * 100)}% · 잡은 수 ${scores![row]}/${MUTANTS.length}` : "커버리지 - · 잡은 수 -"}
+            </span>
+            {MUTANTS.map((mutant, column) => (
+              <Cell key={mutant.id} label={mutant.id} killed={report ? report.killed[row][column] : null} />
             ))}
-          </tbody>
-        </table>
+            <span className="text-right font-mono text-xs font-semibold tabular-nums max-sm:hidden" data-stat={`score-${suite.id}`}>
+              {scores ? `${scores[row]}/${MUTANTS.length}` : <span className="font-normal text-neutral-400 dark:text-neutral-500">-</span>}
+            </span>
+          </div>
+        ))}
       </div>
 
-      <ToneResult outcome={outcome} />
+      <ToneResult outcome={outcome} className="min-h-40 sm:min-h-20" />
     </LiveDemo>
   );
 }

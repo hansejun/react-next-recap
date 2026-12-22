@@ -1,12 +1,13 @@
 "use client";
 
 import { useState } from "react";
+import { CheckIcon, OctagonXIcon, TriangleAlertIcon } from "lucide-react";
 import { z } from "zod";
-import { DemoButton, LiveDemo } from "@/components/live-demo";
-import { SELECTED, StatusPill, ToneResult, type Outcome } from "../../_components/demo-ui";
+import { DEMO_TONE, DemoButton, LiveDemo } from "@/components/live-demo";
+import { SELECTED, ToneResult, type Outcome } from "../../_components/demo-ui";
 
 // 서버가 응답 필드 이름을 orderNumber → orderNo로 바꿨을 때,
-// 목 관리 방식(Lv0~Lv3)마다 어느 단계에서 알게 되는지 실제로 검사해 보여 준다.
+// Mock 관리 방식(Lv0~Lv3)마다 어느 단계에서 알게 되는지 실제로 검사해 보여 준다.
 // 타입 검사는 TypeScript 대신 zod 스키마로 같은 비교를 흉내 낸다.
 
 type EventId = "none" | "spec-and-server" | "server-only";
@@ -32,7 +33,7 @@ const SERVER_RESPONSE = {
 // 프론트엔드 개발자가 손으로 쓴 응답 타입. 누군가 고치기 전까지 그대로다
 const FRONTEND_TYPE = z.object({ orderNumber: z.string(), totalPrice: z.number() });
 
-// 손으로 쓴 JSON 목. Lv0과 Lv1이 쓴다
+// 손으로 쓴 JSON Mock. Lv0과 Lv1이 쓴다
 const HANDWRITTEN_MOCK = { orderNumber: "TEST-0001", totalPrice: 52_000 };
 
 // 컴포넌트가 읽는 필드. 이 필드가 타입에 없으면 컴파일 에러가 난다
@@ -43,7 +44,7 @@ function renderOrder(order: Record<string, unknown>) {
   return `주문번호 ${String(order.orderNumber)} · ${Number(order.totalPrice).toLocaleString("ko-KR")}원`;
 }
 
-/** zod 스키마의 예시 값으로 목을 만든다. orval·msw-auto-mock이 명세에서 목을 만드는 것과 같은 자리다 */
+/** zod 스키마의 예시 값으로 Mock을 만든다. orval·msw-auto-mock이 명세에서 Mock을 만드는 것과 같은 자리다 */
 function mockFromSpec(schema: z.ZodObject) {
   return Object.fromEntries(
     Object.entries(schema.shape).map(([key, field]) => [key, field instanceof z.ZodNumber ? 52_000 : "TEST-0001"]),
@@ -71,30 +72,30 @@ function evaluate(level: LevelId, event: EventId): LevelResult {
   let type: Check = NONE;
   if (level === "lv1") {
     const result = FRONTEND_TYPE.safeParse(HANDWRITTEN_MOCK);
-    type = result.success ? { status: "pass", note: "목이 프론트 타입과 맞다" } : { status: "fail", note: "목이 프론트 타입과 다르다" };
+    type = result.success ? { status: "pass", note: "Mock과 프론트 타입 일치" } : { status: "fail", note: "Mock과 프론트 타입 불일치" };
   }
   if (level === "lv2" || level === "lv3") {
     // 명세에서 타입을 다시 만들면, 컴포넌트가 읽는 필드가 그 타입에 있는지 컴파일러가 본다
     const missing = READS.filter((key) => !(key in specSchema.shape));
     type = missing.length
-      ? { status: "fail", note: `생성된 타입에 ${missing.join(", ")}가 없다` }
-      : { status: "pass", note: "컴포넌트가 읽는 필드가 타입에 있다" };
+      ? { status: "fail", note: `생성된 타입에 ${missing.join(", ")} 없음` }
+      : { status: "pass", note: "읽는 필드가 타입에 있음" };
   }
 
-  // 2. CI 테스트: 목으로 화면을 그려 본다
+  // 2. CI 테스트: Mock으로 화면을 그려 본다
   const mock = level === "lv0" || level === "lv1" ? HANDWRITTEN_MOCK : mockFromSpec(specSchema);
   const testText = renderOrder(mock);
   const test: Check = testText.includes("undefined")
-    ? { status: "fail", note: "목으로 그린 화면에 undefined" }
-    : { status: "pass", note: "목으로 그린 화면이 맞다" };
+    ? { status: "fail", note: "Mock으로 그린 화면에 undefined" }
+    : { status: "pass", note: "Mock으로 그린 화면 정상" };
 
   // 3. 스테이징 스모크: 실서버 응답을 명세 스키마로 검사한다 (Lv3만)
   let smoke: Check = NONE;
   if (level === "lv3") {
     const result = specSchema.safeParse(response);
     smoke = result.success
-      ? { status: "pass", note: "실제 응답이 명세와 맞다" }
-      : { status: "fail", note: `실제 응답에 ${result.error.issues.map((issue) => issue.path.join(".")).join(", ")}가 없다` };
+      ? { status: "pass", note: "실제 응답과 명세 일치" }
+      : { status: "fail", note: `실제 응답에 ${result.error.issues.map((issue) => issue.path.join(".")).join(", ")} 없음` };
   }
 
   // 4. 사용자가 보는 화면: 실서버 응답으로 그린다
@@ -119,138 +120,173 @@ function evaluate(level: LevelId, event: EventId): LevelResult {
 type LevelId = "lv0" | "lv1" | "lv2" | "lv3";
 
 const LEVELS: { id: LevelId; name: string; how: string }[] = [
-  { id: "lv0", name: "Lv0", how: "JSON 목" },
-  { id: "lv1", name: "Lv1", how: "손으로 쓴 타입에 묶은 목" },
-  { id: "lv2", name: "Lv2", how: "OpenAPI에서 타입·목 생성" },
-  { id: "lv3", name: "Lv3", how: "Lv2 + 실서버 응답 검증" },
+  { id: "lv0", name: "Lv0", how: "JSON Mock" },
+  { id: "lv1", name: "Lv1", how: "타입을 지정한 Mock" },
+  { id: "lv2", name: "Lv2", how: "명세에서 생성" },
+  { id: "lv3", name: "Lv3", how: "Lv2 + 실서버 검증" },
 ];
 
-const COLUMNS: { key: keyof Omit<LevelResult, "foundAt">; label: string }[] = [
+// 배포까지 거치는 단계. 왼쪽 단계에서 잡을수록 사용자에게서 멀다
+const STEPS: { key: keyof Omit<LevelResult, "foundAt">; label: string }[] = [
   { key: "type", label: "타입 검사" },
   { key: "test", label: "CI 테스트" },
-  { key: "smoke", label: "스테이징 스모크" },
-  { key: "screen", label: "실제 화면" },
+  { key: "smoke", label: "스테이징" },
+  { key: "screen", label: "사용자 화면" },
 ];
 
-function Cell({ check }: { check: Check }) {
+type StepState = "skip" | "pass" | "missed" | "caught" | "user" | "unreached";
+
+/**
+ * 한 칸의 모양. 상자는 변경을 잡은 칸에만 둔다.
+ * - 검사를 하지 않는 단계와 진행하지 않은 단계는 연한 글자만 둔다
+ * - 검사를 통과한 단계는 체크 표시와 진한 글자로 둔다. 변경이 있는데 통과했다면 "못 잡음"이다
+ * - 변경을 잡은 칸은 초록 상자, 사용자가 발견한 칸은 빨강 상자로 둔다
+ */
+const STEP_LOOK: Record<StepState, { text: string; short?: string; icon?: "check" | "stop" | "alert"; className: string }> = {
+  skip: { text: "검사 없음", className: "border-transparent text-neutral-400 dark:text-neutral-500" },
+  unreached: { text: "진행 안 됨", className: "border-transparent text-neutral-400 dark:text-neutral-500" },
+  pass: { text: "통과", icon: "check", className: "border-transparent text-neutral-700 dark:text-neutral-300" },
+  missed: { text: "통과", icon: "check", className: "border-transparent text-neutral-700 dark:text-neutral-300" },
+  caught: { text: "여기서 잡힘", short: "잡힘", icon: "stop", className: `font-semibold ${DEMO_TONE.good.card}` },
+  user: { text: "사용자가 발견", short: "사용자 발견", icon: "alert", className: `font-semibold ${DEMO_TONE.bad.card}` },
+};
+
+const ICON = { check: CheckIcon, stop: OctagonXIcon, alert: TriangleAlertIcon };
+
+function Step({ state, label }: { state: StepState; label: string }) {
+  const look = STEP_LOOK[state];
+  const Icon = look.icon ? ICON[look.icon] : null;
   return (
-    <div className="space-y-0.5">
-      <StatusPill status={check.status}>{check.status === "idle" ? "없음" : check.status === "pass" ? "통과" : "실패"}</StatusPill>
-      <p className="text-[11px] leading-4 text-neutral-500">{check.note}</p>
+    <div
+      className={`flex h-12 flex-col items-center justify-center rounded-md border px-1 text-center text-xs leading-4 sm:h-9 sm:flex-row sm:gap-1 sm:text-[13px] ${look.className}`}
+    >
+      {/* 좁은 화면에서는 위의 단계 이름 줄을 숨기므로 칸 안에 함께 적는다 */}
+      <span className="mb-0.5 text-[10px] font-normal text-neutral-500 sm:hidden">{label}</span>
+      <span className="inline-flex items-center gap-1 whitespace-nowrap">
+        {Icon && <Icon aria-hidden className="size-3.5 shrink-0 max-sm:hidden" />}
+        {/* 좁은 칸에서는 줄바꿈되지 않게 짧은 글자를 쓴다 */}
+        {look.short ? (
+          <>
+            <span className="sm:hidden">{look.short}</span>
+            <span className="max-sm:hidden">{look.text}</span>
+          </>
+        ) : (
+          look.text
+        )}
+      </span>
     </div>
   );
 }
+
+// 표의 열: 방식 이름 + 네 단계. 머리줄과 모든 행이 같은 열을 써서 세로줄이 맞는다
+const ROW = "grid grid-cols-4 items-center gap-x-2 sm:grid-cols-[9rem_repeat(4,minmax(0,1fr))]";
 
 const OUTCOME: Record<EventId, Outcome> = {
   none: {
     tone: "neutral",
     label: "해 볼 일",
-    text: "지금은 모든 단계가 통과합니다. “명세와 서버가 함께 바뀜”을 눌러, 각 방식이 이 변경을 어디서 알게 되는지 보세요.",
+    text: "위의 변경 하나를 고르세요. 방식마다 변경을 잡은 단계에 색이 칠해집니다.",
   },
   "spec-and-server": {
     tone: "bad",
     label: "결과",
-    text: "Lv0·Lv1은 테스트가 모두 통과한 채 배포되고 사용자가 “주문번호 undefined”를 봅니다. 명세에서 타입을 만드는 Lv2부터는 타입 검사에서 멈춥니다.",
+    text: "Lv0·Lv1은 모든 검사를 통과해 사용자 화면에 “주문번호 undefined”가 찍힙니다. 명세에서 타입을 다시 만드는 Lv2부터는 타입 검사에서 잡힙니다.",
   },
   "server-only": {
     tone: "bad",
     label: "결과",
-    text: "명세가 그대로라 Lv2도 통과합니다. 실서버 응답을 명세와 대조하는 Lv3만 스테이징에서 잡습니다.",
+    text: "명세가 그대로라 Lv2까지는 모든 검사를 통과합니다. 실서버 응답을 명세와 대조하는 Lv3만 스테이징에서 잡습니다.",
   },
 };
 
 export function ContractDemo() {
   const [event, setEvent] = useState<EventId>("none");
-  const [touched, setTouched] = useState(false);
-  const { spec, server } = EVENTS[event];
-
-  const choose = (next: EventId) => {
-    setEvent(next);
-    setTouched(true);
-  };
+  const { spec } = EVENTS[event];
 
   return (
     <LiveDemo
-      title="서버가 필드 이름을 바꿨을 때, 어디서 알게 되나"
-      task="서버 쪽 변경을 골라, 목 관리 방식마다 이 변경을 어느 단계에서 알게 되는지 보세요."
+      title="서버가 필드 이름을 바꾸면, 어느 단계에서 잡힐까"
+      task="서버 쪽 변경을 하나 고르세요. Mock을 관리하는 네 가지 방식이 이 변경을 어디서 잡는지 보여 줍니다."
+      action={
+        <DemoButton variant="quiet" onClick={() => setEvent("none")} data-action="event-none" disabled={event === "none"}>
+          초기화
+        </DemoButton>
+      }
     >
-      <div className="flex flex-wrap items-center gap-2">
-        <span className="text-xs text-neutral-500">서버 쪽 변경</span>
-        {(Object.keys(EVENTS) as EventId[]).map((id) => (
-          <DemoButton
-            key={id}
-            // 아직 아무것도 고르지 않았으면 처음 눌러 볼 버튼 하나만 강조한다
-            variant={!touched && id === "spec-and-server" ? "primary" : "outline"}
-            aria-pressed={event === id}
-            onClick={() => choose(id)}
-            data-action={`event-${id}`}
-            className={event === id ? SELECTED : ""}
-          >
-            {EVENTS[id].label}
-          </DemoButton>
-        ))}
+      <div>
+        <div className="flex flex-wrap gap-2">
+          {(["spec-and-server", "server-only"] as const).map((id) => (
+            <DemoButton
+              key={id}
+              // 아직 아무것도 고르지 않았으면 처음 눌러 볼 버튼 하나만 강조한다
+              variant={event === "none" && id === "spec-and-server" ? "primary" : "outline"}
+              aria-pressed={event === id}
+              onClick={() => setEvent(id)}
+              data-action={`event-${id}`}
+              className={event === id ? SELECTED : ""}
+            >
+              {EVENTS[id].label}
+            </DemoButton>
+          ))}
+        </div>
+        {/* 무엇이 바뀌었는지 한 줄로. 고르기 전에도 같은 높이를 차지한다 */}
+        <p className="mt-3 h-12 text-sm leading-6 text-neutral-600 sm:h-6 dark:text-neutral-400">
+          {event === "none" ? (
+            "아직 바뀐 것이 없습니다."
+          ) : (
+            <>
+              서버 응답의 <code>orderNumber</code>가 <code>orderNo</code>로 바뀌었습니다. OpenAPI 명세는{" "}
+              {spec === "v2" ? "함께 바뀌었습니다" : "그대로입니다"}.
+            </>
+          )}
+        </p>
       </div>
 
-      <div className="grid gap-2 font-mono text-xs sm:grid-cols-3">
-        <Snippet title="OpenAPI 명세의 필드" body={Object.keys(SPEC[spec].shape).join(", ")} changed={spec === "v2"} />
-        <Snippet title="서버의 실제 응답" body={Object.keys(SERVER_RESPONSE[server]).join(", ")} changed={server === "v2"} />
-        <Snippet title="프론트가 손으로 쓴 타입" body={Object.keys(FRONTEND_TYPE.shape).join(", ")} changed={false} />
-      </div>
-
-      <div className="overflow-x-auto">
-        <table className="w-full min-w-[40rem] table-fixed text-left text-sm">
-          <thead className="border-b border-neutral-300 text-xs text-neutral-500 dark:border-neutral-700">
-            <tr>
-              <th className="w-36 py-2 pr-3 font-medium">목 관리 방식</th>
-              {COLUMNS.map((column) => (
-                <th key={column.key} className="py-2 pr-3 font-medium">
-                  {column.label}
-                </th>
+      <div className="text-sm">
+        <div className={`${ROW} pb-2 text-xs text-neutral-500 max-sm:hidden`}>
+          <span>방식</span>
+          {STEPS.map((step, index) => (
+            <span key={step.key} className="text-center">
+              {index + 1}. {step.label}
+            </span>
+          ))}
+        </div>
+        {LEVELS.map((level) => {
+          const result = evaluate(level.id, event);
+          let stopped = false;
+          const states = STEPS.map(({ key }): StepState => {
+            // 앞 단계에서 잡히면 배포가 멈추므로 뒤 단계는 진행하지 않는다
+            if (stopped) return "unreached";
+            const check = result[key];
+            if (check.status === "fail") {
+              stopped = true;
+              return key === "screen" ? "user" : "caught";
+            }
+            if (check.status === "idle") return "skip";
+            // 변경이 있는데 통과했다면 이 단계는 변경을 놓친 것이다
+            return event === "none" ? "pass" : "missed";
+          });
+          return (
+            <div
+              key={level.id}
+              className={`${ROW} gap-y-2 border-t border-neutral-200 py-3 dark:border-neutral-800`}
+              data-stat={`found-${level.id}`}
+              data-found={result.foundAt}
+            >
+              <span className="col-span-4 sm:col-span-1">
+                <span className="font-semibold">{level.name}</span>{" "}
+                <span className="text-xs text-neutral-500">{level.how}</span>
+              </span>
+              {states.map((state, index) => (
+                <Step key={STEPS[index].key} state={state} label={STEPS[index].label} />
               ))}
-              <th className="w-20 py-2 font-medium">알게 되는 곳</th>
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-neutral-200 dark:divide-neutral-800">
-            {LEVELS.map((level) => {
-              const result = evaluate(level.id, event);
-              return (
-                <tr key={level.id}>
-                  <td className="py-2 pr-3 align-top">
-                    <span className="font-semibold">{level.name}</span>
-                    <span className="block text-xs text-neutral-500">{level.how}</span>
-                  </td>
-                  {COLUMNS.map((column, index) => {
-                    // 앞 단계에서 실패했으면 배포가 멈추므로 뒤 단계까지 가지 않는다
-                    const stoppedBefore = COLUMNS.slice(0, index).some((previous) => result[previous.key].status === "fail");
-                    return (
-                      <td key={column.key} className="py-2 pr-3 align-top">
-                        {stoppedBefore ? <p className="text-xs text-neutral-400">앞 단계에서 멈춤</p> : <Cell check={result[column.key]} />}
-                      </td>
-                    );
-                  })}
-                  <td className="py-2 align-top text-xs font-semibold" data-stat={`found-${level.id}`}>
-                    {result.foundAt === "사용자" ? <span className="text-rose-700 dark:text-rose-400">사용자</span> : result.foundAt}
-                  </td>
-                </tr>
-              );
-            })}
-          </tbody>
-        </table>
+            </div>
+          );
+        })}
       </div>
 
-      <ToneResult outcome={OUTCOME[event]} />
+      {/* 결과 문장이 두 줄이 되어도 높이가 바뀌지 않게 두 줄 높이를 잡아 둔다 */}
+      <ToneResult outcome={OUTCOME[event]} className="min-h-40 sm:min-h-20" />
     </LiveDemo>
-  );
-}
-
-function Snippet({ title, body, changed }: { title: string; body: string; changed: boolean }) {
-  return (
-    <div className="rounded-md border border-neutral-200 px-3 py-2 dark:border-neutral-800">
-      <p className="mb-1 font-sans text-[11px] text-neutral-500">
-        {title}
-        {changed && <span className="ml-1 font-semibold text-foreground">(바뀜)</span>}
-      </p>
-      <p>{body}</p>
-    </div>
   );
 }

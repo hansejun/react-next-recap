@@ -3,8 +3,8 @@
 
 const STEPS: { group: string; name: string; tools: string; time: string; enforce: string; catches: string }[] = [
   {
-    group: "길잡이",
-    name: "0. 길잡이",
+    group: "가이드",
+    name: "0. 가이드",
     tools: "CLAUDE.md·AGENTS.md(검사 명령), 수용 기준, OpenAPI 코드 생성, 템플릿",
     time: "-",
     enforce: "문서·생성 도구",
@@ -28,7 +28,7 @@ const STEPS: { group: string; name: string; tools: string; time: string; enforce
   },
   {
     group: "결정적 검사",
-    name: "3. 테스트 지키기",
+    name: "3. 테스트 보호",
     tools: "테스트 경로 잠금, 테스트 diff 감시, 뮤테이션 점수",
     time: "초~분",
     enforce: "권한 규칙, CI",
@@ -37,14 +37,14 @@ const STEPS: { group: string; name: string; tools: string; time: string; enforce
   {
     group: "결정적 검사",
     name: "4. E2E·시각",
-    tools: "Playwright 핵심 여정, 스크린샷 비교, 홀드아웃 시나리오",
+    tools: "Playwright 핵심 사용자 흐름, 스크린샷 비교, 홀드아웃 시나리오",
     time: "분",
     enforce: "CI (PR)",
     catches: "라우팅, 서버 컴포넌트, 모양",
   },
   {
     group: "탐색",
-    name: "5. 브라우저 자가 검증",
+    name: "5. 브라우저 직접 검증",
     tools: "Playwright MCP, Chrome DevTools MCP",
     time: "분",
     enforce: "증거(스크린샷·콘솔) 첨부 요구",
@@ -64,7 +64,7 @@ const STEPS: { group: string; name: string; tools: string; time: string; enforce
     tools: "기대값 출처 확인, 기준 이미지 승인, 머지",
     time: "-",
     enforce: "권한 분리",
-    catches: "정답(오라클) 자체의 오류",
+    catches: "기대값(오라클) 자체의 오류",
   },
 ];
 
@@ -105,9 +105,9 @@ export function HarnessLadder() {
         })}
       </ol>
       <figcaption className="mt-3 text-xs leading-5 text-neutral-500">
-        채운 칸은 결과가 매번 같은 결정적 검사로, 모델이 따를지 판단하지 않도록 hook·권한·CI로 모델 밖에서 강제한다. 점선 칸은
-        판단이 들어가는 단계라 만든 에이전트와 다른 검사자(다른 에이전트, 사람)가 맡는다. 빠르고 싼 검사를 앞에 두어 뒤쪽의
-        비싼 검사가 받는 양을 줄인다.
+        채운 칸은 결과가 매번 같은 결정적 검사입니다. 모델이 따를지 말지 판단하지 못하도록 hook·권한·CI로 모델 밖에서 강제합니다.
+        점선 칸은 판단이 들어가는 단계라서, 코드를 작성한 에이전트와 다른 검사자(다른 에이전트, 사람)가 맡습니다. 빠르고 싼
+        검사를 앞에 두면 뒤쪽의 비싼 검사가 처리할 양이 줄어듭니다.
       </figcaption>
     </figure>
   );

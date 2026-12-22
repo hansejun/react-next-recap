@@ -12,9 +12,9 @@ export interface Outcome {
 }
 
 /** 결과 한 줄. 색만으로 구분하지 않도록 판정 글자를 앞에 붙이고, 높이를 고정한다 */
-export function ToneResult({ outcome }: { outcome: Outcome }) {
+export function ToneResult({ outcome, className = "min-h-20 sm:min-h-14" }: { outcome: Outcome; className?: string }) {
   return (
-    <DemoResult className="min-h-20 sm:min-h-14">
+    <DemoResult className={className}>
       <span className={`mr-2 inline-block rounded px-1.5 py-0.5 text-xs font-semibold ${DEMO_TONE[outcome.tone].pill}`}>
         {outcome.label}
       </span>

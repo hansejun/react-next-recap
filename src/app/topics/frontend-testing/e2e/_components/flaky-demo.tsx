@@ -1,7 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { DemoButton, LiveDemo } from "@/components/live-demo";
+import { CheckIcon, RefreshCwIcon, XIcon } from "lucide-react";
+import { DEMO_TONE, DemoButton, LiveDemo } from "@/components/live-demo";
 import { ToneResult, type Outcome } from "../../_components/demo-ui";
 
 // 응답 시간이 들쭉날쭉한 가짜 주문 페이지에 같은 시나리오를 20번 돌린다.
@@ -73,40 +74,57 @@ async function runMany(strategy: Strategy): Promise<Summary> {
   };
 }
 
-const MARK: Record<Verdict, { symbol: string; label: string; className: string }> = {
-  passed: { symbol: "✓", label: "통과", className: "border-neutral-300 text-neutral-600 dark:border-neutral-700 dark:text-neutral-400" },
-  // flaky와 실패는 둘 다 문제(bad) 색을 쓰고, 기호와 채움 세기로 구분한다
-  flaky: { symbol: "↻", label: "flaky", className: "border-rose-400 bg-rose-50 text-rose-900 dark:bg-rose-950/40 dark:text-rose-200" },
-  failed: { symbol: "✕", label: "실패", className: "border-rose-700 bg-rose-600 text-white dark:bg-rose-700" },
-};
+type CellKind = "passed" | "flaky" | "failed" | "time";
 
-function Panel({ id, title, code, summary }: { id: Strategy; title: string; code: string; summary: Summary | null }) {
-  const count = (verdict: Verdict) => summary?.verdicts.filter((item) => item === verdict).length ?? 0;
+/**
+ * 한 칸의 모양. 상자와 색은 문제가 생긴 칸(flaky, 실패가 1번 이상)에만 쓴다.
+ * 통과와 시간은 진한 글자, 실행 전과 0번은 연한 글자로 둔다.
+ */
+const CELL_ICON = { passed: CheckIcon, flaky: RefreshCwIcon, failed: XIcon, time: null };
+
+function Cell({ kind, label, value, active }: { kind: CellKind; label: string; value: string; active: boolean }) {
+  const Icon = CELL_ICON[kind];
+  const problem = active && (kind === "flaky" || kind === "failed");
+  const look = problem ? `font-semibold ${DEMO_TONE.bad.card}` : active ? "text-neutral-700 dark:text-neutral-300" : "text-neutral-400 dark:text-neutral-500";
   return (
-    <div className="rounded-md border border-neutral-200 p-3 dark:border-neutral-800">
-      <p className="text-sm font-semibold">{title}</p>
-      <p className="mb-2 font-mono text-xs text-neutral-500">{code}</p>
-      <ol className="grid grid-cols-10 gap-1" aria-label={`${title} 실행 ${RUNS}번의 결과`}>
-        {Array.from({ length: RUNS }, (_, index) => {
-          const verdict = summary?.verdicts[index];
-          return (
-            <li
-              key={index}
-              title={verdict ? MARK[verdict].label : "대기"}
-              className={`flex aspect-square items-center justify-center rounded border text-xs ${
-                verdict ? MARK[verdict].className : "border-dashed border-neutral-300 text-neutral-400 dark:border-neutral-700"
-              }`}
-            >
-              {verdict ? MARK[verdict].symbol : "·"}
-            </li>
-          );
-        })}
-      </ol>
-      <p className="mt-2 text-xs tabular-nums text-neutral-700 dark:text-neutral-300" data-stat={`summary-${id}`}>
-        {summary
-          ? `통과 ${count("passed")} · flaky ${count("flaky")} · 실패 ${count("failed")} · 한 번에 평균 ${Math.round(summary.averageMs)}ms`
-          : "실행 전"}
-      </p>
+    <div className={`flex h-12 flex-col items-center justify-center rounded-md border border-transparent px-1 text-center text-xs leading-4 tabular-nums sm:h-9 sm:flex-row sm:gap-1 sm:text-[13px] ${look}`}>
+      {/* 좁은 화면에서는 위의 열 이름 줄을 숨기므로 칸 안에 함께 적는다 */}
+      <span className="mb-0.5 text-[10px] font-normal text-neutral-500 sm:hidden">{label}</span>
+      <span className="inline-flex items-center gap-1 whitespace-nowrap">
+        {Icon && <Icon aria-hidden className="size-3.5 shrink-0 max-sm:hidden" />}
+        {value}
+      </span>
+    </div>
+  );
+}
+
+// 표의 열: 방식 이름 + 통과·flaky·실패·평균 시간. 머리줄과 모든 행이 같은 열을 써서 세로줄이 맞는다
+const ROW = "grid grid-cols-4 items-center gap-x-2 sm:grid-cols-[minmax(0,1.6fr)_repeat(4,minmax(0,1fr))]";
+
+const COLUMNS = ["통과", "flaky", "실패", "한 번에 평균"];
+
+function StrategyRow({ id, title, code, summary }: { id: Strategy; title: string; code: string; summary: Summary | null }) {
+  const count = (verdict: Verdict) => summary?.verdicts.filter((item) => item === verdict).length ?? 0;
+  const text = summary
+    ? `통과 ${count("passed")} · flaky ${count("flaky")} · 실패 ${count("failed")} · 한 번에 평균 ${Math.round(summary.averageMs)}ms`
+    : "실행 전";
+  const show = (n: number) => (summary ? `${n}번` : "-");
+  return (
+    <div className={`${ROW} gap-y-2 border-t border-neutral-200 py-3 dark:border-neutral-800`}>
+      {/* 측정 스크립트가 읽는 값. 화면에는 아래 칸이 보인다 */}
+      <span className="sr-only" data-stat={`summary-${id}`}>
+        {text}
+      </span>
+      <div className="col-span-4 sm:col-span-1" aria-hidden>
+        <p className="text-sm font-semibold">{title}</p>
+        <p className="font-mono text-xs text-neutral-500">{code}</p>
+      </div>
+      <div className="contents" aria-hidden>
+        <Cell kind="passed" label="통과" value={show(count("passed"))} active={!!summary} />
+        <Cell kind="flaky" label="flaky" value={show(count("flaky"))} active={count("flaky") > 0} />
+        <Cell kind="failed" label="실패" value={show(count("failed"))} active={count("failed") > 0} />
+        <Cell kind="time" label="한 번에 평균" value={summary ? `${Math.round(summary.averageMs)}ms` : "-"} active={!!summary} />
+      </div>
     </div>
   );
 }
@@ -114,7 +132,7 @@ function Panel({ id, title, code, summary }: { id: Strategy; title: string; code
 const IDLE: Outcome = {
   tone: "neutral",
   label: "해 볼 일",
-  text: "“각각 20번 실행”을 눌러 보세요. 같은 페이지, 같은 시나리오를 대기 방식만 바꿔 돌립니다. 여러 번 눌러도 됩니다.",
+  text: "“각각 20번 실행”을 눌러 보세요. 같은 페이지, 같은 시나리오를 대기 방식만 바꿔 실행합니다. 여러 번 눌러도 됩니다.",
 };
 
 export function FlakyDemo() {
@@ -129,7 +147,7 @@ export function FlakyDemo() {
   };
 
   let outcome = IDLE;
-  if (running) outcome = { tone: "neutral", label: "실행 중", text: "두 방식으로 20번씩 동시에 돌리고 있습니다." };
+  if (running) outcome = { tone: "neutral", label: "실행 중", text: "두 방식으로 20번씩 동시에 실행하고 있습니다." };
   else if (results) {
     const unstable = results.fixed.verdicts.filter((verdict) => verdict !== "passed").length;
     const webFirstFailed = results.webFirst.verdicts.filter((verdict) => verdict !== "passed").length;
@@ -138,7 +156,7 @@ export function FlakyDemo() {
       label: unstable > 0 ? "불안정" : "이번엔 운이 좋음",
       text:
         unstable > 0
-          ? `고정 대기는 20번 중 ${unstable}번이 첫 시도에 실패했습니다. 코드는 그대로인데 서버가 느린 날에만 빨간불이 됩니다. web-first 단언은 ${webFirstFailed === 0 ? "모두 통과했고" : `${webFirstFailed}번 실패했고`}, 응답이 오자마자 끝나서 평균 대기도 더 짧습니다.`
+          ? `고정 대기는 20번 중 ${unstable}번이 첫 시도에 실패했습니다. 코드는 그대로인데 서버 응답이 느릴 때만 테스트가 실패합니다. web-first 단언은 ${webFirstFailed === 0 ? "모두 통과했고" : `${webFirstFailed}번 실패했고`}, 응답이 오자마자 끝나서 평균 대기도 더 짧습니다.`
           : "이번에는 느린 응답이 없어 고정 대기도 모두 통과했습니다. 다시 눌러 보세요. 일곱 번에 한 번꼴로 느린 응답이 섞입니다.",
     };
   }
@@ -153,12 +171,20 @@ export function FlakyDemo() {
         </DemoButton>
       }
     >
-      <div className="grid gap-3 md:grid-cols-2">
-        <Panel id="fixed" title="고정 대기" code="await page.waitForTimeout(500)" summary={results?.fixed ?? null} />
-        <Panel id="webFirst" title="web-first 단언" code="await expect(done).toBeVisible()" summary={results?.webFirst ?? null} />
+      <div className="text-sm">
+        <div className={`${ROW} pb-2 text-xs text-neutral-500 max-sm:hidden`}>
+          <span>대기 방식 (각 20번)</span>
+          {COLUMNS.map((name) => (
+            <span key={name} className="text-center">
+              {name}
+            </span>
+          ))}
+        </div>
+        <StrategyRow id="fixed" title="고정 대기" code="waitForTimeout(500)" summary={results?.fixed ?? null} />
+        <StrategyRow id="webFirst" title="web-first 단언" code="expect(done).toBeVisible()" summary={results?.webFirst ?? null} />
       </div>
-      <p className="text-xs text-neutral-500">✓ 통과 · ↻ flaky(첫 시도 실패, 재시도 통과) · ✕ 실패(재시도도 실패)</p>
-      <ToneResult outcome={outcome} />
+      {/* 결과 문장이 길어져도 높이가 바뀌지 않게 높이를 잡아 둔다 */}
+      <ToneResult outcome={outcome} className="min-h-44 sm:min-h-24" />
     </LiveDemo>
   );
 }

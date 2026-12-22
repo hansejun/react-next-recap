@@ -1,9 +1,10 @@
 "use client";
 
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { useState } from "react";
-import { DemoButton, LiveDemo } from "@/components/live-demo";
-import { SELECTED, TestList, ToneResult, type Outcome } from "../../_components/demo-ui";
+import { useEffect, useState } from "react";
+import { CheckIcon, OctagonXIcon } from "lucide-react";
+import { DEMO_TONE, DemoButton, LiveDemo } from "@/components/live-demo";
+import { SELECTED, ToneResult, type Outcome } from "../../_components/demo-ui";
 import { expect, runTests, waitFor, type TestCase, type TestOutcome } from "../../_components/mini-test";
 import { renderDetached } from "../../_components/render-detached";
 import { createMockFetch, json, type MockRoute } from "./mock-network";
@@ -29,6 +30,8 @@ const CODE: Record<CodeId, { label: string; hook: UseOrders }> = {
   correct: { label: "정상 코드", hook: useOrders },
   buggy: { label: "상태 비교가 틀린 코드", hook: useOrdersBuggy },
 };
+
+const MODE_LABEL: Record<ClientMode, string> = { fresh: "QueryClient 새로 만듦", shared: "QueryClient 함께 씀" };
 
 /** 앱과 같은 기본값. staleTime 동안은 캐시를 믿고 다시 요청하지 않는다. 테스트에서는 재시도를 끈다 */
 const makeClient = () => new QueryClient({ defaultOptions: { queries: { retry: false, staleTime: 60_000 } } });
@@ -142,32 +145,58 @@ function outcomeFor(code: CodeId, mode: ClientMode): Outcome {
     return {
       tone: "bad",
       label: "실패 두 가지",
-      text: "네트워크 테스트가 상태 비교 버그와 캐시 누수를 함께 드러냅니다. 하나씩 바꿔 원인을 나눠 보세요.",
+      text: "서버 응답만 Mock으로 바꾼 테스트가 상태 비교 버그와 캐시 누수를 함께 드러냅니다. 하나씩 바꿔 원인을 구분해 보세요.",
     };
   if (code === "buggy")
     return {
       tone: "bad",
-      label: "놓침",
-      text: "결제 완료 주문이 하나도 안 보이는 버그인데 훅을 mock한 테스트는 모두 통과했습니다. 걸러 내는 코드가 훅 안에 있어서, 훅을 바꿔 끼우면 그 코드가 실행되지 않습니다.",
+      label: "버그 통과",
+      text: "화면에 결제 완료 주문이 하나도 안 보이는 버그인데 훅을 모킹한 테스트는 모두 통과했습니다. 걸러 내는 코드가 훅 안에 있어서, 훅을 모킹하면 그 코드가 실행되지 않습니다.",
     };
   if (mode === "shared")
     return {
       tone: "bad",
       label: "캐시 누수",
-      text: "코드는 맞는데 두 번째, 세 번째 테스트가 실패했습니다. 첫 테스트가 캐시에 남긴 주문 2건이 아직 신선해서, 새 응답을 요청하지 않고 그대로 보여 줬습니다.",
+      text: "코드는 맞는데 두 번째, 세 번째 테스트가 실패했습니다. 첫 테스트가 캐시에 남긴 주문 2건이 아직 fresh 상태여서, 새 응답을 요청하지 않고 그대로 보여 줬습니다.",
     };
   return {
     tone: "good",
     label: "통과",
-    text: "두 묶음 모두 통과합니다. 코드를 “상태 비교가 틀린 코드”로 바꾸면 어느 묶음이 버그를 잡는지 보입니다.",
+    text: "두 묶음 모두 통과합니다. “상태 비교가 틀린 코드”를 고르고 어느 묶음이 버그를 잡는지 보세요.",
   };
 }
 
-const IDLE: Outcome = {
-  tone: "neutral",
-  label: "해 볼 일",
-  text: "“테스트 실행”을 누른 뒤 코드와 QueryClient 설정을 하나씩 바꿔 보세요.",
-};
+type Look = "pass" | "caught" | "fail" | "wait";
+
+/** 칸 하나. 색 상자는 결과가 결정된 칸(버그를 잡음, 거짓 실패)에만 두고, 통과는 체크와 진한 글자만 둔다 */
+function Cell({ look, label }: { look: Look; label: string }) {
+  const text = { pass: "통과", caught: "버그 잡음", fail: "실패", wait: "-" }[look];
+  const tone =
+    look === "caught"
+      ? `font-semibold ${DEMO_TONE.good.card}`
+      : look === "fail"
+        ? `font-semibold ${DEMO_TONE.bad.card}`
+        : look === "pass"
+          ? "border-transparent text-neutral-700 dark:text-neutral-300"
+          : "border-transparent text-neutral-400 dark:text-neutral-500";
+  return (
+    <div className={`flex h-12 flex-col items-center justify-center rounded-md border px-1 text-center text-xs leading-4 sm:h-9 sm:flex-row sm:gap-1 sm:text-[13px] ${tone}`}>
+      {/* 좁은 화면에서는 위의 머리줄을 숨기므로 칸 안에 열 이름을 적는다 */}
+      <span className="mb-0.5 text-[10px] font-normal text-neutral-500 sm:hidden">{label}</span>
+      <span className="inline-flex items-center gap-1 whitespace-nowrap">
+        {look === "pass" && <CheckIcon aria-hidden className="size-3.5 shrink-0" />}
+        {(look === "caught" || look === "fail") && <OctagonXIcon aria-hidden className="size-3.5 shrink-0" />}
+        {text}
+      </span>
+    </div>
+  );
+}
+
+// 표의 열: 테스트 이름 + 두 묶음. 머리줄과 모든 행이 같은 열을 써서 세로줄이 맞는다
+const ROW = "grid grid-cols-2 items-center gap-x-2 sm:grid-cols-[1fr_9rem_9rem]";
+
+const RUNNING: Outcome = { tone: "neutral", label: "실행 중", text: "테스트를 하나씩 실행하고 있습니다. 화면을 기다리는 테스트는 최대 1초까지 기다립니다." };
+const IDLE: Outcome = { tone: "neutral", label: "실행 중", text: "처음 설정으로 테스트를 실행하고 있습니다." };
 
 export function IntegrationDemo() {
   const [code, setCode] = useState<CodeId>("correct");
@@ -175,95 +204,93 @@ export function IntegrationDemo() {
   const [results, setResults] = useState<{ hookMock: TestOutcome[]; network: TestOutcome[] } | null>(null);
   const [ran, setRan] = useState<{ code: CodeId; mode: ClientMode } | null>(null);
   const [running, setRunning] = useState(false);
-  // 미리 보기는 항상 서버가 주문 세 건을 주는 상황을 그린다. 코드를 바꾸면 새로 마운트한다
-  const [preview] = useState(() => ({ client: makeClient(), fetcher: createMockFetch([{ path: "/api/orders", respond: () => json(ORDERS_FIXTURE) }]) }));
+  const [touched, setTouched] = useState(false);
 
-  const run = async (nextCode = code, nextMode = mode) => {
+  const run = async (nextCode: CodeId, nextMode: ClientMode) => {
     setRunning(true);
     setResults(await runAll(nextCode, nextMode));
     setRan({ code: nextCode, mode: nextMode });
     setRunning(false);
   };
 
-  const chooseCode = (next: CodeId) => {
-    setCode(next);
-    if (results) void run(next, mode);
-  };
-  const chooseMode = (next: ClientMode) => {
-    setMode(next);
-    if (results) void run(code, next);
+  // 처음 열면 기본 설정으로 한 번 실행한다. 이후에는 고르는 즉시 실행한다
+  useEffect(() => {
+    // 테스트가 React 렌더 중에 다른 루트를 렌더하지 않도록 렌더가 끝난 뒤에 시작한다
+    const timer = setTimeout(() => {
+      void runAll("correct", "fresh").then((next) => {
+        setResults(next);
+        setRan({ code: "correct", mode: "fresh" });
+      });
+    }, 0);
+    return () => clearTimeout(timer);
+  }, []);
+
+  const choose = (nextCode: CodeId, nextMode: ClientMode) => {
+    setCode(nextCode);
+    setMode(nextMode);
+    setTouched(true);
+    void run(nextCode, nextMode);
   };
 
-  const options = (
-    <div className="space-y-2">
-      <div className="flex flex-wrap items-center gap-2">
-        <DemoButton variant="primary" onClick={() => void run()} disabled={running} data-action="run-integration-tests">
-          {running ? "실행 중…" : "테스트 실행"}
-        </DemoButton>
-        <span className="text-xs text-neutral-500">코드</span>
-        {(Object.keys(CODE) as CodeId[]).map((id) => (
-          <DemoButton
-            key={id}
-            aria-pressed={code === id}
-            disabled={running}
-            onClick={() => chooseCode(id)}
-            data-action={`code-${id}`}
-            className={code === id ? SELECTED : ""}
-          >
-            {CODE[id].label}
-          </DemoButton>
-        ))}
-      </div>
-      <div className="flex flex-wrap items-center gap-2">
-        <span className="text-xs text-neutral-500">QueryClient</span>
-        {(
-          [
-            ["fresh", "테스트마다 새로 만든다"],
-            ["shared", "테스트끼리 함께 쓴다"],
-          ] as const
-        ).map(([id, label]) => (
-          <DemoButton
-            key={id}
-            aria-pressed={mode === id}
-            disabled={running}
-            onClick={() => chooseMode(id)}
-            data-action={`client-${id}`}
-            className={mode === id ? SELECTED : ""}
-          >
-            {label}
-          </DemoButton>
-        ))}
-      </div>
-    </div>
+  const button = (id: string, selected: boolean, label: string, onClick: () => void, primary = false) => (
+    <DemoButton
+      key={id}
+      variant={primary ? "primary" : "outline"}
+      aria-pressed={selected}
+      disabled={running}
+      onClick={onClick}
+      data-action={id}
+      className={selected ? SELECTED : ""}
+    >
+      {label}
+    </DemoButton>
   );
+
+  const lookOf = (outcome: TestOutcome | undefined, index: number, network: boolean): Look => {
+    if (!outcome || !ran) return "wait";
+    if (outcome.pass) return "pass";
+    // 코드의 버그 때문에 실패한 칸만 "잡음"으로 본다. 캐시를 함께 쓰는 두 번째 테스트부터의 실패는 캐시 때문이다
+    return network && ran.code === "buggy" && (ran.mode === "fresh" || index === 0) ? "caught" : "fail";
+  };
 
   return (
     <LiveDemo
-      title="훅을 mock할 것인가, 네트워크만 가짜로 둘 것인가"
-      task="테스트를 실행한 뒤 코드를 버그가 있는 쪽으로 바꿔 보고, 다음으로 QueryClient를 함께 쓰게 바꿔 보세요."
+      title="상태 비교가 틀린 코드를 어느 테스트가 잡을까"
+      task="코드와 QueryClient 설정을 고르세요. 고르는 즉시 두 묶음의 테스트가 실행됩니다."
     >
-      {options}
-      <div className="grid gap-4 md:grid-cols-[14rem_1fr]">
-        <div className="rounded-md border border-neutral-200 p-3 text-sm dark:border-neutral-800">
-          <p className="mb-2 text-xs font-medium text-neutral-500">서버가 주문 3건(결제 2, 취소 1)을 줄 때 화면</p>
-          <QueryClientProvider client={preview.client}>
-            <FetcherContext value={preview.fetcher}>
-              <OrderList key={code} useOrdersHook={CODE[code].hook} />
-            </FetcherContext>
-          </QueryClientProvider>
+      <div>
+        <div className="flex flex-wrap items-center gap-2">
+          {(Object.keys(CODE) as CodeId[]).map((id) =>
+            button(`code-${id}`, code === id, CODE[id].label, () => choose(id, mode), !touched && id === "buggy"),
+          )}
+          <span aria-hidden className="mx-1 h-5 w-px bg-neutral-200 max-sm:hidden dark:bg-neutral-800" />
+          {(Object.keys(MODE_LABEL) as ClientMode[]).map((id) =>
+            button(`client-${id}`, mode === id, MODE_LABEL[id], () => choose(code, id)),
+          )}
         </div>
-        <div className="grid gap-3 lg:grid-cols-2">
-          <TestList title="훅을 mock한 테스트" names={hookMockTests.map((test) => test.name)} outcomes={results?.hookMock ?? null} />
-          <TestList
-            title="네트워크만 가짜로 둔 테스트"
-            names={networkTests.map((test) => test.name)}
-            outcomes={results?.network ?? null}
-          />
-        </div>
+        {/* 지금 설정을 한 줄로. 고정 높이라 줄 수가 바뀌어도 아래가 움직이지 않는다 */}
+        <p className="mt-3 h-12 text-sm leading-6 text-neutral-600 sm:h-6 dark:text-neutral-400">
+          지금 설정: {CODE[code].label}, {MODE_LABEL[mode]}. 서버는 주문 3건(결제 2, 취소 1)을 줍니다.
+        </p>
       </div>
-      <ToneResult outcome={ran && !running ? outcomeFor(ran.code, ran.mode) : running ? RUNNING : IDLE} />
+
+      <div className="text-sm">
+        <div className={`${ROW} pb-2 text-xs leading-4 text-neutral-500 max-sm:hidden`}>
+          <span>테스트</span>
+          <span className="text-center">훅 모킹</span>
+          <span className="text-center">서버 응답만 Mock</span>
+        </div>
+        {networkTests.map((test, index) => (
+          <div key={test.name} className={`${ROW} gap-y-2 border-t border-neutral-200 py-3 dark:border-neutral-800`}>
+            <span className="col-span-2 sm:col-span-1">{test.name}</span>
+            <Cell look={lookOf(results?.hookMock[index], index, false)} label="훅 모킹" />
+            <Cell look={lookOf(results?.network[index], index, true)} label="서버 응답 Mock" />
+          </div>
+        ))}
+      </div>
+
+      {/* 결과 문장이 두 줄 이상이 되어도 높이가 바뀌지 않게 높이를 잡아 둔다 */}
+      <ToneResult outcome={ran && !running ? outcomeFor(ran.code, ran.mode) : running ? RUNNING : IDLE} className="min-h-40 sm:min-h-24" />
     </LiveDemo>
   );
 }
-
-const RUNNING: Outcome = { tone: "neutral", label: "실행 중", text: "테스트를 하나씩 돌리고 있습니다. 화면을 기다리는 테스트는 최대 1초까지 기다립니다." };

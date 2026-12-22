@@ -1,4 +1,4 @@
-// 테스트 계층을 "무엇을 진짜로 돌리고 무엇을 가짜로 두는가"로 나눈 정적 도식
+// 테스트 계층을 "무엇을 실제로 실행하고 무엇을 Mock으로 바꾸는가"로 나눈 정적 도식
 
 type Cell = "real" | "fake" | "partial" | "none";
 
@@ -10,19 +10,19 @@ const LAYERS: { name: string; tool: string; time: string; cells: Cell[]; page: s
   { name: "스모크 (배포 후)", tool: "Playwright", time: "분", cells: ["real", "real", "real", "real", "real"], page: "13.3, 13.4" },
 ];
 
-const ROWS = ["우리 코드", "Provider·캐시·라우터", "서버 응답", "실제 브라우저", "실서버·DB"];
+const ROWS = ["직접 작성한 코드", "Provider·캐시·라우터", "서버 응답", "실제 브라우저", "실서버·DB"];
 
 const LOOK: Record<Cell, { label: string; className: string }> = {
-  real: { label: "진짜", className: "bg-neutral-800 text-white dark:bg-neutral-200 dark:text-neutral-900" },
+  real: { label: "실제", className: "bg-neutral-800 text-white dark:bg-neutral-200 dark:text-neutral-900" },
   partial: { label: "일부", className: "border border-neutral-500 bg-neutral-200 text-neutral-800 dark:bg-neutral-700 dark:text-neutral-100" },
-  fake: { label: "가짜", className: "border border-dashed border-neutral-500 text-neutral-700 dark:text-neutral-300" },
+  fake: { label: "Mock", className: "border border-dashed border-neutral-500 text-neutral-700 dark:text-neutral-300" },
   none: { label: "없음", className: "text-neutral-400" },
 };
 
 const NOTES: Record<string, string> = {
-  "단위-우리 코드": "함수·훅 하나",
+  "단위-직접 작성한 코드": "함수·훅 하나",
   "통합-실제 브라우저": "jsdom",
-  "E2E (PR)-서버 응답": "외부 API만 가짜",
+  "E2E (PR)-서버 응답": "외부 API만 Mock",
   "E2E (PR)-실서버·DB": "스테이징",
 };
 
@@ -76,8 +76,8 @@ export function TestLayersDiagram() {
         </tbody>
       </table>
       <figcaption className="mt-3 text-xs leading-5 text-neutral-500">
-        오른쪽으로 갈수록 진짜가 늘어 더 많은 것을 증명하지만, 느려지고 실패 원인을 찾기 어려워진다. 계층의 이름보다 &quot;어디서
-        끊었는가&quot;가 그 테스트가 증명하는 범위를 정한다.
+        오른쪽으로 갈수록 실제로 실행하는 범위가 넓어져 더 많은 것을 확인하지만, 느려지고 실패 원인을 찾기 어려워집니다. 테스트가
+        확인하는 범위는 계층의 이름보다 Mock으로 바꾼 범위가 정합니다.
       </figcaption>
     </figure>
   );
