@@ -820,6 +820,24 @@ export const topics: Topic[] = [
       },
     ],
   },
+  {
+    slug: "sharing-state",
+    title: "컴포넌트 사이의 state 공유",
+    description: "가장 가까운 공통 부모로 state를 올리고, 자식에게 setter와 dispatch를 넘기는 방법",
+    category: "react-next",
+    pages: [
+      {
+        slug: "lift-selection",
+        title: "형제 컴포넌트의 선택 맞추기",
+        description: "목록에서 고른 회의실과 상세 정보가 서로 다른 문제를 공통 부모의 state 하나로 해결",
+      },
+      {
+        slug: "stable-callback",
+        title: "effect가 의존하는 함수를 useCallback으로 유지하기",
+        description: "부모가 렌더될 때마다 자식이 목록을 다시 요청하는 문제를 함수 참조를 유지해 해결",
+      },
+    ],
+  },
 ];
 
 // 번호는 그룹과 상관없이 배열 순서로 매긴다. 글 본문이 이 번호(예: 07.1)로 서로를 가리키므로 그룹을 바꿔도 변하지 않는다.

@@ -176,6 +176,15 @@ effect가 실행되는 시점, 의존성 배열과 cleanup, 데이터를 불러�
 | 32.1 | 타이머 ID 보관하기 | 정지 버튼을 눌러도 슬라이드가 계속 넘어가는 문제를 ref에 담은 타이머 ID로 해결 | `/topics/use-ref/interval-id` |
 | 32.2 | 포커스 옮기기와 비제어 입력 | 날짜를 고른 뒤 키보드 포커스가 사라지는 문제와, 입력값을 DOM에서 읽는 방법 | `/topics/use-ref/dom-focus` |
 
+#### 33. 컴포넌트 사이의 state 공유
+
+가장 가까운 공통 부모로 state를 올리고, 자식에게 setter와 dispatch를 넘기는 방법 — [`/topics/sharing-state`](src/app/topics/sharing-state/page.tsx)
+
+| 번호 | 글 | 내용 | 경로 |
+| --- | --- | --- | --- |
+| 33.1 | 형제 컴포넌트의 선택 맞추기 | 목록에서 고른 회의실과 상세 정보가 서로 다른 문제를 공통 부모의 state 하나로 해결 | `/topics/sharing-state/lift-selection` |
+| 33.2 | effect가 의존하는 함수를 useCallback으로 유지하기 | 부모가 렌더될 때마다 자식이 목록을 다시 요청하는 문제를 함수 참조를 유지해 해결 | `/topics/sharing-state/stable-callback` |
+
 ### 상태 관리
 
 그룹 목차: [`/notes/state`](src/app/notes/state/page.tsx)
