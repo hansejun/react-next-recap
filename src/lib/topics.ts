@@ -771,6 +771,19 @@ export const topics: Topic[] = [
       },
     ],
   },
+  {
+    slug: "use-reducer",
+    title: "useReducer",
+    description: "함께 바뀌는 state를 reducer 하나로 모으고, 초기화 함수로 처음 값을 계산하기",
+    category: "react-next",
+    pages: [
+      {
+        slug: "related-state",
+        title: "함께 바뀌는 state를 reducer로 모으기",
+        description: "버튼마다 setter를 따로 부르다 하나를 빠뜨려 빈 화면이 나오는 문제를 action으로 해결",
+      },
+    ],
+  },
 ];
 
 // 번호는 그룹과 상관없이 배열 순서로 매긴다. 글 본문이 이 번호(예: 07.1)로 서로를 가리키므로 그룹을 바꿔도 변하지 않는다.

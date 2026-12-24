@@ -150,6 +150,14 @@ state를 나누는 기준, 처음 값 계산, 파생 값과 객체 state에서 �
 | 29.1 | 파생 값: 계산할 수 있는 값은 state로 두지 않기 | 분류를 바꾸면 선택한 항목의 정보가 이전 분류의 것으로 남는 문제를 렌더 중에 계산해 해결 | `/topics/use-state/derived-value` |
 | 29.2 | 객체 state: 바꾸지 않은 필드 유지하기 | 요청 사항만 고쳤는데 날짜와 인원이 사라지는 문제를 전개 구문과 state 나누기로 해결 | `/topics/use-state/object-state` |
 
+#### 30. useReducer
+
+함께 바뀌는 state를 reducer 하나로 모으고, 초기화 함수로 처음 값을 계산하기 — [`/topics/use-reducer`](src/app/topics/use-reducer/page.tsx)
+
+| 번호 | 글 | 내용 | 경로 |
+| --- | --- | --- | --- |
+| 30.1 | 함께 바뀌는 state를 reducer로 모으기 | 버튼마다 setter를 따로 부르다 하나를 빠뜨려 빈 화면이 나오는 문제를 action으로 해결 | `/topics/use-reducer/related-state` |
+
 ### 상태 관리
 
 그룹 목차: [`/notes/state`](src/app/notes/state/page.tsx)
