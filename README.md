@@ -158,6 +158,15 @@ state를 나누는 기준, 처음 값 계산, 파생 값과 객체 state에서 �
 | --- | --- | --- | --- |
 | 30.1 | 함께 바뀌는 state를 reducer로 모으기 | 버튼마다 setter를 따로 부르다 하나를 빠뜨려 빈 화면이 나오는 문제를 action으로 해결 | `/topics/use-reducer/related-state` |
 
+#### 31. useEffect
+
+effect가 실행되는 시점, 의존성 배열과 cleanup, 데이터를 불러올 때 구분할 상태 — [`/topics/use-effect`](src/app/topics/use-effect/page.tsx)
+
+| 번호 | 글 | 내용 | 경로 |
+| --- | --- | --- | --- |
+| 31.1 | 의존성 배열과 cleanup의 실행 순서 | 방을 옮겨도 이전 방의 알림이 계속 오는 문제를 의존성과 cleanup으로 해결 | `/topics/use-effect/dependencies` |
+| 31.2 | 요청의 로딩·성공·실패 구분하기 | 요청이 실패해도 빈 목록이나 로딩 표시만 보이는 화면을 status 하나로 구분 | `/topics/use-effect/request-status` |
+
 ### 상태 관리
 
 그룹 목차: [`/notes/state`](src/app/notes/state/page.tsx)

@@ -784,6 +784,24 @@ export const topics: Topic[] = [
       },
     ],
   },
+  {
+    slug: "use-effect",
+    title: "useEffect",
+    description: "effect가 실행되는 시점, 의존성 배열과 cleanup, 데이터를 불러올 때 구분할 상태",
+    category: "react-next",
+    pages: [
+      {
+        slug: "dependencies",
+        title: "의존성 배열과 cleanup의 실행 순서",
+        description: "방을 옮겨도 이전 방의 알림이 계속 오는 문제를 의존성과 cleanup으로 해결",
+      },
+      {
+        slug: "request-status",
+        title: "요청의 로딩·성공·실패 구분하기",
+        description: "요청이 실패해도 빈 목록이나 로딩 표시만 보이는 화면을 status 하나로 구분",
+      },
+    ],
+  },
 ];
 
 // 번호는 그룹과 상관없이 배열 순서로 매긴다. 글 본문이 이 번호(예: 07.1)로 서로를 가리키므로 그룹을 바꿔도 변하지 않는다.
