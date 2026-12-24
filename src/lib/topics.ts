@@ -936,6 +936,24 @@ export const topics: Topic[] = [
       },
     ],
   },
+  {
+    slug: "transition-and-reveal",
+    title: "전환과 로딩 화면의 순서",
+    description: "useTransition, useDeferredValue로 이전 화면을 유지하고, SuspenseList 없이 로딩 화면의 순서를 정하기",
+    category: "react-next",
+    pages: [
+      {
+        slug: "pending-button",
+        title: "전환 상태를 스스로 보여 주는 버튼",
+        description: "눌러도 반응이 없는 버튼을 useTransition이 든 공용 버튼으로 바꾸기",
+      },
+      {
+        slug: "reveal-order",
+        title: "로딩 화면이 바뀌는 순서 정하기",
+        description: "아래쪽 영역이 먼저 나타나 내용이 밀리는 문제를 Suspense 경계의 위치로 해결",
+      },
+    ],
+  },
 ];
 
 // 번호는 그룹과 상관없이 배열 순서로 매긴다. 글 본문이 이 번호(예: 07.1)로 서로를 가리키므로 그룹을 바꿔도 변하지 않는다.

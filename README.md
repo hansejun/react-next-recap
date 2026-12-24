@@ -237,6 +237,15 @@ URL과 서버 데이터를 라이브러리의 훅으로 다루고, 책의 React 
 | 39.1 | Promise를 던지는 함수에서 use()로 | 렌더할 때마다 Promise를 만들어 로딩이 끝나지 않는 문제와, 같은 Promise를 다시 읽는 방법 | `/topics/suspense-data-fetching/use-promise` |
 | 39.2 | 요청 워터폴 줄이기 | 사용자 정보가 끝나야 활동 기록 요청이 시작되는 구조를 클릭할 때 함께 시작하도록 바꾸기 | `/topics/suspense-data-fetching/request-waterfall` |
 
+#### 40. 전환과 로딩 화면의 순서
+
+useTransition, useDeferredValue로 이전 화면을 유지하고, SuspenseList 없이 로딩 화면의 순서를 정하기 — [`/topics/transition-and-reveal`](src/app/topics/transition-and-reveal/page.tsx)
+
+| 번호 | 글 | 내용 | 경로 |
+| --- | --- | --- | --- |
+| 40.1 | 전환 상태를 스스로 보여 주는 버튼 | 눌러도 반응이 없는 버튼을 useTransition이 든 공용 버튼으로 바꾸기 | `/topics/transition-and-reveal/pending-button` |
+| 40.2 | 로딩 화면이 바뀌는 순서 정하기 | 아래쪽 영역이 먼저 나타나 내용이 밀리는 문제를 Suspense 경계의 위치로 해결 | `/topics/transition-and-reveal/reveal-order` |
+
 ### 상태 관리
 
 그룹 목차: [`/notes/state`](src/app/notes/state/page.tsx)
