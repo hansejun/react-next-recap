@@ -220,6 +220,14 @@ URL과 서버 데이터를 라이브러리의 훅으로 다루고, 책의 React 
 | 37.1 | 쿼리 문자열에 화면 상태 두기 | 새로고침하면 고른 날짜와 회의실이 사라지는 문제를 주소의 쿼리 문자열로 해결 | `/topics/third-party-hooks/url-state` |
 | 37.2 | TanStack Query로 서버 데이터 함께 쓰기 | 같은 목록을 화면마다 다시 요청하고, 추가한 항목이 한쪽에만 보이는 문제를 쿼리 키로 해결 | `/topics/third-party-hooks/query-cache` |
 
+#### 38. lazy와 에러 바운더리
+
+동적 import로 나눈 코드를 Suspense와 에러 바운더리로 감싸고, 불러오기 실패까지 다루기 — [`/topics/lazy-and-error-boundary`](src/app/topics/lazy-and-error-boundary/page.tsx)
+
+| 번호 | 글 | 내용 | 경로 |
+| --- | --- | --- | --- |
+| 38.1 | 불러오기에 실패한 lazy 컴포넌트 다시 시도하기 | 다시 시도 버튼을 눌러도 같은 오류가 반복되는 이유와, 새 lazy 컴포넌트로 다시 요청하는 방법 | `/topics/lazy-and-error-boundary/retry-lazy` |
+
 ### 상태 관리
 
 그룹 목차: [`/notes/state`](src/app/notes/state/page.tsx)

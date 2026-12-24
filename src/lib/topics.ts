@@ -905,6 +905,19 @@ export const topics: Topic[] = [
       },
     ],
   },
+  {
+    slug: "lazy-and-error-boundary",
+    title: "lazy와 에러 바운더리",
+    description: "동적 import로 나눈 코드를 Suspense와 에러 바운더리로 감싸고, 불러오기 실패까지 다루기",
+    category: "react-next",
+    pages: [
+      {
+        slug: "retry-lazy",
+        title: "불러오기에 실패한 lazy 컴포넌트 다시 시도하기",
+        description: "다시 시도 버튼을 눌러도 같은 오류가 반복되는 이유와, 새 lazy 컴포넌트로 다시 요청하는 방법",
+      },
+    ],
+  },
 ];
 
 // 번호는 그룹과 상관없이 배열 순서로 매긴다. 글 본문이 이 번호(예: 07.1)로 서로를 가리키므로 그룹을 바꿔도 변하지 않는다.
