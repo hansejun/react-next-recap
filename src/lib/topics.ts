@@ -856,6 +856,19 @@ export const topics: Topic[] = [
       },
     ],
   },
+  {
+    slug: "context-provider",
+    title: "Context Provider",
+    description: "로그인 사용자처럼 여러 화면이 읽는 값을 Provider 컴포넌트 하나에서 관리하기",
+    category: "react-next",
+    pages: [
+      {
+        slug: "provider-component",
+        title: "state를 Provider 컴포넌트로 옮기기",
+        description: "사용자를 바꾸면 값을 읽지 않는 화면까지 렌더되는 문제를 children을 받는 Provider로 해결",
+      },
+    ],
+  },
 ];
 
 // 번호는 그룹과 상관없이 배열 순서로 매긴다. 글 본문이 이 번호(예: 07.1)로 서로를 가리키므로 그룹을 바꿔도 변하지 않는다.

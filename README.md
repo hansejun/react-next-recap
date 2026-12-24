@@ -194,6 +194,14 @@ effect가 실행되는 시점, 의존성 배열과 cleanup, 데이터를 불러�
 | 34.1 | 비용이 큰 계산 결과 재사용하기 | 테마만 바꿨는데 배송 경로 계산이 다시 실행돼 늦어지는 클릭을 useMemo로 해결 | `/topics/use-memo/expensive-calculation` |
 | 34.2 | 늦게 도착한 응답 버리기 | 다음 주로 넘겼는데 이전 주 예약이 나타나는 응답 경합을 cleanup의 ignore 변수로 해결 | `/topics/use-memo/response-race` |
 
+#### 35. Context Provider
+
+로그인 사용자처럼 여러 화면이 읽는 값을 Provider 컴포넌트 하나에서 관리하기 — [`/topics/context-provider`](src/app/topics/context-provider/page.tsx)
+
+| 번호 | 글 | 내용 | 경로 |
+| --- | --- | --- | --- |
+| 35.1 | state를 Provider 컴포넌트로 옮기기 | 사용자를 바꾸면 값을 읽지 않는 화면까지 렌더되는 문제를 children을 받는 Provider로 해결 | `/topics/context-provider/provider-component` |
+
 ### 상태 관리
 
 그룹 목차: [`/notes/state`](src/app/notes/state/page.tsx)
