@@ -202,6 +202,15 @@ effect가 실행되는 시점, 의존성 배열과 cleanup, 데이터를 불러�
 | --- | --- | --- | --- |
 | 35.1 | state를 Provider 컴포넌트로 옮기기 | 사용자를 바꾸면 값을 읽지 않는 화면까지 렌더되는 문제를 children을 받는 Provider로 해결 | `/topics/context-provider/provider-component` |
 
+#### 36. custom hook 만들기
+
+컴포넌트에서 상태와 effect를 꺼내 함수로 만드는 과정과 훅의 규칙 — [`/topics/custom-hooks`](src/app/topics/custom-hooks/page.tsx)
+
+| 번호 | 글 | 내용 | 경로 |
+| --- | --- | --- | --- |
+| 36.1 | 훅의 규칙: 조건문 안에서 부르면 생기는 오류 | 할인 쿠폰 칸을 켜면 화면이 오류로 바뀌는 이유와, 조건을 옮길 자리 | `/topics/custom-hooks/rules-of-hooks` |
+| 36.2 | useFetch로 요청 상태 모으기 | 컴포넌트마다 다르게 복사된 요청 코드를 훅 하나로 모으고 실패 처리를 맞추기 | `/topics/custom-hooks/use-fetch` |
+
 ### 상태 관리
 
 그룹 목차: [`/notes/state`](src/app/notes/state/page.tsx)

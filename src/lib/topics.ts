@@ -869,6 +869,24 @@ export const topics: Topic[] = [
       },
     ],
   },
+  {
+    slug: "custom-hooks",
+    title: "custom hook 만들기",
+    description: "컴포넌트에서 상태와 effect를 꺼내 함수로 만드는 과정과 훅의 규칙",
+    category: "react-next",
+    pages: [
+      {
+        slug: "rules-of-hooks",
+        title: "훅의 규칙: 조건문 안에서 부르면 생기는 오류",
+        description: "할인 쿠폰 칸을 켜면 화면이 오류로 바뀌는 이유와, 조건을 옮길 자리",
+      },
+      {
+        slug: "use-fetch",
+        title: "useFetch로 요청 상태 모으기",
+        description: "컴포넌트마다 다르게 복사된 요청 코드를 훅 하나로 모으고 실패 처리를 맞추기",
+      },
+    ],
+  },
 ];
 
 // 번호는 그룹과 상관없이 배열 순서로 매긴다. 글 본문이 이 번호(예: 07.1)로 서로를 가리키므로 그룹을 바꿔도 변하지 않는다.
