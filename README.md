@@ -185,6 +185,15 @@ effect가 실행되는 시점, 의존성 배열과 cleanup, 데이터를 불러�
 | 33.1 | 형제 컴포넌트의 선택 맞추기 | 목록에서 고른 회의실과 상세 정보가 서로 다른 문제를 공통 부모의 state 하나로 해결 | `/topics/sharing-state/lift-selection` |
 | 33.2 | effect가 의존하는 함수를 useCallback으로 유지하기 | 부모가 렌더될 때마다 자식이 목록을 다시 요청하는 문제를 함수 참조를 유지해 해결 | `/topics/sharing-state/stable-callback` |
 
+#### 34. useMemo
+
+비용이 큰 계산을 다시 쓰는 방법과 효과가 있는 조건, 늦게 도착한 응답 다루기 — [`/topics/use-memo`](src/app/topics/use-memo/page.tsx)
+
+| 번호 | 글 | 내용 | 경로 |
+| --- | --- | --- | --- |
+| 34.1 | 비용이 큰 계산 결과 재사용하기 | 테마만 바꿨는데 배송 경로 계산이 다시 실행돼 늦어지는 클릭을 useMemo로 해결 | `/topics/use-memo/expensive-calculation` |
+| 34.2 | 늦게 도착한 응답 버리기 | 다음 주로 넘겼는데 이전 주 예약이 나타나는 응답 경합을 cleanup의 ignore 변수로 해결 | `/topics/use-memo/response-race` |
+
 ### 상태 관리
 
 그룹 목차: [`/notes/state`](src/app/notes/state/page.tsx)
