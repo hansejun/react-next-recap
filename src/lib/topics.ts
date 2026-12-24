@@ -2,7 +2,7 @@
 // - 단일 페이지 주제: pages 없이 등록 → /topics/<slug>
 // - 여러 페이지로 나뉜 주제: /topics/<slug>(개요) + pages의 하위 페이지 /topics/<slug>/<page.slug>
 
-export type TopicCategory = "react-next" | "js" | "web" | "engineering";
+export type TopicCategory = "react-next" | "state" | "js" | "web" | "engineering";
 
 export interface TopicPage {
   /** 하위 경로 식별자 (kebab-case) */
@@ -33,6 +33,11 @@ const categories: { id: TopicCategory; label: string; description: string }[] = 
     id: "react-next",
     label: "React · Next.js",
     description: "동시성, 에러 바운더리, Suspense, 하이드레이션 같은 React와 Next.js의 동작을 직접 조작하고 측정하며 정리한 글",
+  },
+  {
+    id: "state",
+    label: "상태 관리",
+    description: "useState부터 Context·구독, Zustand·Jotai·Valtio까지 상태를 나누고 공유하는 방법을 직접 조작하며 정리한 글",
   },
   {
     id: "js",
@@ -577,6 +582,170 @@ export const topics: Topic[] = [
         description: "의도한 멱등성 처리를 버그로 지적하는 리뷰를 룰 한 줄로 고치고, 반복되는 오탐만 남겨 룰셋을 작게 유지하기",
       },
     ],
+  },
+  {
+    slug: "micro-state-management",
+    title: "마이크로 상태 관리",
+    description: "상태를 목적별로 나눠 가볍게 관리하는 방법과 그 바탕이 되는 useState·useReducer의 동작",
+    category: "state",
+    pages: [
+      {
+        slug: "bailout",
+        title: "bailout과 업데이트 함수",
+        description: "객체를 직접 바꾸면 화면이 그대로인 이유와, 연속 클릭을 빠짐없이 세는 업데이트 함수",
+      },
+      {
+        slug: "inline-reducer",
+        title: "useReducer와 useState의 차이",
+        description: "한 클릭에서 props와 state가 함께 바뀔 때 업데이트 함수는 이전 값을, reducer는 새 값을 읽는 차이",
+      },
+    ],
+  },
+  {
+    slug: "local-and-global-state",
+    title: "지역 상태와 전역 상태",
+    description: "상태를 어디에 둘지 정하는 기준: 지역 상태로 시작하고, 끌어올리고, 필요할 때만 전역으로 옮기기",
+    category: "state",
+    pages: [
+      {
+        slug: "lifting-content",
+        title: "내용 끌어올리기: JSX를 children으로 넘기기",
+        description: "상태를 부모로 올린 뒤 함께 렌더되는 무관한 컴포넌트를 memo 없이 렌더 대상에서 빼기",
+      },
+    ],
+  },
+  {
+    slug: "context-state",
+    title: "Context로 상태 공유하기",
+    description: "Context가 값을 전파하는 방식과 상태를 나눠 담는 방법, Provider와 훅을 묶는 패턴",
+    category: "state",
+    pages: [
+      {
+        slug: "splitting-context",
+        title: "Context 나누기: 값과 dispatch 따로 내려 주기",
+        description: "memo로도 막지 못하는 Context 렌더를 상태 조각별 Context와 dispatch Context로 줄이기",
+      },
+      {
+        slug: "state-context-factory",
+        title: "Provider와 훅을 만드는 팩토리 함수",
+        description: "Provider를 빠뜨려도 조용히 기본값이 보이는 문제와 반복되는 Context 코드를 createStateContext로 정리하기",
+      },
+    ],
+  },
+  {
+    slug: "module-state",
+    title: "모듈 상태와 구독",
+    description: "컴포넌트 밖의 변수를 여러 컴포넌트가 함께 쓰게 만드는 스토어와 구독의 구조",
+    category: "state",
+    pages: [
+      {
+        slug: "subscription",
+        title: "모듈 변수를 구독으로 화면과 연결하기",
+        description: "변수는 바뀌는데 화면이 그대로인 문제를 createStore와 구독으로 풀고, effect 전에 바뀐 값 놓치지 않기",
+      },
+      {
+        slug: "changing-selector",
+        title: "selector가 바뀔 때 이전 값이 보이는 문제",
+        description: "useEffect로 만든 useStoreSelector가 한 번 이전 값을 그리는 순간과 useSyncExternalStore로 바꾼 결과",
+      },
+    ],
+  },
+  {
+    slug: "context-with-subscription",
+    title: "Context와 구독 함께 쓰기",
+    description: "하위 트리마다 다른 값을 주는 Context와 필요한 값만 렌더하는 구독을 합치는 패턴",
+    category: "state",
+    pages: [
+      {
+        slug: "scoped-store",
+        title: "하위 트리마다 다른 스토어 쓰기",
+        description: "스토어마다 복제하던 컴포넌트를 StoreProvider 하나로 재사용하기",
+      },
+    ],
+  },
+  {
+    slug: "global-state-libraries",
+    title: "전역 상태 라이브러리를 고르는 기준",
+    description: "상태를 두는 위치와 렌더를 줄이는 세 방식(selector, 속성 접근 추적, atom) 비교",
+    category: "state",
+  },
+  {
+    slug: "zustand",
+    title: "Zustand",
+    description: "모듈 상태와 불변 업데이트, selector로 이루어진 스토어의 구조와 v5에서 달라진 점",
+    category: "state",
+    pages: [
+      {
+        slug: "selector",
+        title: "selector와 useShallow: 필요한 값만 구독하기",
+        description: "새 객체를 반환하는 selector가 v5에서 무한 렌더 오류를 내는 이유와 고치는 방법",
+      },
+      {
+        slug: "immutable-list",
+        title: "배열 상태를 불변으로 업데이트하기",
+        description: "할 일을 직접 바꾸면 화면에 반영되지 않는 문제를 새 배열과 memo로 고치기",
+      },
+    ],
+  },
+  {
+    slug: "jotai",
+    title: "Jotai",
+    description: "atom 단위로 상태를 나누고 조합하는 방식, Provider별 값과 v2 이후 달라진 API",
+    category: "state",
+    pages: [
+      {
+        slug: "derived-atom",
+        title: "파생 atom으로 필요한 값만 읽기",
+        description: "객체 하나에 담은 상태가 무관한 컴포넌트까지 렌더하는 문제를 작은 atom과 파생 atom으로 풀기",
+      },
+      {
+        slug: "atoms-in-atom",
+        title: "배열 항목마다 atom 두기",
+        description: "항목 하나를 바꿀 때 목록 전체가 렌더되는 문제를 atom을 담은 atom으로 풀기",
+      },
+    ],
+  },
+  {
+    slug: "valtio",
+    title: "Valtio",
+    description: "객체를 직접 바꾸는 업데이트를 Proxy로 감지하고 스냅샷으로 React와 잇는 방식",
+    category: "state",
+    pages: [
+      {
+        slug: "snapshot",
+        title: "useSnapshot: 읽은 속성이 바뀔 때만 렌더하기",
+        description: "proxy를 렌더에서 직접 읽으면 화면이 멈추는 문제와 스냅샷이 읽은 속성을 추적하는 방법",
+      },
+      {
+        slug: "snapshot-with-memo",
+        title: "memo 컴포넌트에 스냅샷 넘기기",
+        description: "스냅샷 객체를 통째로 넘길 때와 값·id를 넘길 때 목록에서 렌더되는 범위 비교",
+      },
+    ],
+  },
+  {
+    slug: "react-tracked",
+    title: "React Tracked",
+    description: "상태는 다른 도구에 맡기고 렌더만 줄이는 라이브러리의 구조와 쓰임",
+    category: "state",
+    pages: [
+      {
+        slug: "create-container",
+        title: "Context를 나누지 않고 렌더 줄이기",
+        description: "useContext를 useTracked로 바꿔 읽은 속성이 바뀔 때만 렌더하기",
+      },
+      {
+        slug: "tracked-selector",
+        title: "조건에 따라 읽는 값이 달라질 때",
+        description: "selector로는 늘어나는 조건 분기를 createTrackedSelector로 줄이기",
+      },
+    ],
+  },
+  {
+    slug: "comparing-state-libraries",
+    title: "Zustand · Jotai · Valtio 비교",
+    description: "상태의 위치와 업데이트 방식으로 세 라이브러리를 고르고, Redux·Recoil·MobX와의 차이 정리",
+    category: "state",
   },
 ];
 

@@ -137,6 +137,97 @@ React 밖에서 바뀌는 값을 안전하게 구독하는 훅: 동작 원리, �
 | 11.4 | useLayoutEffect의 흐름 | 크기를 재고 다시 배치하는 팝오버에서 두 렌더 사이의 페인트를 없애 깜빡임 막기 | `/topics/render-cycle/layout-effect` |
 | 11.5 | 무한 렌더링: setState 위치별 증상과 해결 | 렌더 중·useLayoutEffect·useEffect에서 setState를 부를 때 무한 루프의 증상이 왜 다른지 비교 | `/topics/render-cycle/infinite-loop` |
 
+### 상태 관리
+
+그룹 목차: [`/notes/state`](src/app/notes/state/page.tsx)
+
+#### 17. 마이크로 상태 관리
+
+상태를 목적별로 나눠 가볍게 관리하는 방법과 그 바탕이 되는 useState·useReducer의 동작 — [`/topics/micro-state-management`](src/app/topics/micro-state-management/page.tsx)
+
+| 번호 | 글 | 내용 | 경로 |
+| --- | --- | --- | --- |
+| 17.1 | bailout과 업데이트 함수 | 객체를 직접 바꾸면 화면이 그대로인 이유와, 연속 클릭을 빠짐없이 세는 업데이트 함수 | `/topics/micro-state-management/bailout` |
+| 17.2 | useReducer와 useState의 차이 | 한 클릭에서 props와 state가 함께 바뀔 때 업데이트 함수는 이전 값을, reducer는 새 값을 읽는 차이 | `/topics/micro-state-management/inline-reducer` |
+
+#### 18. 지역 상태와 전역 상태
+
+상태를 어디에 둘지 정하는 기준: 지역 상태로 시작하고, 끌어올리고, 필요할 때만 전역으로 옮기기 — [`/topics/local-and-global-state`](src/app/topics/local-and-global-state/page.tsx)
+
+| 번호 | 글 | 내용 | 경로 |
+| --- | --- | --- | --- |
+| 18.1 | 내용 끌어올리기: JSX를 children으로 넘기기 | 상태를 부모로 올린 뒤 함께 렌더되는 무관한 컴포넌트를 memo 없이 렌더 대상에서 빼기 | `/topics/local-and-global-state/lifting-content` |
+
+#### 19. Context로 상태 공유하기
+
+Context가 값을 전파하는 방식과 상태를 나눠 담는 방법, Provider와 훅을 묶는 패턴 — [`/topics/context-state`](src/app/topics/context-state/page.tsx)
+
+| 번호 | 글 | 내용 | 경로 |
+| --- | --- | --- | --- |
+| 19.1 | Context 나누기: 값과 dispatch 따로 내려 주기 | memo로도 막지 못하는 Context 렌더를 상태 조각별 Context와 dispatch Context로 줄이기 | `/topics/context-state/splitting-context` |
+| 19.2 | Provider와 훅을 만드는 팩토리 함수 | Provider를 빠뜨려도 조용히 기본값이 보이는 문제와 반복되는 Context 코드를 createStateContext로 정리하기 | `/topics/context-state/state-context-factory` |
+
+#### 20. 모듈 상태와 구독
+
+컴포넌트 밖의 변수를 여러 컴포넌트가 함께 쓰게 만드는 스토어와 구독의 구조 — [`/topics/module-state`](src/app/topics/module-state/page.tsx)
+
+| 번호 | 글 | 내용 | 경로 |
+| --- | --- | --- | --- |
+| 20.1 | 모듈 변수를 구독으로 화면과 연결하기 | 변수는 바뀌는데 화면이 그대로인 문제를 createStore와 구독으로 풀고, effect 전에 바뀐 값 놓치지 않기 | `/topics/module-state/subscription` |
+| 20.2 | selector가 바뀔 때 이전 값이 보이는 문제 | useEffect로 만든 useStoreSelector가 한 번 이전 값을 그리는 순간과 useSyncExternalStore로 바꾼 결과 | `/topics/module-state/changing-selector` |
+
+#### 21. Context와 구독 함께 쓰기
+
+하위 트리마다 다른 값을 주는 Context와 필요한 값만 렌더하는 구독을 합치는 패턴 — [`/topics/context-with-subscription`](src/app/topics/context-with-subscription/page.tsx)
+
+| 번호 | 글 | 내용 | 경로 |
+| --- | --- | --- | --- |
+| 21.1 | 하위 트리마다 다른 스토어 쓰기 | 스토어마다 복제하던 컴포넌트를 StoreProvider 하나로 재사용하기 | `/topics/context-with-subscription/scoped-store` |
+
+#### 22. 전역 상태 라이브러리를 고르는 기준
+
+상태를 두는 위치와 렌더를 줄이는 세 방식(selector, 속성 접근 추적, atom) 비교 — [`/topics/global-state-libraries`](src/app/topics/global-state-libraries/page.tsx)
+
+#### 23. Zustand
+
+모듈 상태와 불변 업데이트, selector로 이루어진 스토어의 구조와 v5에서 달라진 점 — [`/topics/zustand`](src/app/topics/zustand/page.tsx)
+
+| 번호 | 글 | 내용 | 경로 |
+| --- | --- | --- | --- |
+| 23.1 | selector와 useShallow: 필요한 값만 구독하기 | 새 객체를 반환하는 selector가 v5에서 무한 렌더 오류를 내는 이유와 고치는 방법 | `/topics/zustand/selector` |
+| 23.2 | 배열 상태를 불변으로 업데이트하기 | 할 일을 직접 바꾸면 화면에 반영되지 않는 문제를 새 배열과 memo로 고치기 | `/topics/zustand/immutable-list` |
+
+#### 24. Jotai
+
+atom 단위로 상태를 나누고 조합하는 방식, Provider별 값과 v2 이후 달라진 API — [`/topics/jotai`](src/app/topics/jotai/page.tsx)
+
+| 번호 | 글 | 내용 | 경로 |
+| --- | --- | --- | --- |
+| 24.1 | 파생 atom으로 필요한 값만 읽기 | 객체 하나에 담은 상태가 무관한 컴포넌트까지 렌더하는 문제를 작은 atom과 파생 atom으로 풀기 | `/topics/jotai/derived-atom` |
+| 24.2 | 배열 항목마다 atom 두기 | 항목 하나를 바꿀 때 목록 전체가 렌더되는 문제를 atom을 담은 atom으로 풀기 | `/topics/jotai/atoms-in-atom` |
+
+#### 25. Valtio
+
+객체를 직접 바꾸는 업데이트를 Proxy로 감지하고 스냅샷으로 React와 잇는 방식 — [`/topics/valtio`](src/app/topics/valtio/page.tsx)
+
+| 번호 | 글 | 내용 | 경로 |
+| --- | --- | --- | --- |
+| 25.1 | useSnapshot: 읽은 속성이 바뀔 때만 렌더하기 | proxy를 렌더에서 직접 읽으면 화면이 멈추는 문제와 스냅샷이 읽은 속성을 추적하는 방법 | `/topics/valtio/snapshot` |
+| 25.2 | memo 컴포넌트에 스냅샷 넘기기 | 스냅샷 객체를 통째로 넘길 때와 값·id를 넘길 때 목록에서 렌더되는 범위 비교 | `/topics/valtio/snapshot-with-memo` |
+
+#### 26. React Tracked
+
+상태는 다른 도구에 맡기고 렌더만 줄이는 라이브러리의 구조와 쓰임 — [`/topics/react-tracked`](src/app/topics/react-tracked/page.tsx)
+
+| 번호 | 글 | 내용 | 경로 |
+| --- | --- | --- | --- |
+| 26.1 | Context를 나누지 않고 렌더 줄이기 | useContext를 useTracked로 바꿔 읽은 속성이 바뀔 때만 렌더하기 | `/topics/react-tracked/create-container` |
+| 26.2 | 조건에 따라 읽는 값이 달라질 때 | selector로는 늘어나는 조건 분기를 createTrackedSelector로 줄이기 | `/topics/react-tracked/tracked-selector` |
+
+#### 27. Zustand · Jotai · Valtio 비교
+
+상태의 위치와 업데이트 방식으로 세 라이브러리를 고르고, Redux·Recoil·MobX와의 차이 정리 — [`/topics/comparing-state-libraries`](src/app/topics/comparing-state-libraries/page.tsx)
+
 ### JavaScript
 
 그룹 목차: [`/notes/js`](src/app/notes/js/page.tsx)
