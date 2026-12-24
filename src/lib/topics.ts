@@ -747,6 +747,12 @@ export const topics: Topic[] = [
     description: "상태의 위치와 업데이트 방식으로 세 라이브러리를 고르고, Redux·Recoil·MobX와의 차이 정리",
     category: "state",
   },
+  {
+    slug: "react-hooks",
+    title: "React 훅",
+    description: "클래스 컴포넌트에서 생명 주기마다 흩어지던 코드를 훅으로 기능별로 모으는 방법과 React 18·19에서 달라진 점",
+    category: "react-next",
+  },
 ];
 
 // 번호는 그룹과 상관없이 배열 순서로 매긴다. 글 본문이 이 번호(예: 07.1)로 서로를 가리키므로 그룹을 바꿔도 변하지 않는다.

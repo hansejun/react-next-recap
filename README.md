@@ -137,6 +137,10 @@ React 밖에서 바뀌는 값을 안전하게 구독하는 훅: 동작 원리, �
 | 11.4 | useLayoutEffect의 흐름 | 크기를 재고 다시 배치하는 팝오버에서 두 렌더 사이의 페인트를 없애 깜빡임 막기 | `/topics/render-cycle/layout-effect` |
 | 11.5 | 무한 렌더링: setState 위치별 증상과 해결 | 렌더 중·useLayoutEffect·useEffect에서 setState를 부를 때 무한 루프의 증상이 왜 다른지 비교 | `/topics/render-cycle/infinite-loop` |
 
+#### 28. React 훅
+
+클래스 컴포넌트에서 생명 주기마다 흩어지던 코드를 훅으로 기능별로 모으는 방법과 React 18·19에서 달라진 점 — [`/topics/react-hooks`](src/app/topics/react-hooks/page.tsx)
+
 ### 상태 관리
 
 그룹 목차: [`/notes/state`](src/app/notes/state/page.tsx)
