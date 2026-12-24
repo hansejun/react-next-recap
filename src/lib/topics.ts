@@ -802,6 +802,24 @@ export const topics: Topic[] = [
       },
     ],
   },
+  {
+    slug: "use-ref",
+    title: "useRef",
+    description: "다시 렌더하지 않고 값을 보관하고, DOM 요소에 포커스를 옮기는 방법",
+    category: "react-next",
+    pages: [
+      {
+        slug: "interval-id",
+        title: "타이머 ID 보관하기",
+        description: "정지 버튼을 눌러도 슬라이드가 계속 넘어가는 문제를 ref에 담은 타이머 ID로 해결",
+      },
+      {
+        slug: "dom-focus",
+        title: "포커스 옮기기와 비제어 입력",
+        description: "날짜를 고른 뒤 키보드 포커스가 사라지는 문제와, 입력값을 DOM에서 읽는 방법",
+      },
+    ],
+  },
 ];
 
 // 번호는 그룹과 상관없이 배열 순서로 매긴다. 글 본문이 이 번호(예: 07.1)로 서로를 가리키므로 그룹을 바꿔도 변하지 않는다.

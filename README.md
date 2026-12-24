@@ -167,6 +167,15 @@ effect가 실행되는 시점, 의존성 배열과 cleanup, 데이터를 불러�
 | 31.1 | 의존성 배열과 cleanup의 실행 순서 | 방을 옮겨도 이전 방의 알림이 계속 오는 문제를 의존성과 cleanup으로 해결 | `/topics/use-effect/dependencies` |
 | 31.2 | 요청의 로딩·성공·실패 구분하기 | 요청이 실패해도 빈 목록이나 로딩 표시만 보이는 화면을 status 하나로 구분 | `/topics/use-effect/request-status` |
 
+#### 32. useRef
+
+다시 렌더하지 않고 값을 보관하고, DOM 요소에 포커스를 옮기는 방법 — [`/topics/use-ref`](src/app/topics/use-ref/page.tsx)
+
+| 번호 | 글 | 내용 | 경로 |
+| --- | --- | --- | --- |
+| 32.1 | 타이머 ID 보관하기 | 정지 버튼을 눌러도 슬라이드가 계속 넘어가는 문제를 ref에 담은 타이머 ID로 해결 | `/topics/use-ref/interval-id` |
+| 32.2 | 포커스 옮기기와 비제어 입력 | 날짜를 고른 뒤 키보드 포커스가 사라지는 문제와, 입력값을 DOM에서 읽는 방법 | `/topics/use-ref/dom-focus` |
+
 ### 상태 관리
 
 그룹 목차: [`/notes/state`](src/app/notes/state/page.tsx)

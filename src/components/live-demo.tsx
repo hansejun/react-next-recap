@@ -1,4 +1,4 @@
-import type { ButtonHTMLAttributes, ReactNode } from "react";
+import type { ComponentProps, ReactNode } from "react";
 
 // 학습 글의 인터랙티브 데모를 감싸는 공용 틀.
 // 할 일 한 문장(머리줄) → 조작 영역 → 결과 한 줄의 순서로 읽히게 한다.
@@ -74,7 +74,7 @@ export function DemoButton({
   variant = "outline",
   className = "",
   ...props
-}: ButtonHTMLAttributes<HTMLButtonElement> & { variant?: "primary" | "outline" | "quiet" }) {
+}: ComponentProps<"button"> & { variant?: "primary" | "outline" | "quiet" }) {
   const look = {
     // 비활성이면 채움을 회색으로 바꿔, 눌러 볼 수 없다는 것이 강조 버튼에서도 드러나게 한다
     primary:
