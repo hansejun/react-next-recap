@@ -918,6 +918,24 @@ export const topics: Topic[] = [
       },
     ],
   },
+  {
+    slug: "suspense-data-fetching",
+    title: "Suspense로 데이터 읽기",
+    description: "책이 직접 만든 Promise를 던지는 함수를 use()와 useSuspenseQuery로 바꾸기",
+    category: "react-next",
+    pages: [
+      {
+        slug: "use-promise",
+        title: "Promise를 던지는 함수에서 use()로",
+        description: "렌더할 때마다 Promise를 만들어 로딩이 끝나지 않는 문제와, 같은 Promise를 다시 읽는 방법",
+      },
+      {
+        slug: "request-waterfall",
+        title: "요청 워터폴 줄이기",
+        description: "사용자 정보가 끝나야 활동 기록 요청이 시작되는 구조를 클릭할 때 함께 시작하도록 바꾸기",
+      },
+    ],
+  },
 ];
 
 // 번호는 그룹과 상관없이 배열 순서로 매긴다. 글 본문이 이 번호(예: 07.1)로 서로를 가리키므로 그룹을 바꿔도 변하지 않는다.

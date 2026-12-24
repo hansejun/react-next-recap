@@ -228,6 +228,15 @@ URL과 서버 데이터를 라이브러리의 훅으로 다루고, 책의 React 
 | --- | --- | --- | --- |
 | 38.1 | 불러오기에 실패한 lazy 컴포넌트 다시 시도하기 | 다시 시도 버튼을 눌러도 같은 오류가 반복되는 이유와, 새 lazy 컴포넌트로 다시 요청하는 방법 | `/topics/lazy-and-error-boundary/retry-lazy` |
 
+#### 39. Suspense로 데이터 읽기
+
+책이 직접 만든 Promise를 던지는 함수를 use()와 useSuspenseQuery로 바꾸기 — [`/topics/suspense-data-fetching`](src/app/topics/suspense-data-fetching/page.tsx)
+
+| 번호 | 글 | 내용 | 경로 |
+| --- | --- | --- | --- |
+| 39.1 | Promise를 던지는 함수에서 use()로 | 렌더할 때마다 Promise를 만들어 로딩이 끝나지 않는 문제와, 같은 Promise를 다시 읽는 방법 | `/topics/suspense-data-fetching/use-promise` |
+| 39.2 | 요청 워터폴 줄이기 | 사용자 정보가 끝나야 활동 기록 요청이 시작되는 구조를 클릭할 때 함께 시작하도록 바꾸기 | `/topics/suspense-data-fetching/request-waterfall` |
+
 ### 상태 관리
 
 그룹 목차: [`/notes/state`](src/app/notes/state/page.tsx)
