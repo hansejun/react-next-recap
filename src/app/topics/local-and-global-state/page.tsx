@@ -106,7 +106,7 @@ function SearchPage() {
           부모가 다시 렌더되면 그 값을 쓰지 않는 자식도 함께 렌더됩니다. 이 렌더는 내용(JSX)을 위에서 만들어 넘기면
           피할 수 있습니다.{" "}
           <Link href={LIFTING} className={link}>
-            18.1 내용 끌어올리기
+            18.1 내용 끌어올리기: JSX를 children으로 넘기기
           </Link>
           에서 직접 눌러 비교합니다.
         </p>

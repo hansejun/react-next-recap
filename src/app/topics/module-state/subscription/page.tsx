@@ -256,7 +256,7 @@ function RestoreCart({ store }) {
             이 <code>useStore</code>는 상태 객체 전체를 돌려줍니다. 그래서 컴포넌트가 쓰지 않는 필드가 바뀌어도 다시
             렌더됩니다. 필요한 값만 고르는 selector의 효과는{" "}
             <Link href="/topics/use-sync-external-store/global-store" className={link}>
-              10.4 전역 스토어로 렌더 줄이기
+              10.4 직접 만드는 전역 스토어
             </Link>
             에서 확인할 수 있습니다. selector를 <code>useEffect</code> 방식으로 만들 때 생기는 문제는 다음 글에서 다룹니다.
           </p>
