@@ -211,6 +211,15 @@ effect가 실행되는 시점, 의존성 배열과 cleanup, 데이터를 불러�
 | 36.1 | 훅의 규칙: 조건문 안에서 부르면 생기는 오류 | 할인 쿠폰 칸을 켜면 화면이 오류로 바뀌는 이유와, 조건을 옮길 자리 | `/topics/custom-hooks/rules-of-hooks` |
 | 36.2 | useFetch로 요청 상태 모으기 | 컴포넌트마다 다르게 복사된 요청 코드를 훅 하나로 모으고 실패 처리를 맞추기 | `/topics/custom-hooks/use-fetch` |
 
+#### 37. 서드파티 훅
+
+URL과 서버 데이터를 라이브러리의 훅으로 다루고, 책의 React Router·React Query 코드를 지금 버전으로 옮기기 — [`/topics/third-party-hooks`](src/app/topics/third-party-hooks/page.tsx)
+
+| 번호 | 글 | 내용 | 경로 |
+| --- | --- | --- | --- |
+| 37.1 | 쿼리 문자열에 화면 상태 두기 | 새로고침하면 고른 날짜와 회의실이 사라지는 문제를 주소의 쿼리 문자열로 해결 | `/topics/third-party-hooks/url-state` |
+| 37.2 | TanStack Query로 서버 데이터 함께 쓰기 | 같은 목록을 화면마다 다시 요청하고, 추가한 항목이 한쪽에만 보이는 문제를 쿼리 키로 해결 | `/topics/third-party-hooks/query-cache` |
+
 ### 상태 관리
 
 그룹 목차: [`/notes/state`](src/app/notes/state/page.tsx)

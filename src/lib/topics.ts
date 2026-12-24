@@ -887,6 +887,24 @@ export const topics: Topic[] = [
       },
     ],
   },
+  {
+    slug: "third-party-hooks",
+    title: "서드파티 훅",
+    description: "URL과 서버 데이터를 라이브러리의 훅으로 다루고, 책의 React Router·React Query 코드를 지금 버전으로 옮기기",
+    category: "react-next",
+    pages: [
+      {
+        slug: "url-state",
+        title: "쿼리 문자열에 화면 상태 두기",
+        description: "새로고침하면 고른 날짜와 회의실이 사라지는 문제를 주소의 쿼리 문자열로 해결",
+      },
+      {
+        slug: "query-cache",
+        title: "TanStack Query로 서버 데이터 함께 쓰기",
+        description: "같은 목록을 화면마다 다시 요청하고, 추가한 항목이 한쪽에만 보이는 문제를 쿼리 키로 해결",
+      },
+    ],
+  },
 ];
 
 // 번호는 그룹과 상관없이 배열 순서로 매긴다. 글 본문이 이 번호(예: 07.1)로 서로를 가리키므로 그룹을 바꿔도 변하지 않는다.
