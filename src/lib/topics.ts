@@ -753,6 +753,24 @@ export const topics: Topic[] = [
     description: "클래스 컴포넌트에서 생명 주기마다 흩어지던 코드를 훅으로 기능별로 모으는 방법과 React 18·19에서 달라진 점",
     category: "react-next",
   },
+  {
+    slug: "use-state",
+    title: "useState",
+    description: "state를 나누는 기준, 처음 값 계산, 파생 값과 객체 state에서 생기는 실수",
+    category: "react-next",
+    pages: [
+      {
+        slug: "derived-value",
+        title: "파생 값: 계산할 수 있는 값은 state로 두지 않기",
+        description: "분류를 바꾸면 선택한 항목의 정보가 이전 분류의 것으로 남는 문제를 렌더 중에 계산해 해결",
+      },
+      {
+        slug: "object-state",
+        title: "객체 state: 바꾸지 않은 필드 유지하기",
+        description: "요청 사항만 고쳤는데 날짜와 인원이 사라지는 문제를 전개 구문과 state 나누기로 해결",
+      },
+    ],
+  },
 ];
 
 // 번호는 그룹과 상관없이 배열 순서로 매긴다. 글 본문이 이 번호(예: 07.1)로 서로를 가리키므로 그룹을 바꿔도 변하지 않는다.
