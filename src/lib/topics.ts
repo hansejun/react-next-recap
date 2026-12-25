@@ -966,14 +966,13 @@ export type NumberedTopic = (typeof numberedTopics)[number];
 
 /**
  * 분류별로 묶은 주제 목록. 주제가 없는 분류는 뺀다.
- * 그룹 페이지와 사이드바가 함께 쓰며, 그룹 안의 주제는 최신(배열 끝)이 맨 위로 오게 뒤집는다.
- * 번호는 이미 매겨 두었으므로 바뀌지 않는다(11, 10, 09 …). 하위 글(pages)은 읽는 순서라 뒤집지 않고, 그룹 순서도 그대로다.
+ * 그룹 페이지와 사이드바가 함께 쓰며, 그룹 안의 주제는 번호순(배열 순서)으로 나온다.
  */
 export const topicGroups = categories
   .map((category) => ({
     ...category,
     // 그룹 페이지 경로는 여기서만 만든다
     href: `/notes/${category.id}`,
-    topics: numberedTopics.filter((topic) => topic.category === category.id).toReversed(),
+    topics: numberedTopics.filter((topic) => topic.category === category.id),
   }))
   .filter((group) => group.topics.length > 0);
