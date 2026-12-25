@@ -48,7 +48,7 @@ worker.postMessage({ mode: "once", limit: LIMIT });
       </Section>
 
       <Section label="해결" title="워커는 yield마다 보내고, 메인은 for await로 받는다">
-        <SubSection title="1. 계산을 제너레이터로 쪼갠다">
+        <SubSection title="계산을 제너레이터로 쪼갠다">
           <p>
             10만 개를 확인할 때마다 진행 상황을 yield합니다. 계산 코드는 언제 보고할지만 정하고, 보고를 어떻게 전달할지는 꺼내 쓰는 쪽이 정합니다. 같은 함수를 메인
             스레드에서도 워커에서도 씁니다.
@@ -72,7 +72,7 @@ self.onmessage = (event) => {
   postMessage({ type: "done" });
 };
 `}</CodeBlock>
-        <SubSection title="2. 메시지를 비동기 제너레이터로 바꾼다">
+        <SubSection title="메시지를 비동기 제너레이터로 바꾼다">
           <p>
             메시지는 아무 때나 도착하므로 대기열에 넣어 두고, 꺼내 갈 때 하나씩 yield합니다. 끝나거나 받는 쪽이 루프를 빠져나가면 <code>finally</code>에서 워커를 정리합니다.
           </p>
@@ -101,7 +101,7 @@ export async function* streamPrimeCount(limit: number) {
   }
 }
 `}</CodeBlock>
-        <SubSection title="3. 받는 쪽은 반복문 하나다">
+        <SubSection title="받는 쪽은 반복문 하나다">
           <p>
             진행률 표시, 완료 처리, 취소가 모두 한 곳에 순서대로 있습니다.
           </p>

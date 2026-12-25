@@ -32,7 +32,7 @@ function OrderForm({ withCoupon }: { withCoupon: boolean }) {
       </Section>
 
       <Section label="해결" title="훅은 항상 같은 순서로 부르고, 조건은 다른 자리로 옮긴다">
-        <SubSection title="1. React는 부른 순서로 값을 찾는다">
+        <SubSection title="React는 부른 순서로 값을 찾는다">
           <p>
             <code>useState(&quot;&quot;)</code>에는 이름이 없습니다. React는 첫 번째로 부른 훅에 첫 번째 저장 칸을, 두 번째 훅에 두
             번째 칸을 돌려줍니다. 조건에 따라 앞의 훅을 건너뛰면 뒤의 훅이 다른 칸의 값을 받습니다. 개수가 달라지면 React가 오류를
@@ -47,7 +47,7 @@ function OrderForm({ withCoupon }: { withCoupon: boolean }) {
             ]}
           />
         </SubSection>
-        <SubSection title="2. 조건이 있는 부분을 컴포넌트로 나눈다">
+        <SubSection title="조건이 있는 부분을 컴포넌트로 나눈다">
           <p>컴포넌트마다 훅 순서를 따로 셉니다. 쿠폰 칸을 컴포넌트로 나누면 나타날 때 훅도 함께 생깁니다.</p>
           <CodeBlock title="custom-hooks/rules-of-hooks/_components/order-demos.tsx (개선 후)">{`
 function CouponField() {
@@ -68,7 +68,7 @@ function OrderForm({ withCoupon }: { withCoupon: boolean }) {
           <SplitComponentDemo />
           <p>쿠폰 칸을 켜도 배송 메모가 남습니다. 끄면 쿠폰 번호 state는 사라집니다.</p>
         </SubSection>
-        <SubSection title="3. effect는 조건을 안으로 옮긴다">
+        <SubSection title="effect는 조건을 안으로 옮긴다">
           <p>effect를 조건에 따라 실행하려면 훅은 항상 부르고, effect 함수 안에서 조건을 검사합니다.</p>
           <CodeBlock title="사용 예">{`
 if (isOpen) useEffect(() => subscribe(), []); // [!code --]
@@ -78,7 +78,7 @@ useEffect(() => { // [!code ++]
 }, [isOpen]); // [!code ++]
 `}</CodeBlock>
         </SubSection>
-        <SubSection title="4. 부르는 자리의 규칙">
+        <SubSection title="부르는 자리의 규칙">
           <ul className="list-disc space-y-1 pl-5">
             <li>조건문, 반복문, 중첩 함수, <code>try</code> 블록 안에서 부르지 않습니다.</li>
             <li><code>return</code>보다 앞에서 부릅니다. 일찍 끝나는 <code>return</code> 뒤의 훅도 조건부 호출입니다.</li>

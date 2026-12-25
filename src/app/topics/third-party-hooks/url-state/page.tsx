@@ -23,13 +23,13 @@ export default function UrlStatePage() {
       </Section>
 
       <Section label="해결" title="주소를 원본으로 삼고 useSearchParams로 읽는다">
-        <SubSection title="1. 쓰는 쪽은 useState와 비슷하다">
+        <SubSection title="쓰는 쪽은 useState와 비슷하다">
           <CodeBlock title="third-party-hooks/url-state/_components/booking-filter.tsx (개선 후)">{`
 const [filter, setFilter] = useState({ date: "2026-08-14", room: "남산" }); // [!code --]
 const [filter, setFilter] = useBookingFilter(); // [!code ++]
 `}</CodeBlock>
         </SubSection>
-        <SubSection title="2. 읽을 때 값을 확인한다">
+        <SubSection title="읽을 때 값을 확인한다">
           <CodeBlock title="third-party-hooks/url-state/_components/booking-filter.tsx">{`
 interface Filter { date: string; room: string }
 const DEFAULT: Filter = { date: "2026-08-14", room: "남산" };
@@ -51,7 +51,7 @@ function useBookingFilter() {
             고른 값을 state로 따로 저장하지 않습니다. 주소에서 렌더마다 읽으므로 뒤로 가기로 주소가 바뀌어도 화면이 따라옵니다.
           </p>
         </SubSection>
-        <SubSection title="3. 바꿀 때는 주소를 바꾼다">
+        <SubSection title="바꿀 때는 주소를 바꾼다">
           <CodeBlock title="third-party-hooks/url-state/_components/booking-filter.tsx">{`
 function setFilter(next: Filter) {
   const params = new URLSearchParams(searchParams); // 다른 파라미터는 남긴다

@@ -31,7 +31,7 @@ return data ? <List items={data} /> : <p>불러오는 중</p>;
       </Section>
 
       <Section label="해결" title="주소를 받아 요청 상태를 돌려주는 훅을 만든다">
-        <SubSection title="1. 쓰는 쪽">
+        <SubSection title="쓰는 쪽">
           <p>컴포넌트는 주소를 넘기고 상태마다 무엇을 보여 줄지만 정합니다.</p>
           <CodeBlock title="custom-hooks/use-fetch/_components/widget-demos.tsx (개선 후)" highlightLines={[2]}>{`
 function FetchList({ url }: { url: string }) {
@@ -42,7 +42,7 @@ function FetchList({ url }: { url: string }) {
 }
 `}</CodeBlock>
         </SubSection>
-        <SubSection title="2. 훅의 구현">
+        <SubSection title="훅의 구현">
           <CodeBlock title="custom-hooks/use-fetch/_components/use-fetch.ts">{`
 type FetchState =
   | { status: "loading" }
@@ -72,7 +72,7 @@ function useFetch(url: string): FetchState {
           <HookDemo />
           <p>서버 오류로 요청하면 두 위젯이 모두 실패를 알립니다.</p>
         </SubSection>
-        <SubSection title="3. 자주 쓰는 요청은 이름을 붙인다">
+        <SubSection title="자주 쓰는 요청은 이름을 붙인다">
           <p>주소가 여러 컴포넌트에 흩어지지 않게 한 번 더 감쌉니다. 주소가 바뀌면 이 함수만 고칩니다.</p>
           <CodeBlock title="사용 예">{`
 const useRooms = () => useFetch("/api/rooms");

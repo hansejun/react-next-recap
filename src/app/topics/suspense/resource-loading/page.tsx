@@ -44,7 +44,7 @@ export default function ResourceLoadingPage() {
       </Section>
 
       <Section label="해결" title="리소스를 Promise로 만들어 Suspense로 기다린다">
-        <SubSection title="1. 이미지를 Promise로 감싼다">
+        <SubSection title="이미지를 Promise로 감싼다">
           <p>
             <code>new Image()</code>로 내려받고 <code>decode()</code>로 디코드까지 끝나면 이행되는 Promise를 만듭니다. 같은 주소에는 같은 Promise를
             돌려주도록 캐시합니다. 이 캐시가 미리 받은 이미지의 저장소가 됩니다. 아래 코드가 이 함수입니다.
@@ -65,7 +65,7 @@ export function loadImage(src: string) {
   return promise;
 }
 `}</CodeBlock>
-        <SubSection title="2. 렌더에서 읽는다">
+        <SubSection title="렌더에서 읽는다">
           <p>
             <code>use(loadImage(src))</code>는 이미지가 준비될 때까지 컴포넌트를 suspend시킵니다. 커밋되는 시점에는 이미지가 이미 디코드되어 있어서{" "}
             <code>{"<img>"}</code>가 즉시 그려집니다. 서버에서는 이미지를 받을 수 없으므로 <code>use(browser())</code>로 브라우저에서만 그립니다. 아래는 이미지를 읽는 컴포넌트입니다.
@@ -80,7 +80,7 @@ function SuspenseImage({ src, alt }) {
   return <img src={src} alt={alt} />;
 }
 `}</CodeBlock>
-        <SubSection title="3. 트랜지션으로 사진을 바꾸고, 다음 사진은 미리 받는다">
+        <SubSection title="트랜지션으로 사진을 바꾸고, 다음 사진은 미리 받는다">
           <p>
             트랜지션 안에서 사진을 바꾸면 새 사진이 준비될 때까지 이전 사진과 캡션을 함께 유지합니다(06.4에서 설명합니다). 지금 사진이 보이면 <code>loadImage(다음
             사진)</code>을 호출해 둡니다. 사용자가 넘길 때는 이미 이행된 Promise를 읽으므로 기다리지 않습니다. 아래 코드는 이 두 가지를 보여 줍니다.
@@ -103,7 +103,7 @@ useEffect(() => {
           <PhotoGallery variant="preload" />
         </div>
 
-        <SubSection title="4. 스타일시트는 precedence를 주면 React가 기다린다">
+        <SubSection title="스타일시트는 precedence를 주면 React가 기다린다">
           <p>
             React 19는 <code>{'<link rel="stylesheet">'}</code>에 <code>precedence</code>가 있으면 그 링크를{" "}
             <code>{"<head>"}</code>로 옮깁니다(같은 주소는 한 번만). 그리고 스타일시트를 다 받을 때까지 그 링크를 렌더한 Suspense 경계를 보여 주지 않습니다. 그래서 컴포넌트가 자기 CSS를

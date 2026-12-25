@@ -23,7 +23,7 @@ export default function QueryCachePage() {
       </Section>
 
       <Section label="해결" title="쿼리 키로 캐시를 나눠 쓴다">
-        <SubSection title="1. 앱을 Provider로 감싼다">
+        <SubSection title="앱을 Provider로 감싼다">
           <p>
             <code>QueryClient</code>는 받은 데이터를 저장하는 객체입니다. 컴포넌트 안에서 만들 때는 <code>useState</code>로 한 번만
             만듭니다. 렌더마다 만들면 캐시도 매번 비워집니다.
@@ -35,7 +35,7 @@ function Provider({ children }: { children: ReactNode }) {
 }
 `}</CodeBlock>
         </SubSection>
-        <SubSection title="2. 두 화면이 같은 키로 읽는다">
+        <SubSection title="두 화면이 같은 키로 읽는다">
           <CodeBlock title="third-party-hooks/query-cache/_components/room-demos.tsx">{`
 // server.fetchRooms(): 회의실 이름 배열을 요청한다
 const roomsQuery = {
@@ -52,7 +52,7 @@ const list = useQuery(roomsQuery); // 목록
             두면 화면이 새로 마운트될 때마다 캐시를 먼저 보여 주고 뒤에서 다시 요청합니다.
           </p>
         </SubSection>
-        <SubSection title="3. 추가한 뒤 캐시를 바꾼다">
+        <SubSection title="추가한 뒤 캐시를 바꾼다">
           <CodeBlock title="third-party-hooks/query-cache/_components/room-demos.tsx">{`
 const queryClient = useQueryClient();
 const add = useMutation({

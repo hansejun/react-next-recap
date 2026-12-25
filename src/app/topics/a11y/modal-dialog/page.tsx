@@ -94,7 +94,7 @@ export default function ModalDialogPage() {
           <code>showModal()</code>로 열면 브라우저가 이 일을 맡습니다.
         </p>
 
-        <SubSection title="1. showModal()이 해 주는 일">
+        <SubSection title="showModal()이 해 주는 일">
           <ul className="list-disc pl-5">
             <li>
               <strong>포커스 이동</strong>: 대화 상자 안에서 포커스를 받을 수 있는 첫 요소로 옮깁니다. 특정 요소로 보내려면
@@ -120,7 +120,7 @@ export default function ModalDialogPage() {
           </ul>
         </SubSection>
 
-        <SubSection title="2. 상태와 dialog를 맞춘다">
+        <SubSection title="상태와 dialog를 맞춘다">
           <p>
             <code>dialog</code>는 항상 렌더해 두고 <code>ref</code>로 <code>showModal()</code>과 <code>close()</code>를
             부릅니다. Esc로 닫혀도 <code>close</code> 이벤트가 오므로, React 상태는 <code>onClose</code>에서 맞춥니다.{" "}

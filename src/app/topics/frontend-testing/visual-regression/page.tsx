@@ -49,7 +49,7 @@ export default function VisualRegressionPage() {
       </Section>
 
       <Section label="해결" title="스토리별로 같은 환경에서 캡처하고, 기준 이미지 갱신은 사람이 승인한다">
-        <SubSection title="1. 상태별 스토리를 하나씩 따로 캡처한다">
+        <SubSection title="상태별 스토리를 하나씩 따로 캡처한다">
           <p>
             우아한형제들은 비용(Chromatic 유료)과 한글 지원(BackstopJS)을 따져 Playwright를 골랐습니다. 그리고 Storybook
             스토리를 iframe으로 하나씩 열어 캡처했습니다. 페이지 전체보다 컴포넌트의 상태별 스토리(기본, 비활성, 오류, 긴 글자)를 캡처하는
@@ -81,7 +81,7 @@ for (const id of stories) {
           </p>
         </SubSection>
 
-        <SubSection title="2. 오탐을 줄인다">
+        <SubSection title="오탐을 줄인다">
           <p>시각적 회귀 테스트의 오탐은 원인과 해법이 국내 사례에서 거의 같았습니다. 세 가지입니다.</p>
           <ul className="list-disc pl-5">
             <li>
@@ -109,7 +109,7 @@ for (const id of stories) {
           </p>
         </SubSection>
 
-        <SubSection title="3. 기준 이미지 갱신은 사람이 승인한다">
+        <SubSection title="기준 이미지 갱신은 사람이 승인한다">
           <p>
             시각적 회귀 테스트에서 가장 큰 비용은 도구가 아니라 사람의 리뷰 시간입니다. 실패한 이미지를 누군가 보고 &quot;의도한
             변경&quot;인지 판단해서 기준 이미지를 갱신해야 합니다. 우아한형제들은 기준 이미지 갱신(<code>--update-snapshots</code>)을
@@ -139,7 +139,7 @@ for (const id of stories) {
           </p>
         </SubSection>
 
-        <SubSection title="4. 구조는 ARIA 스냅샷으로 보완한다">
+        <SubSection title="구조는 ARIA 스냅샷으로 보완한다">
           <p>
             Playwright의 <code>toMatchAriaSnapshot()</code>(1.49+)은 접근성 트리를 YAML 글자로 비교합니다. 글꼴이나 Docker 문제가
             없고, 글자라서 PR diff로 리뷰하기 쉽습니다. 데모의 &quot;button을 div로 바꿈&quot;처럼 모양은 같고 의미가 사라진 변경을

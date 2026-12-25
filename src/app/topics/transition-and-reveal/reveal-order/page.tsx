@@ -36,7 +36,7 @@ export default function RevealOrderPage() {
           책은 두 경계를 <code>SuspenseList</code>로 감싸 순서를 지정합니다. 이 컴포넌트는 React 19.3의 안정 버전에 없습니다. 같은
           결과를 Suspense만으로 만듭니다.
         </p>
-        <SubSection title="1. 함께 보여 줄 영역은 경계 하나로 묶는다">
+        <SubSection title="함께 보여 줄 영역은 경계 하나로 묶는다">
           <CodeBlock title="transition-and-reveal/reveal-order/_components/region-demos.tsx" highlightLines={[1, 4]}>{`
 <Suspense fallback={<Loading>예약과 할 일을 불러오는 중</Loading>}>
   <Bookings items={bookingsPromise} />
@@ -45,7 +45,7 @@ export default function RevealOrderPage() {
 `}</CodeBlock>
           <p>안쪽의 어느 하나라도 기다리면 전체가 fallback입니다. 가장 늦은 영역이 도착할 때 모두 나옵니다.</p>
         </SubSection>
-        <SubSection title="2. 위에서부터 보여 주려면 중첩한다">
+        <SubSection title="위에서부터 보여 주려면 중첩한다">
           <CodeBlock title="transition-and-reveal/reveal-order/_components/region-demos.tsx" highlightLines={[3, 5]}>{`
 <Suspense fallback={<Loading>예약을 불러오는 중</Loading>}>
   <Bookings items={bookingsPromise} />
@@ -63,7 +63,7 @@ export default function RevealOrderPage() {
             예약이 늦으면 두 방식의 결과가 같습니다. 할 일이 늦으면 묶은 쪽은 끝까지 기다리고, 중첩한 쪽은 예약을 먼저 보여 줍니다.
           </p>
         </SubSection>
-        <SubSection title="3. 요청은 함께 시작한다">
+        <SubSection title="요청은 함께 시작한다">
           <p>
             중첩은 화면에 나오는 순서만 정합니다. 데모는 버튼을 누를 때 두 Promise를 함께 만듭니다. 안쪽 컴포넌트가 렌더될 때 요청하면{" "}
             <Link href="/topics/suspense-data-fetching/request-waterfall" className={link}>

@@ -31,7 +31,7 @@ useEffect(() => {
       </Section>
 
       <Section label="해결" title="cleanup에서 지난 요청이라고 표시한다">
-        <SubSection title="1. 요청마다 ignore 변수를 만든다">
+        <SubSection title="요청마다 ignore 변수를 만든다">
           <CodeBlock title="use-memo/response-race/_components/week-demos.tsx (개선 후)">{`
 useEffect(() => {
   let ignore = false; // [!code ++]
@@ -48,7 +48,7 @@ useEffect(() => {
           <IgnoreDemo />
           <p>1주차 응답이 도착해도 표는 3주차로 남습니다.</p>
         </SubSection>
-        <SubSection title="2. 주를 빠르게 넘길 때의 순서">
+        <SubSection title="주를 빠르게 넘길 때의 순서">
           <ol className="list-decimal space-y-1 pl-5">
             <li>1주차 effect가 요청을 보냅니다. 이 요청의 ignore는 false입니다.</li>
             <li>3주차로 넘기면 React가 1주차의 cleanup을 불러 그 ignore를 true로 바꿉니다.</li>
@@ -56,7 +56,7 @@ useEffect(() => {
             <li>3주차 응답은 저장하고, 나중에 온 1주차 응답은 버립니다.</li>
           </ol>
         </SubSection>
-        <SubSection title="3. 요청 자체를 멈추려면 AbortController를 쓴다">
+        <SubSection title="요청 자체를 멈추려면 AbortController를 쓴다">
           <p>
             <code>ignore</code>는 응답을 버릴 뿐 요청을 멈추지 않습니다. <code>fetch</code>에 <code>AbortController</code>의{" "}
             <code>signal</code>을 넘기고 cleanup에서 <code>abort()</code>를 부르면 브라우저가 요청을 취소합니다. 검색처럼 요청이 잦은

@@ -55,7 +55,7 @@ export default function ColorPage() {
       </Section>
 
       <Section label="해결" title="명암비 기준을 맞추고, 색 말고도 글자와 모양으로 알린다">
-        <SubSection title="1. 명암비를 계산한다">
+        <SubSection title="명암비를 계산한다">
           <p>
             WCAG는 글자와 배경의 밝기 차이를{" "}
             <Term description="두 색의 상대 휘도 중 밝은 쪽 L1과 어두운 쪽 L2로 (L1 + 0.05) / (L2 + 0.05)를 구한 값. 같은 색이면 1:1, 검정과 흰색이면 21:1입니다.">
@@ -122,7 +122,7 @@ export function contrastRatio(foreground: string, background: string) {
           <ContrastChecker />
         </SubSection>
 
-        <SubSection title="2. 색은 보조 수단으로만 쓴다">
+        <SubSection title="색은 보조 수단으로만 쓴다">
           <p>
             WCAG 1.4.1 &quot;색의 사용&quot;은 색을 정보를 전하는 <em>유일한</em> 수단으로 쓰지 말라고 합니다. 색은 그대로
             두고, 같은 정보를 글자나 모양으로도 전합니다. 상태 점 대신 아이콘과 상태 이름을 쓰면 색을 구분하지 못해도 읽을

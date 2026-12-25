@@ -31,7 +31,7 @@ function Notice() {
       </Section>
 
       <Section label="해결" title="Promise를 렌더 밖에서 만들고 다시 읽는다">
-        <SubSection title="1. 요청이 반복되는 순서">
+        <SubSection title="요청이 반복되는 순서">
           <ol className="list-decimal space-y-1 pl-5">
             <li>
               <code>Notice</code>를 렌더하면서 첫 번째 요청을 보냅니다.
@@ -51,7 +51,7 @@ function Notice() {
             버려집니다.
           </p>
         </SubSection>
-        <SubSection title="2. 이벤트에서 만들어 부모의 state에 둔다">
+        <SubSection title="이벤트에서 만들어 부모의 state에 둔다">
           <p>
             <code>Suspense</code> 바깥에 있는 부모는 렌더를 마쳤으므로 state가 남습니다.
           </p>
@@ -70,7 +70,7 @@ function NoticeBoard() {
 }
 `}</CodeBlock>
         </SubSection>
-        <SubSection title="3. 읽는 쪽은 Promise를 받기만 한다">
+        <SubSection title="읽는 쪽은 Promise를 받기만 한다">
           <CodeBlock title="suspense-data-fetching/use-promise/_components/notice-demos.tsx">{`
 function Notice({ promise }: { promise: Promise<string> | null }) {
   if (!promise) return <p>아직 열지 않았습니다</p>;

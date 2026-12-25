@@ -11,9 +11,11 @@ const navGroups: NavGroup[] = topicGroups.map((group) => ({
   topics: group.topics.map((topic) => ({
     href: `/topics/${topic.slug}`,
     title: topic.title,
-    pages: (topic.pages ?? []).map((page) => ({
+    number: topic.number,
+    pages: (topic.pages ?? []).map((page, pageIndex) => ({
       href: `/topics/${topic.slug}/${page.slug}`,
       title: page.title,
+      number: `${topic.number}.${pageIndex + 1}`,
     })),
   })),
 }));

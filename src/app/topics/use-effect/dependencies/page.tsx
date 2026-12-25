@@ -26,7 +26,7 @@ export default function DependenciesPage() {
       </Section>
 
       <Section label="해결" title="읽는 값을 모두 적고, 시작한 일은 cleanup에서 끝낸다">
-        <SubSection title="1. 의존성을 빠뜨린 effect">
+        <SubSection title="의존성을 빠뜨린 effect">
           <p>
             아래 코드의 <code>server.connect(room)</code>은 방에 연결하고, 연결을 끊는 <code>disconnect</code>가 든 객체를
             돌려줍니다. 배열이 비어 있으면 React는 이 effect를 마운트할 때만 실행합니다. effect는 처음 렌더의 <code>room</code>
@@ -40,7 +40,7 @@ useEffect(() => {
 }, [room]); // [!code ++]
 `}</CodeBlock>
         </SubSection>
-        <SubSection title="2. cleanup이 없는 effect">
+        <SubSection title="cleanup이 없는 effect">
           <p>
             <code>[room]</code>을 적으면 방이 바뀔 때 effect가 다시 실행됩니다. 하지만 React는 이전 effect가 무엇을 시작했는지
             모릅니다. 끊는 방법은 cleanup으로 알려 줘야 합니다.
@@ -53,7 +53,7 @@ useEffect(() => {
 }, [room]);
 `}</CodeBlock>
         </SubSection>
-        <SubSection title="3. 방을 옮길 때 실행되는 순서">
+        <SubSection title="방을 옮길 때 실행되는 순서">
           <ol className="list-decimal space-y-1 pl-5">
             <li>
               React가 <code>room = &quot;개발&quot;</code>로 렌더하고 DOM을 바꿉니다.

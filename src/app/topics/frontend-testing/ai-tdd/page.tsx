@@ -191,7 +191,7 @@ export default function AiTddPage() {
       </Section>
 
       <Section label="해결" title="기대값은 사람이 정하고, 확인은 CI가 맡는다">
-        <SubSection title="1. 두 관점을 나눈다">
+        <SubSection title="두 관점을 나눈다">
           <p>
             &quot;AI와 TDD&quot;라는 말에는 서로 다른 두 관점이 섞여 있습니다. 첫째는 TDD를 <strong>에이전트의 작업 절차</strong>로
             보는 관점입니다. 에이전트가 red-green-refactor를 스스로 반복하게 지시합니다. 둘째는 테스트를 <strong>에이전트에게 주는
@@ -236,7 +236,7 @@ export default function AiTddPage() {
           </div>
         </SubSection>
 
-        <SubSection title="2. 사람이 쓴 테스트를 에이전트가 고치지 못하게 한다">
+        <SubSection title="사람이 쓴 테스트를 에이전트가 고치지 못하게 한다">
           <p>
             사람이 테스트를 먼저 주더라도, 에이전트가 테스트를 고치면 둘째 관점은 첫째 관점으로 돌아갑니다. 13.6에서 본 것처럼
             에이전트는 실패하는 테스트의 기대값을 고치거나 skip으로 바꿔 통과시킵니다. 그래서 테스트 파일 수정을 권한 규칙으로
@@ -262,7 +262,7 @@ export default function AiTddPage() {
           </p>
         </SubSection>
 
-        <SubSection title="3. red는 에이전트의 보고 대신 CI가 확인한다">
+        <SubSection title="red는 에이전트의 보고 대신 CI가 확인한다">
           <p>
             새 테스트가 새 동작을 검증하는지는 수정 전 코드에서 실행해 보면 알 수 있습니다. 데모의 &quot;수정 전 코드에서
             실행&quot;과 같은 일을 CI에서 합니다. 구현 파일만 main 브랜치의 것으로 되돌리고, 이번 PR의 테스트 파일은 그대로 둔 채
@@ -300,7 +300,7 @@ export function findTestsWithoutRed(report: VitestJsonReport, newTests: string[]
           </p>
         </SubSection>
 
-        <SubSection title="4. 기대값이 어긋나면 에이전트가 고치지 않고 사람에게 넘긴다">
+        <SubSection title="기대값이 어긋나면 에이전트가 고치지 않고 사람에게 넘긴다">
           <p>
             국내 도입기 두 편에서 같은 실패가 나왔습니다. 엑셈에서는 &quot;실패하는 테스트를 고쳐 달라&quot;고 하자 AI가 버그 있는
             코드를 정답으로 보고 테스트만 고쳤습니다. 그래서 테스트를 고치기 전에 원인을 분석하고 기존 코드가 맞는지 확인하라는 규칙을
@@ -314,7 +314,7 @@ export function findTestsWithoutRed(report: VitestJsonReport, newTests: string[]
           </p>
         </SubSection>
 
-        <SubSection title="5. 프론트엔드에서 테스트를 먼저 쓸 대상을 고른다">
+        <SubSection title="프론트엔드에서 테스트를 먼저 쓸 대상을 고른다">
           <p>
             테스트를 먼저 쓰려면 구현 전에 기대값을 글로 적을 수 있어야 합니다. 프론트엔드 코드는 대상마다 이 조건이 다릅니다.
           </p>

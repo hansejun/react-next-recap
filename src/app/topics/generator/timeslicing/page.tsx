@@ -51,7 +51,7 @@ export function runToEnd<T>(task: Generator<void, T>): T {
       </Section>
 
       <Section label="해결" title="작업은 yield로 쪼개고, 실행하는 쪽이 시간을 나눈다">
-        <SubSection title="1. 작업 단위마다 yield한다">
+        <SubSection title="작업 단위마다 yield한다">
           <p>
             상품 하나를 인덱스에 넣을 때마다 멈춥니다. 작업 코드는 어디서 멈춰도 되는지만 표시합니다. 언제 이어서 할지는 모릅니다. 지역 변수(<code>index</code>, 반복
             위치)는 멈춘 동안 보존됩니다.
@@ -68,7 +68,7 @@ export function* buildIndex(products: Product[]): Generator<void, SearchIndex> {
   return index;
 }
 `}</CodeBlock>
-        <SubSection title="2. 실행하는 쪽이 시간 예산(5ms)만큼만 진행한다">
+        <SubSection title="실행하는 쪽이 시간 예산(5ms)만큼만 진행한다">
           <p>
             5ms 동안 <code>next()</code>를 부르고, 예산을 다 쓰면 브라우저에 제어권을 돌려줍니다. 그 사이에 쌓인 키 입력이 처리되고 화면이 그려집니다. 양보에는{" "}
             <code>scheduler.yield()</code>(Chrome 129+)를 쓰고, 없으면 <code>setTimeout(0)</code>으로 대신합니다.

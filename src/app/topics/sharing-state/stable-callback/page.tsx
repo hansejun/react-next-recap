@@ -42,7 +42,7 @@ useEffect(() => {
       </Section>
 
       <Section label="해결" title="층이 바뀔 때만 새 함수를 만든다">
-        <SubSection title="1. useCallback으로 감싼다">
+        <SubSection title="useCallback으로 감싼다">
           <CodeBlock title="sharing-state/stable-callback/_components/floor-demos.tsx (개선 후)">{`
 const load = () => fetchRooms(floor); // [!code --]
 const load = useCallback(() => fetchRooms(floor), [floor]); // [!code ++]
@@ -54,7 +54,7 @@ const load = useCallback(() => fetchRooms(floor), [floor]); // [!code ++]
           <StableCallbackDemo />
           <p>메모를 입력해도 요청이 0번입니다. 층을 바꾸면 한 번 요청합니다.</p>
         </SubSection>
-        <SubSection title="2. 함수를 넘기지 않아도 되는지 먼저 본다">
+        <SubSection title="함수를 넘기지 않아도 되는지 먼저 본다">
           <p>
             자식이 층만 알면 되는 경우 함수 대신 <code>floor</code>를 넘깁니다. 숫자는 값이 같으면 같은 의존성입니다. 자식의 effect
             안에서 함수를 만들면 <code>useCallback</code>도 필요 없습니다.
@@ -69,7 +69,7 @@ function RoomNames({ floor }: { floor: number }) {
 }
 `}</CodeBlock>
         </SubSection>
-        <SubSection title="3. setter와 dispatch는 그대로 넘긴다">
+        <SubSection title="setter와 dispatch는 그대로 넘긴다">
           <p>
             React는 <code>useState</code>의 setter와 <code>useReducer</code>의 <code>dispatch</code>를 항상 같은 함수로 돌려줍니다. 감싸지
             않고 넘기면 <code>useCallback</code>이 필요 없습니다.

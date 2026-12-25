@@ -44,7 +44,7 @@ export default function InfiniteScrollOptimizedPage() {
       </Section>
 
       <Section label="해결" title="다섯 가지를 바꾼다">
-        <SubSection title="1. 다음 페이지를 불러오는 시점: sentinel을 IntersectionObserver로 감시한다">
+        <SubSection title="다음 페이지를 불러오는 시점: sentinel을 IntersectionObserver로 감시한다">
           <p>
             목록 끝에 높이 1px짜리 요소(sentinel)를 두고, 이 요소가 스크롤 영역 아래 600px 안에 들어오면 다음 페이지를 요청합니다. 이 데모는 페이지 전체가 아니라 박스 안에서 스크롤되므로{" "}
             <code>root</code>에 그 박스를 지정해야 합니다. 아래는 sentinel을 감시하는 <code>useLoadMore</code> 훅의 구현입니다.
@@ -82,7 +82,7 @@ export function useLoadMore(onLoadMore, { enabled, pageCount, rootRef }) {
           <code>disconnect</code>를 빠뜨리면 옵저버가 중복됩니다.
         </p>
 
-        <SubSection title="2. 데이터: cursor와 useInfiniteQuery">
+        <SubSection title="데이터: cursor와 useInfiniteQuery">
           <p>
             마지막으로 받은 글의 id를 cursor로 보냅니다. 목록 앞에 새 글이 추가되어도 &quot;그 글 다음&quot; 위치는 변하지 않습니다. 요청 상태, 끝 감지, 취소, 캐시는
             useInfiniteQuery가 처리합니다. 아래는 cursor로 요청하는 <code>usePostFeed</code>와, 그 결과로 sentinel 감시를 켜고 끄는 코드입니다.
@@ -108,7 +108,7 @@ const sentinelRef = useLoadMore(() => void fetchNextPage(), {
 });
 `}</CodeBlock>
 
-        <SubSection title="3. 렌더링: 화면 근처만 그린다">
+        <SubSection title="렌더링: 화면 근처만 그린다">
           <p>
             TanStack Virtual의 <code>useVirtualizer</code>는 스크롤 위치를 보고 지금 그려야 할 항목의 인덱스와 위치를 계산합니다. 전체 높이만큼의 빈 영역을 만들고
             그 안에 항목을 절대 위치로 배치합니다. 카드는 <code>memo</code>로 감싸서 스크롤 중에 이미 그려진 카드가 다시 렌더되지 않게 합니다. <code>onOpen</code>을{" "}
@@ -143,7 +143,7 @@ const virtualizer = useVirtualizer({
           흔들리지 않습니다. sentinel은 스켈레톤보다 아래에 둡니다.
         </p>
 
-        <SubSection title="4. 뒤로 가기: 데이터는 캐시에, 스크롤 위치는 목록 밖에 저장한다">
+        <SubSection title="뒤로 가기: 데이터는 캐시에, 스크롤 위치는 목록 밖에 저장한다">
           <p>
             QueryClient를 목록보다 위에 두면 목록이 언마운트돼도 불러온 페이지가 캐시에 남습니다. 카드를 누를 때 스크롤 위치를 부모 상태에 함께 저장하고, 돌아올 때{" "}
             <code>initialOffset</code>으로 넘깁니다. 캐시 덕분에 첫 렌더부터 600개 분량의 높이가 확보되어 있으므로 곧바로 그 위치에서 시작합니다.
@@ -168,7 +168,7 @@ const handleOpen = useCallback((post, scrollOffset) => setView({ post, scrollOff
           돌아올 때 불러온 페이지 전체를 순서대로 다시 요청합니다.
         </p>
 
-        <SubSection title="5. 에러와 접근성">
+        <SubSection title="에러와 접근성">
           <p>
             요청이 실패하면 불러온 목록은 그대로 두고 하단에 &quot;다시
             시도&quot; 버튼을 보여 줍니다. <code>enabled</code>에 <code>!isError</code>가 있어 실패한 요청을 자동으로

@@ -40,7 +40,7 @@ function Quantity({ side }) {
             20.1
           </Link>
           의 스토어와 같은 구조입니다. <code>useStoreSelector(store, selector)</code>는 스토어에서 selector가 고른 값만
-          구독하는 훅이고, 구현은 아래 해결 4단계에 있습니다. <code>selectQuantity</code>는{" "}
+          구독하는 훅이고, 구현은 아래 &quot;훅: Context에서 스토어를 꺼내 구독한다&quot;에 있습니다. <code>selectQuantity</code>는{" "}
           <code>(state) =&gt; state.quantity</code>입니다.
         </p>
         <SharedStoreDemo />
@@ -70,7 +70,7 @@ const QuantityB = () => <p>{useStoreSelector(productStoreB, selectQuantity)}</p>
       </Section>
 
       <Section label="해결" title="Context로 스토어를 내려 주고 컴포넌트는 구독한다">
-        <SubSection title="1. 쓰는 쪽: 패널을 StoreProvider로 감싼다">
+        <SubSection title="쓰는 쪽: 패널을 StoreProvider로 감싼다">
           <p>
             컴포넌트는 스토어 이름을 모릅니다. <code>useProductSelector</code>로 읽고{" "}
             <code>useSetProductState</code>로 바꿉니다. 어느 스토어인지는 감싼 <code>ProductStoreProvider</code>가
@@ -101,7 +101,7 @@ function Quantity({ side }) {
 `}</CodeBlock>
         </SubSection>
 
-        <SubSection title="2. Context에는 값이 아니라 스토어를 담는다">
+        <SubSection title="Context에는 값이 아니라 스토어를 담는다">
           <p>
             <code>createStore</code>는 부를 때마다 값과 구독자 목록이 따로인 스토어를 만듭니다. Context의 타입은 상태가
             아니라 이 스토어입니다.
@@ -124,7 +124,7 @@ const ProductStoreContext = createContext<Store<ProductState> | null>(null);
 `}</CodeBlock>
         </SubSection>
 
-        <SubSection title="3. Provider는 스토어를 한 번만 만든다">
+        <SubSection title="Provider는 스토어를 한 번만 만든다">
           <p>
             Provider가 다시 렌더될 때마다 <code>createStore</code>를 부르면 값이 처음으로 돌아가고 구독도 새로 맺어야
             합니다. <code>useState</code>에 초기화 함수를 넘기면 처음 만든 스토어를 계속 돌려받습니다. setter는 쓰지
@@ -158,7 +158,7 @@ export function ProductStoreProvider({
           </ul>
         </SubSection>
 
-        <SubSection title="4. 훅: Context에서 스토어를 꺼내 구독한다">
+        <SubSection title="훅: Context에서 스토어를 꺼내 구독한다">
           <p>
             아래 두 훅이 조합의 핵심입니다. <code>useContext</code>로 가장 가까운 스토어를 찾고,{" "}
             <code>useSyncExternalStore</code>로 그 스토어를 구독합니다.
@@ -205,7 +205,7 @@ export function useSetProductState() {
           </ul>
         </SubSection>
 
-        <SubSection title="5. Provider가 없을 때 오류를 낼지 기본 스토어를 쓸지 정한다">
+        <SubSection title="Provider가 없을 때 오류를 낼지 기본 스토어를 쓸지 정한다">
           <p>
             책은 <code>createContext</code>의 기본값에 스토어를 하나 만들어 넣습니다. 그러면 Provider 밖의 컴포넌트는
             모두 이 기본 스토어를 함께 읽습니다.
@@ -228,7 +228,7 @@ const ProductStoreContext = createContext<Store<ProductState>>(
           </p>
         </SubSection>
 
-        <SubSection title="6. +1을 누르면 일어나는 일">
+        <SubSection title="+1을 누르면 일어나는 일">
           <ol className="list-decimal space-y-1 pl-5">
             <li>
               상품 A의 <code>setState</code>가 A 스토어의 값을 바꿉니다.

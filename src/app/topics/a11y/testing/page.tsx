@@ -61,7 +61,7 @@ test("담기를 누르면 장바구니가 늘어난다", async ({ page }) => {
           접근성과 기능을 한 번에 검사할 수 있습니다. 방법은 세 단계입니다.
         </p>
 
-        <SubSection title="1. 요소를 역할과 이름으로 찾는다: getByRole">
+        <SubSection title="요소를 역할과 이름으로 찾는다: getByRole">
           <p>
             Testing Library와 Playwright 모두 요소를 찾는 방법 중 <code>getByRole</code>을 가장 먼저 권합니다. 사용자가
             요소를 알아보는 방식(&quot;담기 버튼&quot;)과 같은 방식으로 찾기 때문입니다. 역할이 <code>button</code>이 아니거나
@@ -83,7 +83,7 @@ test("담기를 누르면 장바구니가 늘어난다", async ({ page }) => {
           </p>
         </SubSection>
 
-        <SubSection title="2. 트리 전체를 기준선과 비교한다: ARIA 스냅샷">
+        <SubSection title="트리 전체를 기준선과 비교한다: ARIA 스냅샷">
           <p>
             발표는 UI 테스트의 전통적인 방식을 둘로 나눕니다. 하나는 요소를 하나씩 찾아 확인하는{" "}
             <Term description="요소를 하나씩 찾아 값이나 상태를 확인하는 테스트. 확인할 요소가 많을수록 쿼리와 중복 코드가 늘어납니다.">
@@ -114,7 +114,7 @@ test("상품 카드의 접근성 구조", async ({ page }) => {
           </p>
         </SubSection>
 
-        <SubSection title="3. 규칙으로 위반을 찾는다: axe-core">
+        <SubSection title="규칙으로 위반을 찾는다: axe-core">
           <p>
             Deque의 <code>axe-core</code>는 WCAG 성공 기준에 맞춘 규칙 100여 개로 페이지를 검사합니다. 검사 항목에는 버튼의 이름(
             <code>button-name</code>), 이미지의 대체 텍스트(<code>image-alt</code>), 입력 필드의 label(<code>label</code>),

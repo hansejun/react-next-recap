@@ -153,7 +153,7 @@ export default function AiAuditPage() {
         </p>
         <VerifyLoopDiagram />
 
-        <SubSection title="1. 만들 때: 에이전트 지침과 린트">
+        <SubSection title="만들 때: 에이전트 지침과 린트">
           <p>
             에이전트가 읽는 지침 파일(<code>CLAUDE.md</code>, <code>AGENTS.md</code>, 커서 규칙)에 접근성 규칙을 넣습니다.
             일반론보다 이 프로젝트에서 실제로 쓰는 요소와 검사 방법을 적는 편이 더 잘 지켜집니다. Next.js 기본 설정은{" "}
@@ -170,7 +170,7 @@ export default function AiAuditPage() {
 `}</CodeBlock>
         </SubSection>
 
-        <SubSection title="2. 규칙으로 판정되는 것은 도구에 맡긴다">
+        <SubSection title="규칙으로 판정되는 것은 도구에 맡긴다">
           <p>
             label 누락, 명암비, 이름 없는 링크처럼 규칙으로 판정되는 위반은 axe-core가 찾습니다. axe는{" "}
             <a href="https://github.com/dequelabs/axe-core" className={link}>
@@ -220,7 +220,7 @@ test("장바구니 카드 접근성", async ({ page }) => {
 `}</CodeBlock>
         </SubSection>
 
-        <SubSection title="3. AI 리뷰어는 화면 대신 접근성 트리를 본다">
+        <SubSection title="AI 리뷰어는 화면 대신 접근성 트리를 본다">
           <p>
             <a href="https://github.com/microsoft/playwright-mcp" className={link}>
               Playwright MCP
@@ -256,7 +256,7 @@ evidence가 manual인 항목은 사람이 확인할 목록으로 따로 모아.
 `}</CodeBlock>
         </SubSection>
 
-        <SubSection title="4. 지적마다 근거를 다시 돌린다">
+        <SubSection title="지적마다 근거를 다시 돌린다">
           <p>
             받은 지적을 하나씩 도구로 다시 확인합니다. axe 규칙이 근거면 axe를 다시 돌려 같은 위반이 나오는지 봅니다. 트리가
             근거면 그 요소의 역할·이름·포커스 가능 여부를 읽습니다. 가리킨 요소가 아예 없으면 근거 없는 지적입니다. 반대로
@@ -287,14 +287,14 @@ function verify(claim: Claim, root: Element, violations: AxeFinding[]) {
           <AiReviewDemo mode="verify" />
           <p>
             근거가 확인된 지적은 그대로 고치고, 근거 없는 지적은 버립니다. 이름 없는 공유 링크처럼 리뷰가 놓친 위반은 axe가
-            찾아 목록에 더합니다. 남은 &quot;사람 확인&quot; 항목은 5단계로 넘어갑니다.
+            찾아 목록에 더합니다. 남은 &quot;사람 확인&quot; 항목은 다음 단계에서 사람이 직접 확인합니다.
           </p>
         </SubSection>
 
-        <SubSection title="5. 사람이 작업을 직접 해 본다">
+        <SubSection title="사람이 작업을 직접 해 본다">
           <p>
             마지막으로 사람이 핵심 작업을 키보드만으로, 그리고 실제 스크린 리더로 끝까지 해 봅니다. &quot;수량을 2로 바꾸고
-            담는다&quot;처럼 작업 단위로 해 보고, 이 단계에서 찾은 문제는 2단계의 시나리오 테스트로 옮겨 다시 깨지지 않게
+            담는다&quot;처럼 작업 단위로 해 보고, 이 단계에서 찾은 문제는 규칙으로 검사하는 시나리오 테스트로 옮겨 다시 깨지지 않게
             합니다.
           </p>
         </SubSection>

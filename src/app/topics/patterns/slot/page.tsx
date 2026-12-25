@@ -68,7 +68,7 @@ export default function SlotPage() {
       </Section>
 
       <Section label="문제" title="props가 계속 늘어나고, 자식 타입 검사는 쉽게 깨진다">
-        <SubSection title="1. 설정 props가 계속 늘어나는 카드">
+        <SubSection title="설정 props가 계속 늘어나는 카드">
           <p>
             카드의 모든 변형을 boolean과 문자열 props로 표현하면 요구사항이 생길 때마다 prop이 늘어납니다. 헤더에 아이콘 대신 아바타를 넣거나 푸터에 링크를 두 개 놓는 요구에도 새
             prop이 필요합니다.
@@ -88,7 +88,7 @@ interface BadCardProps {
   // ... 요구가 늘 때마다 계속 추가된다
 }
 `}</CodeBlock>
-        <SubSection title="2. 자식 타입을 검사해서 슬롯에 배치">
+        <SubSection title="자식 타입을 검사해서 슬롯에 배치">
           <p>
             prop이 늘어나는 것을 피하려고 자식의 <code>type</code>을 검사해 <code>CardHeader</code>는 위에, <code>CardFooter</code>는 아래에 놓는 방식입니다.
           </p>
@@ -116,7 +116,7 @@ function BadTypeCheckCard({ children }) {
           받으면 <strong>어떤 요소를 넘기든</strong> 자리가 그대로입니다.
         </p>
 
-        <SubSection title="1. 이름 있는 슬롯 props + children">
+        <SubSection title="이름 있는 슬롯 props + children">
           <CodeBlock title="patterns/slot/_components/card-good.tsx">{`
 function SlotCard({ children, header, actions, footer }: SlotCardProps) {
   return (
@@ -140,7 +140,7 @@ function SlotCard({ children, header, actions, footer }: SlotCardProps) {
           <TypeCheckDemo variants={["bad", "good"]} />
         </SubSection>
 
-        <SubSection title="2. Context와 조합한 슬롯">
+        <SubSection title="Context와 조합한 슬롯">
           <p>
             컴포넌트끼리 공유할 값이 있으면 Context를 씁니다. <code>Card</code>가 id를 만들어 제공하고{" "}
             <code>Card.Title</code>이 그 id를 받아 제목 요소에 붙이면, 카드 전체에 <code>aria-labelledby</code>가
@@ -170,7 +170,7 @@ function CardTitle({ children }) {
 `}</CodeBlock>
         </SubSection>
 
-        <SubSection title="3. asChild: 자식 요소에 props를 합쳐서 렌더">
+        <SubSection title="asChild: 자식 요소에 props를 합쳐서 렌더">
           <p>
             링크를 버튼처럼 보이게 하려고 <code>{"<button><a/></button>"}</code>로 중첩하면 클릭할 수 있는 요소가 이중이 되고
             HTML 규격에도 맞지 않습니다. <code>asChild</code>를 쓰면 <code>Button</code>이 자기 <code>button</code> 요소를

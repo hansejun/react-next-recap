@@ -150,7 +150,16 @@ function measureInPage() {
     problems,
     ids,
     items,
-    titles: heads.map((h) => h.dataset.tocTitle),
+    // 목차에는 문서 순서로 매긴 번호가 붙는다 (1. / 1.1)
+    titles: (() => {
+      let section = 0;
+      let sub = 0;
+      return heads.map((h) => {
+        if (h.dataset.toc === "3") return `${section}.${++sub} ${h.dataset.tocTitle}`;
+        sub = 0;
+        return `${++section}. ${h.dataset.tocTitle}`;
+      });
+    })(),
     navVisible: nav ? nav.checkVisibility() : false,
     wide: window.innerWidth,
   };

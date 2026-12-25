@@ -34,7 +34,7 @@ onToggle={() => setSaleOnly(!saleOnly)}
       </Section>
 
       <Section label="해결" title="필터를 바꾸면 페이지도 바뀐다는 규칙을 reducer에 적는다">
-        <SubSection title="1. 두 값을 한 객체로 묶고 규칙을 적는다">
+        <SubSection title="두 값을 한 객체로 묶고 규칙을 적는다">
           <CodeBlock title="use-reducer/related-state/_components/product-demos.tsx">{`
 interface ListState { saleOnly: boolean; page: number }
 type ListAction = { type: "toggleSale" } | { type: "nextPage" } | { type: "reset" };
@@ -57,7 +57,7 @@ function listReducer(state: ListState, action: ListAction): ListState {
             납니다. 처리하지 않은 <code>type</code>이 있어도 TypeScript가 알려 줍니다.
           </p>
         </SubSection>
-        <SubSection title="2. 버튼은 일어난 일만 알린다">
+        <SubSection title="버튼은 일어난 일만 알린다">
           <CodeBlock title="use-reducer/related-state/_components/product-demos.tsx (개선 후)">{`
 const [state, dispatch] = useReducer(listReducer, INITIAL);
 

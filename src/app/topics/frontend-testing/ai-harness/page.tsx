@@ -116,7 +116,7 @@ export default function AiHarnessPage() {
       </Section>
 
       <Section label="해결" title="검사는 모델 밖에서 자동으로 실행하고, 기대값은 수정하지 못하게 잠근다">
-        <SubSection title="1. 하네스는 모델을 뺀 나머지 전부이다">
+        <SubSection title="하네스는 모델을 뺀 나머지 전부이다">
           <p>
             Birgitta Böckeler(Thoughtworks)는 에이전트를 &quot;Agent = Model + Harness&quot;로 정리합니다. 하네스는 규칙, 도구,
             검사, 실행 환경처럼 모델을 뺀 나머지 전부입니다. 하네스는 두 가지로 이뤄집니다. 하나는 행동하기 전에 방향을 알려 주는{" "}
@@ -155,7 +155,7 @@ export default function AiHarnessPage() {
           </p>
         </SubSection>
 
-        <SubSection title="2. 반드시 지킬 규칙은 hook과 권한으로 강제한다">
+        <SubSection title="반드시 지킬 규칙은 hook과 권한으로 강제한다">
           <p>
             Claude Code 공식 문서는 지시를 두 종류로 나눕니다. 하나는 프롬프트, CLAUDE.md, skill 같은{" "}
             <strong>비결정적 지시</strong>입니다. 모델이 따를지 말지 판단합니다. 다른 하나는 hook, 권한 규칙, CI 같은{" "}
@@ -220,7 +220,7 @@ export default function AiHarnessPage() {
 `}</CodeBlock>
         </SubSection>
 
-        <SubSection title="3. 사람이 승인한 테스트는 에이전트가 수정할 수 없게 잠근다">
+        <SubSection title="사람이 승인한 테스트는 에이전트가 수정할 수 없게 잠근다">
           <p>
             Anthropic의 장기 실행 하네스는 기능 목록을 JSON으로 두고, 코딩 에이전트가 각 기능의 <code>passes</code> 필드만 바꿀 수
             있게 했습니다. 테스트를 지우거나 고치는 것은 &quot;unacceptable&quot;로 정했습니다. Markdown 대신 JSON을 쓴 이유도 모델이
@@ -276,7 +276,7 @@ export function checkTestDiff(diff: string) {
           </Callout>
         </SubSection>
 
-        <SubSection title="4. 에이전트에게 브라우저를 준다">
+        <SubSection title="에이전트에게 브라우저를 준다">
           <p>
             프론트엔드 하네스는 화면까지 확인해야 합니다. 단위 테스트가 모두 통과해도 Provider가 빠진
             페이지는 렌더되지 않습니다(데모의 &quot;테스트는 통과, 화면은 오류&quot;). Anthropic은 &quot;브라우저 자동화로 사람
@@ -299,13 +299,13 @@ claude mcp add playwright npx @playwright/mcp@latest
           </p>
           <p>
             Playwright Test Agents(Planner, Generator, Healer)는 E2E를 만드는 일 자체를 에이전트에게 맡깁니다.{" "}
-            <code>npx playwright init-agents --loop=claude</code>로 설치합니다. 앞에서 본 것처럼 Healer는 실패를 skip으로 바꿀 수 있으므로,
-            3단계의 skip 감시와 함께 씁니다. 브라우저 검증의 결과는 &quot;확인했습니다&quot;라는 문장이 아니라 스크린샷, 콘솔 출력,
+            <code>npx playwright init-agents --loop=claude</code>로 설치합니다. Healer는 실패를 skip으로 바꿀 수 있으므로,
+            앞에서 설명한 skip 감시와 함께 씁니다. 브라우저 검증의 결과는 &quot;확인했습니다&quot;라는 문장이 아니라 스크린샷, 콘솔 출력,
             실패했다가 통과로 바뀐 테스트 출력 같은 <strong>증거</strong>로 받습니다.
           </p>
         </SubSection>
 
-        <SubSection title="5. 에이전트가 보지 못한 검사를 남겨 둔다">
+        <SubSection title="에이전트가 보지 못한 검사를 남겨 둔다">
           <p>
             테스트를 잠가도 막지 못하는 것이 있습니다. 데모의 &quot;테스트의 입력만 특수 처리함&quot;은 테스트 파일을 수정하지 않고,
             에이전트에게 보이는 테스트의 입력(회원 30,000원)에만 맞춘 구현입니다. ImpossibleBench에서도 테스트를 읽기 전용으로
@@ -333,7 +333,7 @@ claude mcp add playwright npx @playwright/mcp@latest
           </p>
         </SubSection>
 
-        <SubSection title="6. 국내 사례: 규칙 문서, 테스트 생성 자동화, 사람의 최종 검토">
+        <SubSection title="국내 사례: 규칙 문서, 테스트 생성 자동화, 사람의 최종 검토">
           <div className="overflow-x-auto">
             <table className="w-full min-w-[40rem] text-left text-sm">
               <thead className={thead}>
@@ -368,7 +368,7 @@ claude mcp add playwright npx @playwright/mcp@latest
           </p>
         </SubSection>
 
-        <SubSection title="7. 이 블로그 프로젝트의 하네스">
+        <SubSection title="이 블로그 프로젝트의 하네스">
           <p>
             이 저장소도 작은 하네스를 갖고 있습니다. CLAUDE.md에 검사 명령(<code>pnpm lint</code>, 타입 체크)과 Playwright 스크린샷
             확인 절차가 있고, 글을 쓰는 규칙은 skill로 나뉘어 있습니다. 각 skill에는 결정적 센서도 있습니다. 글의 제목 크기·여백·목차를

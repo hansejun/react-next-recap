@@ -168,7 +168,7 @@ test.each([
           </table>
         </div>
 
-        <SubSection title="1. 테스트 diff를 감시한다">
+        <SubSection title="테스트 diff를 감시한다">
           <p>
             에이전트가 테스트를 고치거나 지우거나 skip해서 통과시키는 것은 가장 싸게 잡을 수 있는 실패입니다.{" "}
             <Link href="/topics/frontend-testing/ai-harness" className={link}>
@@ -179,7 +179,7 @@ test.each([
           </p>
         </SubSection>
 
-        <SubSection title="2. 실패하는 것을 먼저 본다">
+        <SubSection title="실패하는 것을 먼저 본다">
           <p>
             버그를 고치면서 추가한 테스트는 수정 전 코드에서 실패해야 합니다. 실패하지 않는다면 그 테스트는 이 버그와 관계가 없습니다.
             Claude Code 공식 문서의 예시 프롬프트도 &quot;재현하는 실패 테스트를 먼저 쓰고, 그다음 고쳐라&quot;입니다. 에이전트가
@@ -201,7 +201,7 @@ for i in 1 2 3 4 5; do pnpm exec vitest run src/shipping.test.ts || exit 1; done
           </p>
         </SubSection>
 
-        <SubSection title="3. 뮤테이션 점수로 테스트가 버그를 잡는 정도를 측정한다">
+        <SubSection title="뮤테이션 점수로 테스트가 버그를 잡는 정도를 측정한다">
           <p>
             뮤테이션 점수는 &quot;AI가 작성한 테스트가 유효한가&quot;에 가장 직접 답하는 방법입니다. Thoughtworks Technology Radar는
             AI 코딩 도구가 만든 테스트가 로직 변경을 잡지 못한 채 통과하는 문제를 막는 가드레일로 뮤테이션 테스트를 소개합니다(
@@ -244,7 +244,7 @@ M1이 살아남았다: src/shipping.ts 3번째 줄의 \`subtotal < 50_000\`을 \
 `}</CodeBlock>
         </SubSection>
 
-        <SubSection title="4. 작성 대화를 보지 않은 리뷰어에게 맡긴다">
+        <SubSection title="작성 대화를 보지 않은 리뷰어에게 맡긴다">
           <p>
             테스트를 쓴 에이전트에게 &quot;테스트가 충분한가&quot;를 물으면 거의 언제나 충분하다고 답합니다. Anthropic은 &quot;에이전트는
             자기 작업을 평가할 때 일관되게 후하다&quot;고 쓰고, 문제를 찾고도 스스로 설득해 승인하는 평가자를 기록했습니다. 그래서
@@ -270,7 +270,7 @@ specs/의 수용 기준과 바뀐 테스트 파일만 읽고 아래 질문에만
           </p>
         </SubSection>
 
-        <SubSection title="5. 기대값의 출처는 사람이 확인한다">
+        <SubSection title="기대값의 출처는 사람이 확인한다">
           <p>
             마지막 단계에서는 &quot;기대값을 누가 정했는가&quot;를 확인합니다. AI가 만든 코드를 AI가 만든 테스트로만 검증하면 같은
             오해가 코드와 테스트 양쪽에 들어갑니다. 데모의 현재 출력 복사형이 그렇습니다. 기대값이 구현에서 나왔으므로 구현의

@@ -80,7 +80,7 @@ export default function DialogLimitsPage() {
           어려운 일을 브라우저가 계속 맡게 하기 위해서입니다.
         </p>
 
-        <SubSection title="1. 배경 클릭은 좌표로 가린다">
+        <SubSection title="배경 클릭은 좌표로 가린다">
           <p>
             배경(<code>::backdrop</code>)은 별도 요소가 아니라서, 배경을 눌러도 이벤트의 <code>target</code>은 dialog
             자신입니다. dialog의 안쪽 여백을 눌러도 똑같이 dialog가 <code>target</code>이므로, 누른 좌표가 dialog 상자
@@ -115,7 +115,7 @@ const onClick = (e: MouseEvent<HTMLDialogElement>) => {
           </p>
         </SubSection>
 
-        <SubSection title="2. 열려 있는 동안 스크롤을 막는다">
+        <SubSection title="열려 있는 동안 스크롤을 막는다">
           <p>
             열 때 <code>html</code>의 스크롤을 막고, 닫힐 때 풉니다. Esc나 배경 클릭으로 닫혀도 <code>close</code> 이벤트가
             발생하므로 푸는 코드는 <code>onClose</code>에 둡니다.
@@ -140,7 +140,7 @@ const onClose = () => {
           </p>
         </SubSection>
 
-        <SubSection title="3. 닫히는 순간을 애니메이션이 끝날 때까지 미룬다">
+        <SubSection title="닫히는 순간을 애니메이션이 끝날 때까지 미룬다">
           <p>
             <code>display</code>와 <code>overlay</code>(최상위 레이어에 있는지)를 <code>allow-discrete</code>로 전환하면,
             값이 바로 바뀌지 않고 전환 시간이 끝날 때 바뀝니다. 그동안 불투명도가 줄어드는 모습이 보입니다. 여는 쪽은 열리기
@@ -178,7 +178,7 @@ const onClose = () => {
           </p>
         </SubSection>
 
-        <SubSection title="4. 모달 위에 띄울 알림은 popover로 dialog 안에 둔다">
+        <SubSection title="모달 위에 띄울 알림은 popover로 dialog 안에 둔다">
           <p>
             모달 위에 알림을 그리려면 알림도 최상위 레이어에 올려야 합니다. 알림을 <code>popover</code>로 만들어{" "}
             <code>showPopover()</code>로 띄우면 나중에 올라간 쪽을 브라우저가 위에 그리므로 모달 위에 보입니다. 이때 알림을 dialog
@@ -216,7 +216,7 @@ const search = () => {
           닫힙니다. 포커스 이동·가두기·복귀는 여전히 브라우저가 처리합니다.
         </p>
 
-        <SubSection title="5. 여는 버튼이 사라지면 포커스를 직접 옮긴다">
+        <SubSection title="여는 버튼이 사라지면 포커스를 직접 옮긴다">
           <p>
             지우기 전에 포커스를 보낼 곳을 정해 두고, <code>onClose</code>에서 옮깁니다. 보통 다음 항목, 없으면 이전 항목,
             그것도 없으면 목록 제목으로 보냅니다. 제목은 원래 포커스를 받지 않으므로 <code>tabIndex={"{-1}"}</code>을
@@ -255,7 +255,7 @@ const onClose = () => {
           <DeleteConfirmDemo variant="patched" />
         </SubSection>
 
-        <SubSection title="6. 뒤 화면을 막지 않는 창은 포커스를 직접 다룬다">
+        <SubSection title="뒤 화면을 막지 않는 창은 포커스를 직접 다룬다">
           <p>
             바텀 시트나 사이드 패널은 <code>showModal()</code> 없이 만들고, 모달이 대신 해 주던 일 가운데 필요한 것만 코드로
             구현합니다.

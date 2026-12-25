@@ -54,7 +54,7 @@ export default function FalsePositivePage() {
       </Section>
 
       <Section label="해결" title="의도를 룰 한 줄로 적고, 반복되는 오탐만 남긴다">
-        <SubSection title="1. 의도를 룰 파일에 한 줄로 적는다">
+        <SubSection title="의도를 룰 파일에 한 줄로 적는다">
           <p>
             리뷰어에게 맥락을 주면 됩니다. 리뷰어가 읽는 룰 파일에 설계 의도를 한 줄 더합니다. 다음 리뷰부터 리뷰어는 이 패턴을 지적하지
             않습니다.
@@ -76,7 +76,7 @@ export default function FalsePositivePage() {
           </p>
         </SubSection>
 
-        <SubSection title="2. 반복되는 오탐만 룰로 남긴다">
+        <SubSection title="반복되는 오탐만 룰로 남긴다">
           <p>
             오탐마다 룰을 더하면 룰 파일이 금방 커집니다. 그래서 같은 오탐이 반복될 때만 룰을 더하고, 한 번뿐인 오탐은 코멘트를 닫고
             넘어갑니다.
@@ -87,7 +87,7 @@ export default function FalsePositivePage() {
           </p>
         </SubSection>
 
-        <SubSection title="3. 룰은 작게 시작하고, PR이 쌓이면 과거 리뷰에서 뽑는다">
+        <SubSection title="룰은 작게 시작하고, PR이 쌓이면 과거 리뷰에서 뽑는다">
           <p>
             리뷰 룰을 처음부터 따로 만들지 않습니다. 서비스를 만들 때 쓰던 CLAUDE.md의 룰이 그대로 리뷰 룰이 됩니다. 한 번도 일어나지 않은
             경우를 미리 룰로 넣지도 않습니다. 시험해 본 적 없는 룰은 오히려 오탐을 만듭니다.
@@ -121,7 +121,7 @@ export default function FalsePositivePage() {
           </p>
         </SubSection>
 
-        <SubSection title="4. 룰셋도 주기적으로 정리한다">
+        <SubSection title="룰셋도 주기적으로 정리한다">
           <p>
             오탐을 고치며 더한 예외 룰은 시간이 지나면 쌓입니다. 주기적으로 <code>/build-rules</code>를 다시 돌려 비슷한 예외 룰을 하나의
             패턴으로 묶고, 더는 쓰이지 않는 룰을 지웁니다. 설계가 바뀌었는데 룰이 남아 있으면 그 룰이 새 오탐을 만듭니다.

@@ -55,7 +55,7 @@ function ArrayList() {
           atom의 값으로 다른 atom을 담을 수 있습니다. 책은 이 패턴을 Atoms-in-Atom이라고 부릅니다. 목록은 atom 배열만
           읽고, 항목은 props로 받은 자기 atom을 읽고 씁니다.
         </p>
-        <SubSection title="1. 항목이 자기 atom을 쓴다">
+        <SubSection title="항목이 자기 atom을 쓴다">
           <CodeBlock title="jotai/atoms-in-atom/_components/checklist-demos.tsx" highlightLines={[6]}>{`
 // Todo 타입은 { title, done }. PrimitiveAtom<Todo>는 읽고 쓸 수 있는 atom의 타입이다
 const NestedItem = memo(function NestedItem({ todoAtom, remove }) {
@@ -67,7 +67,7 @@ const NestedItem = memo(function NestedItem({ todoAtom, remove }) {
 });
 `}</CodeBlock>
         </SubSection>
-        <SubSection title="2. 목록은 atom 배열만 읽는다">
+        <SubSection title="목록은 atom 배열만 읽는다">
           <CodeBlock title="jotai/atoms-in-atom/_components/checklist-demos.tsx" highlightLines={[1, 15]}>{`
 const todoAtomsAtom = atom<PrimitiveAtom<Todo>[]>(INITIAL.map((todo) => atom(todo)));
 

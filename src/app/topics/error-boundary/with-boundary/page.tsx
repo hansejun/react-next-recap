@@ -31,7 +31,7 @@ export default function ErrorBoundaryWithPage() {
       </Section>
 
       <Section label="해결" title="위젯 단위로 감싸고, 에러를 잡은 뒤의 동작을 정한다">
-        <SubSection title="1. 위젯마다 바운더리를 둔다">
+        <SubSection title="위젯마다 바운더리를 둔다">
           <p>
             바운더리 하나로 대시보드 전체를 감싸면 폴백 UI는 보이지만 세 위젯을 모두 잃는 것은 같습니다. &quot;이 위젯에서 에러가 나도 나머지는 쓸 수 있는&quot; 단위마다 감쌉니다. 아래는 위젯 세 개를 각각 바운더리로 감싼 코드입니다.
           </p>
@@ -52,7 +52,7 @@ const guard = (widget) => (
 </div>
 `}</CodeBlock>
 
-        <SubSection title="2. 폴백 UI에서 실패를 알리고 다시 시도 버튼을 준다">
+        <SubSection title="폴백 UI에서 실패를 알리고 다시 시도 버튼을 준다">
           <p>
             폴백 컴포넌트는 <code>error</code>와 <code>resetErrorBoundary</code>를 받습니다. <code>resetErrorBoundary</code>를 호출하면 바운더리가
             에러 상태를 지우고 자식을 새로 마운트합니다. 추천 글 위젯은 마운트될 때 데이터를 요청하므로, 이 호출이 곧 재시도입니다. <code>error</code>는 타입이{" "}
@@ -72,7 +72,7 @@ function WidgetFallback({ error, resetErrorBoundary }: FallbackProps) {
 }
 `}</CodeBlock>
 
-        <SubSection title="3. onError로 에러 리포트를 보낸다">
+        <SubSection title="onError로 에러 리포트를 보낸다">
           <p>
             폴백 UI가 뜨면 사용자는 문의하지 않는 경우가 많습니다. 그래서 에러를 수집하지 않으면 장애를 더 늦게 알게 됩니다. <code>info.componentStack</code>에는 에러가 난 컴포넌트까지의
             경로가 들어 있습니다. 아래 <code>reportError</code>를 바운더리의 <code>onError</code>에 넘겼습니다.
@@ -96,7 +96,7 @@ export function reportError(error: unknown, info: { componentStack?: string | nu
           <li>체크박스를 끄고 &quot;다시 시도&quot;를 누르면 추천 글만 다시 요청해 복구됩니다.</li>
         </ul>
 
-        <SubSection title="4. resetKeys로 값이 바뀌면 자동으로 초기화한다">
+        <SubSection title="resetKeys로 값이 바뀌면 자동으로 초기화한다">
           <p>
             에러의 원인이 props나 상태라면, 사용자가 그 값을 바꿨을 때 버튼을 누르지 않아도 복구되어야 합니다. <code>resetKeys</code>에 그 값을 넣으면 값이 바뀔 때 바운더리가 자동으로
             초기화됩니다. 아래에서 3번(탈퇴한 사용자)을 골라 에러를 낸 뒤, 1번을 다시 골라 보세요.

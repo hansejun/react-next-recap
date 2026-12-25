@@ -86,7 +86,7 @@ test("결제 완료 주문 2건이 보인다", () => {
           서버 응답만 Mock으로 정합니다.
         </p>
 
-        <SubSection title="1. MSW로 네트워크 요청을 가로챈다">
+        <SubSection title="MSW로 네트워크 요청을 가로챈다">
           <p>
             <Term description="Mock Service Worker. 요청을 네트워크 수준에서 가로채 정해 둔 응답을 돌려주는 라이브러리. 브라우저에서는 Service Worker로, Node(Vitest·Jest)에서는 요청 모듈을 가로채 동작하므로 앱 코드를 바꾸지 않습니다.">
               MSW
@@ -126,7 +126,7 @@ afterAll(() => server.close());
           </p>
         </SubSection>
 
-        <SubSection title="2. 테스트마다 응답을 바꿔 가며 화면을 확인한다">
+        <SubSection title="테스트마다 응답을 바꿔 가며 화면을 확인한다">
           <p>아래 테스트는 기본 핸들러로 성공 응답을 확인하고, 서버 오류는 응답을 덮어써서 확인합니다.</p>
           <CodeBlock title="order-list.test.tsx (서버 응답만 Mock으로 바꾼 테스트)" lang="tsx">{`
 import { render, screen } from "@testing-library/react";
@@ -153,7 +153,7 @@ test("서버가 500을 주면 다시 시도 버튼이 보인다", async () => {
           </p>
         </SubSection>
 
-        <SubSection title="3. 테스트마다 QueryClient를 새로 만든다">
+        <SubSection title="테스트마다 QueryClient를 새로 만든다">
           <p>
             데모에서 &quot;QueryClient 함께 씀&quot;을 고르면 코드가 맞는데도 두 테스트가 실패합니다. 첫 테스트가
             받은 주문 2건이 캐시에 남고, 앱 설정의 <code>staleTime</code>(1분) 동안은 최신 데이터로 취급되어 다음 테스트가
@@ -182,7 +182,7 @@ export function renderWithClient(ui: React.ReactElement) {
           </p>
         </SubSection>
 
-        <SubSection title="4. 세부 케이스는 단위 테스트로 옮기고, 중복되는 테스트는 지운다">
+        <SubSection title="세부 케이스는 단위 테스트로 옮기고, 중복되는 테스트는 지운다">
           <p>
             통합 테스트는 범위가 넓은 만큼 느리고, 실패했을 때 원인을 좁히기 어렵습니다. 우아한형제들은 계산 로직(
             <code>getAvailablePoint</code> 등)과 세부 조합은 단위 테스트로 옮기고, &quot;중복되는 고수준 테스트는 과감히

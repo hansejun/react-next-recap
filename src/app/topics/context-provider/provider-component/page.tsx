@@ -41,7 +41,7 @@ function App() {
       </Section>
 
       <Section label="해결" title="state를 가진 컴포넌트가 children을 받게 한다">
-        <SubSection title="1. Provider 컴포넌트로 옮긴다">
+        <SubSection title="Provider 컴포넌트로 옮긴다">
           <CodeBlock title="context-provider/provider-component/_components/user-demos.tsx (개선 후)">{`
 function UserProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState("민지");
@@ -50,7 +50,7 @@ function UserProvider({ children }: { children: ReactNode }) {
 }
 `}</CodeBlock>
         </SubSection>
-        <SubSection title="2. App은 감싸기만 한다">
+        <SubSection title="App은 감싸기만 한다">
           <CodeBlock title="context-provider/provider-component/_components/user-demos.tsx (개선 후)">{`
 function App() {
   return (
@@ -75,7 +75,7 @@ function App() {
             에서 자세히 다룹니다.
           </p>
         </SubSection>
-        <SubSection title="3. 처음 값을 불러오는 코드도 Provider에 둔다">
+        <SubSection title="처음 값을 불러오는 코드도 Provider에 둔다">
           <p>
             책의 예제는 사용자 목록을 불러온 뒤 첫 사용자를 고르는 일을 드롭다운이 합니다. Provider로 옮기면 드롭다운이 없는
             화면에서도 사용자가 정해집니다. Next.js라면 서버에서 읽은 사용자를 Provider에 props로 넘깁니다.

@@ -41,7 +41,7 @@ function DefaultGuestCounter() {
       </Section>
 
       <Section label="해결" title="기본값을 null로 두고, 검사하는 훅을 팩토리로 만든다">
-        <SubSection title="1. Provider가 없으면 훅에서 오류를 던진다">
+        <SubSection title="Provider가 없으면 훅에서 오류를 던진다">
           <p>
             기본값을 <code>null</code>로 두면 <code>null</code>은 &quot;Provider가 없다&quot;는 뜻이 됩니다. 컴포넌트는{" "}
             <code>useContext</code>를 직접 부르지 않고, <code>null</code>을 검사하는 훅을 부릅니다. Context 객체는
@@ -49,7 +49,7 @@ function DefaultGuestCounter() {
           </p>
         </SubSection>
 
-        <SubSection title="2. 쓰는 쪽: 상태 훅 하나로 Provider와 읽는 훅을 얻는다">
+        <SubSection title="쓰는 쪽: 상태 훅 하나로 Provider와 읽는 훅을 얻는다">
           <p>
             상태마다 Context, Provider, 훅을 따로 쓰면 같은 코드가 반복됩니다. <code>createStateContext</code>는 상태를
             만드는 훅을 받아 Provider와 읽는 훅의 쌍을 돌려줍니다. 두 번째 인자는 오류 메시지에 넣을 이름입니다.
@@ -73,7 +73,7 @@ function FactoryGuestCounter() {
 `}</CodeBlock>
         </SubSection>
 
-        <SubSection title="3. 팩토리 구현">
+        <SubSection title="팩토리 구현">
           <p>
             <code>createStateContext</code>를 부를 때마다 Context가 새로 만들어집니다. 그래서 팩토리로 만든 Provider끼리는 값이 섞이지
             않습니다.
@@ -120,7 +120,7 @@ export function createStateContext<Value, State>(
           <FactoryDemo />
         </SubSection>
 
-        <SubSection title="4. useReducer처럼 다른 훅도 넣는다">
+        <SubSection title="useReducer처럼 다른 훅도 넣는다">
           <p>
             팩토리는 상태를 만드는 방법을 정하지 않습니다. 훅이면 무엇이든 넣을 수 있습니다. 아래는{" "}
             <code>useReducer</code>를 쓰는 훅을 넣은 예입니다.
@@ -138,14 +138,14 @@ const [GuestProvider, useGuests] = createStateContext(useGuestReducer, "Guest");
 `}</CodeBlock>
         </SubSection>
 
-        <SubSection title="5. Provider가 겹겹이 쌓이면 reduceRight로 합친다">
+        <SubSection title="Provider가 겹겹이 쌓이면 reduceRight로 합친다">
           <p>
             상태를 여러 Context로 나누면 Provider 중첩이 깊어집니다. Provider와 시작 값을 배열로 적고{" "}
             <code>reduceRight</code>로 감싸면 들여쓰기가 늘지 않습니다. 배열의 마지막 Provider부터 감싸므로, 첫 번째가
             가장 바깥이 됩니다.
           </p>
           <CodeBlock title="사용 예" highlightLines={[10]}>{`
-// useNumberState와 createStateContext는 2단계와 같다
+// useNumberState와 createStateContext는 위에서 만든 것과 같다
 const [AdultProvider, useAdults] = createStateContext(useNumberState, "Adult");
 const [ChildProvider, useChildren] = createStateContext(useNumberState, "Child");
 

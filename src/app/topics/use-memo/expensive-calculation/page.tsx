@@ -31,7 +31,7 @@ const routes = planRoutes(batch); // [!code highlight]
       </Section>
 
       <Section label="해결" title="배송지가 바뀔 때만 계산한다">
-        <SubSection title="1. 계산을 useMemo로 감싼다">
+        <SubSection title="계산을 useMemo로 감싼다">
           <CodeBlock title="use-memo/expensive-calculation/_components/route-demos.tsx (개선 후)">{`
 const routes = planRoutes(batch); // [!code --]
 const routes = useMemo(() => planRoutes(batch), [batch]); // [!code ++]
@@ -42,7 +42,7 @@ const routes = useMemo(() => planRoutes(batch), [batch]); // [!code ++]
             계산하고, 이때는 개선 전만큼 걸립니다.
           </p>
         </SubSection>
-        <SubSection title="2. 의존성에는 비교할 수 있는 값을 적는다">
+        <SubSection title="의존성에는 비교할 수 있는 값을 적는다">
           <p>
             렌더 중에 만든 배열을 의존성에 적으면 효과가 없습니다. 렌더마다 새 배열이 만들어져 항상 다르다고 비교됩니다. 배열을
             만드는 일까지 <code>useMemo</code> 안에 넣고, 숫자인 <code>batch</code>를 적습니다.

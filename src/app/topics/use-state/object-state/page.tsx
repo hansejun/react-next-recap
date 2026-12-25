@@ -31,7 +31,7 @@ setTrip({ memo }); // state 전체가 { memo }로 바뀐다
       </Section>
 
       <Section label="해결" title="이전 객체를 복사한 뒤 바꿀 필드를 덮어쓴다">
-        <SubSection title="1. 전개 구문으로 복사한다">
+        <SubSection title="전개 구문으로 복사한다">
           <CodeBlock title="use-state/object-state/_components/trip-demos.tsx (개선 후)">{`
 const [trip, setTrip] = useState<Trip>({ date: "8월 14일", guests: 2, memo: "" });
 
@@ -45,7 +45,7 @@ setTrip((prev) => ({ ...prev, memo })); // [!code ++]
           <SpreadDemo />
           <p>입력해도 날짜와 인원이 그대로 남습니다.</p>
         </SubSection>
-        <SubSection title="2. 따로 바뀌는 값은 state를 나눈다">
+        <SubSection title="따로 바뀌는 값은 state를 나눈다">
           <p>
             날짜, 인원, 요청 사항은 서로 상관없이 바뀝니다. 이럴 때는 <code>useState</code>를 세 번 부르면 복사할 필요가 없습니다.
             책도 서로 관련 없는 값은 나눠 부르는 쪽을 먼저 권합니다.
@@ -56,7 +56,7 @@ const [guests, setGuests] = useState(2);
 const [memo, setMemo] = useState("");
 `}</CodeBlock>
         </SubSection>
-        <SubSection title="3. 타입으로 빠진 필드를 찾는다">
+        <SubSection title="타입으로 빠진 필드를 찾는다">
           <p>
             <code>{"useState<Trip>"}</code>처럼 모든 필드가 필요한 타입을 주면 <code>{"setTrip({ memo })"}</code>에서 타입 오류가
             납니다. 개선 전 코드는 <code>Partial</code>로 타입을 넓혀서 이 오류를 놓쳤습니다.

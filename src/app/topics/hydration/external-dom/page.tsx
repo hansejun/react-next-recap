@@ -146,7 +146,7 @@ export default function ExternalDomPage() {
           </table>
         </div>
 
-        <SubSection title="1. 서드파티는 React 트리 밖에 붙이고, 하이드레이션 후에 실행한다">
+        <SubSection title="서드파티는 React 트리 밖에 붙이고, 하이드레이션 후에 실행한다">
           <p>
             위젯이 붙을 자리를 자식이 없는 빈 <code>{"<div>"}</code>로 렌더합니다. React는 이 div에 자식을 그리지 않으므로
             외부 코드가 넣은 요소와 충돌하지 않습니다. 스크립트는 <code>next/script</code>의{" "}
@@ -182,7 +182,7 @@ export default function ExternalDomPage() {
           />
         </SubSection>
 
-        <SubSection title="2. 번역되어도 문제가 없게 만든다">
+        <SubSection title="번역되어도 문제가 없게 만든다">
           <p>
             번역기는 <code>translate=&quot;no&quot;</code>가 붙은 영역을 번역하지 않습니다. 코드나 상품 ID처럼 번역되면 안 되는
             곳에 씁니다. 번역이 일어날 수 있는 곳에서는 갱신되는 텍스트를 <code>{"<span>"}</code>로 감쌉니다. 번역기는 span
@@ -219,7 +219,7 @@ export default function ExternalDomPage() {
           />
         </SubSection>
 
-        <SubSection title="3. 바뀔 수밖에 없는 속성은 경고를 끈다">
+        <SubSection title="바뀔 수밖에 없는 속성은 경고를 끈다">
           <p>
             Grammarly 같은 확장이 html·body에 다는 속성은 막을 방법이 없습니다. 이 속성 차이에 한해{" "}
             <code>suppressHydrationWarning</code>으로 경고를 끕니다. 이 속성은 해당 요소의 속성과 텍스트에만 적용되고
@@ -235,7 +235,7 @@ export default function RootLayout({ children }) {
 }
 `}</CodeBlock>
         </SubSection>
-        <SubSection title="4. CDN과 OS가 HTML을 바꾸지 않게 한다">
+        <SubSection title="CDN과 OS가 HTML을 바꾸지 않게 한다">
           <p>
             CDN의 HTML 자동 압축·이메일 난독화 기능은 끕니다. iOS Safari가 숫자 열을 전화번호 링크로 바꾸는 것은 Next의{" "}
             <code>metadata</code>로 막을 수 있습니다. 이 설정은 <code>{`<meta name="format-detection" content="telephone=no, ...">`}</code>를

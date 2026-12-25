@@ -47,7 +47,7 @@ export default function GuardrailsPage() {
       </Section>
 
       <Section label="해결" title="판정할 수 있는 기준은 코드로 검사하고, 결과를 AI에게 돌려준다">
-        <SubSection title="1. 기준을 둘로 나눈다">
+        <SubSection title="기준을 둘로 나눈다">
           <p>
             발표자는 코드 리뷰에서 자신이 무엇을 확인하는지 먼저 살폈습니다. 금지한 경로를 import했는지, 저장 요청이 한 번만
             나가는지는 코드로 맞고 틀림을 가릴 수 있습니다. 반면 공통 제목을 써야 하는 화면이었는지는 요구사항을 함께 봐야
@@ -55,7 +55,7 @@ export default function GuardrailsPage() {
           </p>
         </SubSection>
 
-        <SubSection title="2. 린트 메시지에 고치는 방법을 담는다">
+        <SubSection title="린트 메시지에 고치는 방법을 담는다">
           <p>
             14.1에서 매장 목록은 <code>useStoreList()</code>로 조회하기로 했습니다. 생성된 훅을 직접 써도 타입 검사는 통과합니다.
             하지만 import 경로로 구분할 수 있으므로 ESLint의 <code>no-restricted-imports</code> 규칙으로 막습니다. 규칙은 화면 파일에만
@@ -109,7 +109,7 @@ export default [
           </p>
         </SubSection>
 
-        <SubSection title="3. 한 번 정한 동작은 테스트로 남긴다">
+        <SubSection title="한 번 정한 동작은 테스트로 남긴다">
           <p>
             &quot;저장을 두 번 눌러도 요청은 한 번만&quot;을 테스트로 옮깁니다. 첫 요청의 응답을 미뤄 둔 채 저장을 한 번 더 부르고,
             요청 횟수를 셉니다. 화면이나 서버는 확인하지 않고 저장 함수의 동작만 봅니다.
@@ -141,7 +141,7 @@ test("응답이 오기 전에 다시 저장해도 요청은 한 번만 나간다
           <SaveTestDemo />
         </SubSection>
 
-        <SubSection title="4. 맥락이 필요한 기준은 같은 문서를 읽는 AI가 리뷰한다">
+        <SubSection title="맥락이 필요한 기준은 같은 문서를 읽는 AI가 리뷰한다">
           <p>
             화면 제목을 직접 구현한 것이 항상 잘못은 아닙니다. 공통 컴포넌트가 지원하지 않는 요구사항일 수 있습니다. 이런 기준을
             린트로 막으면 필요한 구현도 할 수 없습니다. 그래서 AI 리뷰에 맡기되, 코드를 쓰는 AI와 리뷰하는 AI가 같은{" "}
@@ -154,7 +154,7 @@ test("응답이 오기 전에 다시 저장해도 요청은 한 번만 나간다
           </p>
         </SubSection>
 
-        <SubSection title="5. 빠른 검사는 작업 중에, 필수 검사는 PR에서 실행한다">
+        <SubSection title="빠른 검사는 작업 중에, 필수 검사는 PR에서 실행한다">
           <p>
             모든 검사를 PR에서만 실행하면 AI가 결과를 늦게 받습니다. 그래서 바뀐 코드의 린트, 타입 검사, 관련 테스트는 작업 중에
             실행합니다. 그런데 &quot;로컬에서 검사하라&quot;고 안내해도 AI가 정말 실행했는지는 보장할 수 없습니다. 그래서 PR에서는

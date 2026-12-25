@@ -81,7 +81,7 @@ export function SingleContextPlayer() {
           담습니다. 방법은 두 가지입니다.
         </p>
 
-        <SubSection title="1. 조각마다 useState와 Provider를 만든다">
+        <SubSection title="조각마다 useState와 Provider를 만든다">
           <p>
             값끼리 관계가 없으면 상태부터 따로 만듭니다. 아래 코드에서 <code>VolumeProvider</code>의 상태가 바뀌면{" "}
             <code>VolumeContext</code>를 읽는 컴포넌트만 렌더됩니다.
@@ -106,7 +106,7 @@ function TrackProvider({ children }) {
           </p>
         </SubSection>
 
-        <SubSection title="2. useReducer 하나를 여러 Context로 내려 준다">
+        <SubSection title="useReducer 하나를 여러 Context로 내려 준다">
           <p>
             액션 하나가 여러 값을 함께 바꿔야 하면 상태는 <code>useReducer</code> 하나에 둡니다. 내려 줄 때만 나눕니다.
             카드는 필요한 Context만 읽습니다.

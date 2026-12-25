@@ -7,6 +7,8 @@ import { setGroupOpen, useGroupToggles } from "./sidebar-store";
 interface NavLink {
   href: string;
   title: string;
+  /** 목차 번호 (예: "01", "01.1") */
+  number: string;
 }
 
 interface NavTopic extends NavLink {
@@ -190,6 +192,18 @@ function GroupSection({
   );
 }
 
+/** 번호와 제목. 제목이 두 줄이 되어도 번호 아래로 들어가지 않게 나란히 둔다 */
+function NavTitle({ link }: { link: NavLink }) {
+  return (
+    <span className="flex gap-2">
+      <span className="shrink-0 font-mono text-xs leading-5 tabular-nums text-neutral-400 dark:text-neutral-500">
+        {link.number}
+      </span>{" "}
+      <span className="min-w-0">{link.title}</span>
+    </span>
+  );
+}
+
 function TopicItem({
   topic,
   pathname,
@@ -215,7 +229,7 @@ function TopicItem({
           aria-current={current ? "page" : undefined}
           className={linkClass(current)}
         >
-          {topic.title}
+          <NavTitle link={topic} />
         </Link>
         {topic.pages.length > 0 && (
           <ExpandButton label={`${topic.title} 하위 글`} open={open} controls={listId} onClick={onToggle} />
@@ -235,7 +249,7 @@ function TopicItem({
                 aria-current={pathname === page.href ? "page" : undefined}
                 className={linkClass(pathname === page.href)}
               >
-                {page.title}
+                <NavTitle link={page} />
               </Link>
             </li>
           ))}

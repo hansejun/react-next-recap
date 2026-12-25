@@ -8,6 +8,7 @@ import { flushSync } from "react-dom";
 import { AgentIcon } from "@/components/agent/agent-icon";
 import { closeAgent, isAgentWide, openAgent, useAgentOpen } from "@/components/agent/agent-store";
 import type { PageContext } from "@/components/agent/protocol";
+import { collectHeadings } from "@/lib/headings";
 import { SidebarNav, type NavGroup } from "./sidebar-nav";
 import { RESTORE_SCRIPT, collapseSidebarForWidePanel, restoreSidebarAfterWidePanel, setSidebarCollapsed, useSidebarCollapsed } from "./sidebar-store";
 
@@ -57,11 +58,14 @@ export function SidebarLayout({ groups, children }: { groups: NavGroup[]; childr
   };
 
   // innerText는 화면에 보이는 글자만 읽는다. 숨겨 둔 이전 페이지(Activity)는 들어가지 않는다
-  const readPage = (): PageContext => ({
-    path: pathname,
-    title: pageTitle,
-    text: contentRef.current?.innerText ?? "",
-  });
+  // CSS가 그린 제목 번호는 innerText에 없으므로, 독자가 "4.1"이라고 물어도 알 수 있게 따로 붙인다
+  const readPage = (): PageContext => {
+    const content = contentRef.current;
+    const headings = content ? collectHeadings(content) : [];
+    const outline = headings.map(({ number, title }) => `${number} ${title}`).join("\n");
+    const text = content?.innerText ?? "";
+    return { path: pathname, title: pageTitle, text: outline ? `[제목 번호]\n${outline}\n\n[본문]\n${text}` : text };
+  };
 
   // 뒤로 가기처럼 링크를 누르지 않은 이동에서도 서랍을 닫는다.
   // 화면이 숨겨질 때도 정리 함수가 실행되므로, 숨은 화면에 모달이 열린 채 남지 않는다

@@ -63,6 +63,7 @@ const flow =
 // 고정 헤더(1280px 미만에서 56px) 뒤로 제목이 숨지 않게 하는 여백
 const scrollMargin = "scroll-mt-20 xl:scroll-mt-6";
 
+// 제목 앞의 번호(1. / 1.1)는 globals.css의 CSS counter가 붙인다. title에 번호를 직접 쓰지 않는다
 export function Section({
   label,
   title,
@@ -80,7 +81,7 @@ export function Section({
         id={id}
         data-toc="2"
         data-toc-title={title}
-        className={`mt-12 mb-6 flex items-center gap-3 text-2xl leading-8 font-medium tracking-[-0.02em] ${scrollMargin}`}
+        className={`mt-12 mb-6 flex items-center gap-2 text-2xl leading-8 font-medium tracking-[-0.02em] ${scrollMargin}`}
       >
         {label && (
           <span className="shrink-0 rounded bg-foreground px-2 py-0.5 text-xs leading-4 font-medium text-background">
@@ -103,9 +104,9 @@ export function SubSection({ title, children }: { title: string; children: React
         id={id}
         data-toc="3"
         data-toc-title={title}
-        className={`mt-8 mb-3 text-xl leading-7 font-medium tracking-[-0.01em] text-foreground ${scrollMargin}`}
+        className={`mt-8 mb-3 flex gap-2 text-xl leading-7 font-medium tracking-[-0.01em] text-foreground ${scrollMargin}`}
       >
-        {title}
+        <span>{title}</span>
       </h3>
       <div className={flow}>{children}</div>
     </div>

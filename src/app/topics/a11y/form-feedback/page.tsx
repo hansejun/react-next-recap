@@ -85,7 +85,7 @@ export default function FormFeedbackPage() {
       </Section>
 
       <Section label="해결" title="label과 ARIA 속성, 포커스 이동, 라이브 영역으로 알린다">
-        <SubSection title="1. 입력 필드마다 보이는 label을 둔다">
+        <SubSection title="입력 필드마다 보이는 label을 둔다">
           <p>
             <code>{"<label htmlFor>"}</code>는 입력 필드의 이름이 되고, label을 누르면 필드로 포커스가 갑니다. 글자를
             입력해도 사라지지 않으므로 눈으로 보는 사용자에게도 낫습니다. 시안에 label이 없다면 디자이너와 먼저
@@ -93,7 +93,7 @@ export default function FormFeedbackPage() {
           </p>
         </SubSection>
 
-        <SubSection title="2. 오류 상태는 aria-invalid, 오류 메시지는 aria-describedby">
+        <SubSection title="오류 상태는 aria-invalid, 오류 메시지는 aria-describedby">
           <p>
             <code>aria-invalid=&quot;true&quot;</code>는 &quot;값이 잘못됐다&quot;는 상태를 접근성 트리에 남깁니다. 오류
             메시지에 <code>id</code>를 주고 입력 필드의 <code>aria-describedby</code>로 가리키면, 필드에 포커스가 갈 때 이름
@@ -128,7 +128,7 @@ export default function FormFeedbackPage() {
           </p>
         </SubSection>
 
-        <SubSection title="3. 제출에 실패하면 첫 번째 오류 필드로 포커스를 옮긴다">
+        <SubSection title="제출에 실패하면 첫 번째 오류 필드로 포커스를 옮긴다">
           <p>
             포커스를 옮기면 스크린 리더는 옮겨 간 입력 필드를 바로 읽습니다. 사용자는 무엇이 틀렸는지 듣고 그 자리에서
             고칩니다. 이때 순서가 중요합니다. 오류 상태가 DOM에 들어가기 전에 포커스를 옮기면, &quot;잘못된 값&quot;과 오류

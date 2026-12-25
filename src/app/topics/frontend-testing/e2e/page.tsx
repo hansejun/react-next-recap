@@ -89,7 +89,7 @@ test("주문하면 완료 화면이 보인다", async ({ page }) => {
       </Section>
 
       <Section label="해결" title="대기 조건을 단언으로 지정하고, E2E 대상과 서버 준비를 정한다">
-        <SubSection title="1. 고정 시간 대신 조건을 기다린다">
+        <SubSection title="고정 시간 대신 조건을 기다린다">
           <p>
             Playwright의{" "}
             <Term description="조건이 맞을 때까지 자동으로 다시 확인하는 단언. Playwright의 expect(locator).toBeVisible(), toHaveText(), toHaveCount() 등이 기본 5초 동안 재시도합니다.">
@@ -127,7 +127,7 @@ test("주문하면 완료 화면이 보인다", async ({ page }) => {
           </p>
         </SubSection>
 
-        <SubSection title="2. 재시도에서 통과한 테스트를 flaky로 분류해 기록한다">
+        <SubSection title="재시도에서 통과한 테스트를 flaky로 분류해 기록한다">
           <p>
             재시도를 켜면 flaky 테스트가 통과한 것처럼 보입니다. Playwright는 재시도에서 통과한 테스트를 &quot;flaky&quot;로 따로
             분류해 리포트에 남깁니다(
@@ -151,7 +151,7 @@ export default defineConfig({
 `}</CodeBlock>
         </SubSection>
 
-        <SubSection title="3. 핵심 사용자 흐름만 E2E로 남긴다">
+        <SubSection title="핵심 사용자 흐름만 E2E로 남긴다">
           <p>
             국내 사례는 모두 E2E로 모든 시나리오를 검증하지 않습니다. 노머스는 장바구니의 빈 상태와 채워진 상태를 따로 테스트하지
             않고 &quot;담기 → 장바구니 → 전체 삭제 → 빈 상태 확인&quot;을 하나의 흐름으로 묶었습니다. 이 흐름은 시작 상태와 상관없이
@@ -170,7 +170,7 @@ export default defineConfig({
           </p>
         </SubSection>
 
-        <SubSection title="4. 서버 쪽 준비: 테스트 데이터, 로그인, 외부 인증">
+        <SubSection title="서버 쪽 준비: 테스트 데이터, 로그인, 외부 인증">
           <p>
             프론트엔드 팀이 주도하는 E2E에서 &quot;서버도 고쳐야 하는데 어떻게 했나요?&quot;라는 질문에 국내 사례는 대체로 서버를
             크게 고치지 않았다고 답합니다. 아래 표는 문제별 해결 방법을 정리했습니다.
@@ -241,7 +241,7 @@ export default defineConfig({
           </p>
         </SubSection>
 
-        <SubSection title="5. PR에서는 외부 응답을 고정하고, 배포 뒤에는 실서버로 확인한다">
+        <SubSection title="PR에서는 외부 응답을 고정하고, 배포 뒤에는 실서버로 확인한다">
           <p>
             Playwright 공식 권장은 &quot;Only test what you control&quot;입니다. 통제할 수 없는 서드파티 응답만{" "}
             <code>page.route()</code>로 고정합니다. 노머스는 모킹을 &quot;최후의 수단&quot;으로 보며, 모킹한 응답이 실제 백엔드와

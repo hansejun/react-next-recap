@@ -64,7 +64,7 @@ export default function ParallelReviewPage() {
       </Section>
 
       <Section label="해결" title="관점마다 서브에이전트를 두고, 합친 뒤 지적마다 다시 검증한다">
-        <SubSection title="1. 관점 3개로 시작한다">
+        <SubSection title="관점 3개로 시작한다">
           <p>
             강의는 리뷰 관점을 10개로 나눴습니다. 관점 하나가 서브에이전트 하나입니다. 처음에는 이 중 3개만 켭니다. 결제와 인증이 있는
             서비스라 security를 먼저 고르고, 버그를 보는 correctness와 팀 룰을 보는 conventions를 더했습니다.
@@ -95,7 +95,7 @@ export default function ParallelReviewPage() {
           </p>
         </SubSection>
 
-        <SubSection title="2. 세 서브에이전트를 동시에 실행한다">
+        <SubSection title="세 서브에이전트를 동시에 실행한다">
           <p>
             강의에서는 Claude Code의{" "}
             <Term description="JavaScript 스크립트 하나로 여러 서브에이전트를 병렬·순차로 실행하는 Claude Code 기능. 흐름은 코드가 정하고, 각 단계의 판단만 에이전트가 맡습니다.">
@@ -119,10 +119,10 @@ const reviews = await parallel( // [!code highlight]
   ),
 );
 
-// 3단계의 취합: 중복 제거와 등급 재조정
+// 취합: 중복 제거와 등급 재조정
 const merged = mergeFindings(reviews.flatMap((review) => review.findings));
 
-// 4단계의 검증: 지적마다 다른 서브에이전트가 반박해 본다
+// 검증: 지적마다 다른 서브에이전트가 반박해 본다
 const verdicts = await parallel(
   merged.map((finding) => () =>
     agent(\`이 지적이 틀렸다는 근거를 찾아라.\\n\${JSON.stringify(finding)}\`, { schema: VERDICT }),
@@ -140,7 +140,7 @@ return merged.filter((_, index) => verdicts[index].real);
           </p>
         </SubSection>
 
-        <SubSection title="3. 같은 줄은 합치고 등급은 기준표로 다시 매긴다">
+        <SubSection title="같은 줄은 합치고 등급은 기준표로 다시 매긴다">
           <p>
             세 서브에이전트의 지적을 모으면 PR 요약을 만들기 전에 두 가지를 정리합니다. 아래는 데모가 쓰는 취합 함수입니다.
           </p>
@@ -180,7 +180,7 @@ export function mergeFindings(raw: RawFinding[], steps: MergeSteps): MergedRow[]
           </p>
         </SubSection>
 
-        <SubSection title="4. 지적마다 다른 에이전트가 반박해 본다">
+        <SubSection title="지적마다 다른 에이전트가 반박해 본다">
           <p>
             마지막으로 남은 지적마다 서브에이전트를 하나씩 띄워 &quot;이 지적이 정말 문제인가&quot;를 반대 입장에서 확인합니다. 데모의 E는
             <code>trialEndsAt</code>이 <code>null</code>일 때를 걱정했습니다. 검증 에이전트가 주변 코드를 읽어 보니 타입이{" "}
@@ -206,7 +206,7 @@ export function mergeFindings(raw: RawFinding[], steps: MergeSteps): MergedRow[]
           </p>
         </SubSection>
 
-        <SubSection title="5. 보안 관점은 공식 플러그인의 기준을 빌린다">
+        <SubSection title="보안 관점은 공식 플러그인의 기준을 빌린다">
           <p>
             보안은 범위가 넓어 룰을 처음부터 다 쓰기 어렵습니다. 강의는 Claude Code의 공식 Security guidance 플러그인을 소개했습니다.
             보안 검토에 쓸 기준이 이미 묶여 있어, security 서브에이전트가 그 기준을 읽게 연결하면 됩니다. 강의에서 직접 연결하지는
@@ -215,7 +215,7 @@ export function mergeFindings(raw: RawFinding[], steps: MergeSteps): MergedRow[]
           <p>
             강의 자료에 따르면 이 플러그인은 Claude Code 세션 안에서 세 단계로 검사합니다. 먼저 모델 없이 정규식으로 위험한 패턴을
             찾습니다. 그다음 턴이 끝날 때마다 모델이 그 턴의 변경을 백그라운드에서 검토합니다. 마지막으로 에이전트가 주변 코드를 읽고
-            진짜 취약점인지 판단해 오탐을 거릅니다. 리뷰어의 4단계와 같은 구조입니다.
+            진짜 취약점인지 판단해 오탐을 거릅니다. 지적마다 다른 에이전트가 반박해 보는 검증 단계와 같은 구조입니다.
           </p>
           <p>PR 단위 보안 검토만으로는 부족합니다. 강의는 빈도와 깊이가 다른 두 가지를 함께 둡니다.</p>
           <div className="overflow-x-auto">

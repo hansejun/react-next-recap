@@ -128,7 +128,7 @@ export default function CompoundComponentsPage() {
       </Section>
 
       <Section label="문제" title="props가 계속 늘어나고, cloneElement 방식은 쉽게 깨진다">
-        <SubSection title="1. 모놀리식 API">
+        <SubSection title="모놀리식 API">
           <p>
             탭 목록을 데이터로 받아 컴포넌트 하나가 모든 것을 그리면 처음에는 간단합니다. 하지만 요구사항이 생길 때마다 prop이 늘어납니다.
           </p>
@@ -149,7 +149,7 @@ export default function CompoundComponentsPage() {
           children을 뺀 설정 props만 7개입니다. 새 요구사항마다 prop과 분기가 늘고, 일부 기능만 쓰는 사람도 이 API 전체를 알아야
           합니다.
         </p>
-        <SubSection title="2. cloneElement 기반 구현">
+        <SubSection title="cloneElement 기반 구현">
           <p>
             prop이 늘어나는 것을 피하려고 자식을 직접 쓰게 하고, 부모가 <code>Children.map</code>으로 자식에 props를 넣어 주는 구현입니다.
           </p>

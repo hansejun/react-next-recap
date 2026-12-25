@@ -42,7 +42,7 @@ const page = (n: number) =>
       </Section>
 
       <Section label="해결" title="제너레이터로 이어서 계산하고, 꺼낸 값을 캐시에 쌓는다">
-        <SubSection title="1. 수열을 제너레이터로 만든다">
+        <SubSection title="수열을 제너레이터로 만든다">
           <p>
             끝없는 반복문 안에서 소수를 찾을 때마다 yield합니다. 다음 값을 요청받으면 멈췄던 <code>n</code>부터 이어서 셉니다. 지금까지 어디까지 셌는지는 제너레이터의 지역 변수가
             기억합니다.
@@ -56,7 +56,7 @@ export function* primeSequence() {
   }
 }
 `}</CodeBlock>
-        <SubSection title="2. 꺼낸 값을 배열에 쌓는다">
+        <SubSection title="꺼낸 값을 배열에 쌓는다">
           <p>
             이미 꺼낸 범위는 배열에서 바로 돌려주고, 모자란 만큼만 제너레이터에서
             값을 더 꺼냅니다. 키별로 저장하는 대신 앞에서부터 어디까지 구했는지를 저장하는{" "}

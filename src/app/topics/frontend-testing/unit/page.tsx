@@ -123,7 +123,7 @@ test(".fee 요소에 무료가 보인다", () => {
           ). 아래에서는 이 기준을 지키는 방법을 네 단계로 정리하고, 디자인 시스템 라이브러리가 단위 테스트에서 접근성까지 확인하는 사례를 덧붙입니다.
         </p>
 
-        <SubSection title="1. 입력과 출력이 분명한 코드를 단위 테스트 대상으로 정한다">
+        <SubSection title="입력과 출력이 분명한 코드를 단위 테스트 대상으로 정한다">
           <p>
             국내 사례가 꼽는 단위 테스트 대상은 일관됩니다. 카카오스타일은 우편번호·전화번호 검증, 배송지 지역 판별처럼
             &quot;입력과 출력이 명확한 순수 함수&quot;를 대상으로 삼습니다. 그리고 복잡한 로직은 컴포넌트에서 함수로 분리하라고
@@ -161,7 +161,7 @@ test.each([
 `}</CodeBlock>
         </SubSection>
 
-        <SubSection title="2. 컴포넌트는 화면에 보이는 글자와 역할로 확인한다">
+        <SubSection title="컴포넌트는 화면에 보이는 글자와 역할로 확인한다">
           <p>
             컴포넌트 테스트에서는 함수 호출 여부나 클래스 이름 대신 화면의 글자와 역할을 확인합니다. Testing Library의 원칙인
             &quot;테스트가 소프트웨어가 쓰이는 방식과 닮을수록 더 믿을 수 있다&quot;를 따르는 방식입니다. 아래 테스트는 배송비
@@ -202,7 +202,7 @@ test("49,000원어치를 담으면 배송비 3,000원이 붙는다", () => {
           </p>
         </SubSection>
 
-        <SubSection title="3. 직접 작성하지 않은 외부 대상만 Mock으로 바꾼다">
+        <SubSection title="직접 작성하지 않은 외부 대상만 Mock으로 바꾼다">
           <p>
             토스페이먼츠는 <code>useUserResource</code> 훅의 <strong>파일 경로를 모킹</strong>하는 테스트를 반례로 듭니다.
             이 테스트는 파일을 옮기기만 해도 깨집니다. 직접 작성한 모듈(배송비 계산, 훅, Provider)은 실제로 실행하고,
@@ -228,7 +228,7 @@ test("49,000원어치를 담으면 배송비 3,000원이 붙는다", () => {
           </p>
         </SubSection>
 
-        <SubSection title="4. 단위 테스트로 확인할 수 없는 것">
+        <SubSection title="단위 테스트로 확인할 수 없는 것">
           <div className="overflow-x-auto">
             <table className="w-full min-w-[34rem] text-left text-sm">
               <thead className={thead}>
@@ -264,7 +264,7 @@ test("49,000원어치를 담으면 배송비 3,000원이 붙는다", () => {
           </p>
         </SubSection>
 
-        <SubSection title="5. 사례: Mantine은 단위 테스트에서 접근성까지 확인한다">
+        <SubSection title="사례: Mantine은 단위 테스트에서 접근성까지 확인한다">
           <p>
             디자인 시스템 라이브러리는 컴포넌트 하나가 수많은 화면에 쓰이므로, 접근성 결함도 그만큼 많은 화면에 퍼집니다. React
             컴포넌트 라이브러리 Mantine은 Jest, jsdom, Testing Library로 컴포넌트 단위 테스트를 씁니다. 같은 테스트 파일 안에서

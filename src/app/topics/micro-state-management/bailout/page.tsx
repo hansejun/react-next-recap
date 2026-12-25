@@ -35,7 +35,7 @@ export default function BailoutPage() {
       </Section>
 
       <Section label="해결" title="새 객체를 넘기고, 이전 값이 필요하면 업데이트 함수를 쓴다">
-        <SubSection title="1. 같은 객체를 넘기면 bailout된다">
+        <SubSection title="같은 객체를 넘기면 bailout된다">
           <p>
             bailout은 state가 그대로일 때 React가 렌더를 건너뛰는 최적화입니다. React는 다음 state를 <code>Object.is</code>로 비교합니다.
             객체는 안의 필드가 아니라 참조를 비교합니다. 직접 바꾼 <code>order</code>는 같은 객체이므로 React에게는 바뀐 것이
@@ -55,7 +55,7 @@ setOrder({ ...order, quantity: order.quantity + 1 }); // [!code ++]
           </p>
         </SubSection>
 
-        <SubSection title="2. 업데이트 함수는 직전 결과를 받는다">
+        <SubSection title="업데이트 함수는 직전 결과를 받는다">
           <p>
             <code>quantity</code>는 클릭 핸들러를 만든 렌더의 값입니다. 핸들러 안에서 setter를 불러도 이 변수는 바뀌지 않습니다.
             그래서 세 호출이 모두 <code>1 + 1</code>을 넘깁니다. 업데이트 함수를 넘기면 React가 함수를 순서대로 실행하고, 앞
@@ -81,7 +81,7 @@ setQuantity((q) => q + 1); // [!code ++]
           </p>
         </SubSection>
 
-        <SubSection title="3. 같은 값이어도 컴포넌트 함수가 한 번 더 실행될 수 있다">
+        <SubSection title="같은 값이어도 컴포넌트 함수가 한 번 더 실행될 수 있다">
           <p>
             책은 <code>{"setCount((c) => c)"}</code>가 렌더를 전혀 일으키지 않는다고 설명합니다. 설치된 React 19.3에서는 다릅니다.
             state를 바꿔 렌더한 직후에 같은 값을 넘기면 컴포넌트 함수가 한 번 더 실행됐습니다. 자식 컴포넌트는 렌더되지

@@ -28,7 +28,7 @@ export default function PendingButtonPage() {
       </Section>
 
       <Section label="해결" title="useTransition을 버튼 안에 넣는다">
-        <SubSection title="1. 쓰는 쪽은 할 일만 넘긴다">
+        <SubSection title="쓰는 쪽은 할 일만 넘긴다">
           <CodeBlock title="transition-and-reveal/pending-button/_components/user-demos.tsx (개선 후)">{`
 <PendingButton action={() => setPromise(fetchUser(id))}>{id}</PendingButton>
 `}</CodeBlock>
@@ -37,7 +37,7 @@ export default function PendingButtonPage() {
             이 이름으로 부릅니다. 쓰는 사람은 이름을 보고 이 안의 상태 변경이 늦게 반영될 수 있다는 것을 압니다.
           </p>
         </SubSection>
-        <SubSection title="2. 버튼이 자신의 isPending을 보여 준다">
+        <SubSection title="버튼이 자신의 isPending을 보여 준다">
           <CodeBlock title="transition-and-reveal/pending-button/_components/pending-button.tsx">{`
 function PendingButton({ action, children }: {
   action: () => void | Promise<void>;
@@ -60,7 +60,7 @@ function PendingButton({ action, children }: {
           <PendingDemo />
           <p>누르자마자 그 버튼에 회전 표시가 나옵니다. 정보가 바뀌면 표시도 사라집니다.</p>
         </SubSection>
-        <SubSection title="3. 저장 버튼에도 쓴다">
+        <SubSection title="저장 버튼에도 쓴다">
           <p>
             책의 버튼은 상태만 바꿀 수 있었습니다. React 19의 <code>startTransition</code>은 <code>async</code> 함수도 받아서 저장
             요청이 끝날 때까지 <code>isPending</code>이 유지됩니다.

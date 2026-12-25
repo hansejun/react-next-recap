@@ -26,7 +26,7 @@ export default function DomFocusPage() {
       </Section>
 
       <Section label="해결" title="남아 있는 버튼을 ref로 받아 포커스를 옮긴다">
-        <SubSection title="1. 버튼에 ref를 단다">
+        <SubSection title="버튼에 ref를 단다">
           <CodeBlock title="use-ref/dom-focus/_components/focus-demos.tsx" highlightLines={[6]}>{`
 const [open, setOpen] = useState(false); // 목록이 열렸는지
 const [date, setDate] = useState<string | null>(null); // 고른 날짜
@@ -41,7 +41,7 @@ const triggerRef = useRef<HTMLButtonElement>(null);
 </button>
 `}</CodeBlock>
         </SubSection>
-        <SubSection title="2. 고르는 핸들러에서 옮긴다">
+        <SubSection title="고르는 핸들러에서 옮긴다">
           <CodeBlock title="use-ref/dom-focus/_components/focus-demos.tsx">{`
 function select(next: string) {
   setDate(next);
@@ -56,7 +56,7 @@ function select(next: string) {
           <ReturnFocusDemo />
           <p>날짜를 고르면 포커스가 버튼으로 돌아옵니다. Tab을 누르면 그다음 요소로 이어집니다.</p>
         </SubSection>
-        <SubSection title="3. 입력값도 ref로 읽을 수 있다">
+        <SubSection title="입력값도 ref로 읽을 수 있다">
           <p>
             비제어 입력은 값을 React가 아니라 DOM이 가지고 있습니다. 처음 값은 <code>defaultValue</code>로 주고, 필요할 때{" "}
             <code>inputRef.current.value</code>로 읽습니다.

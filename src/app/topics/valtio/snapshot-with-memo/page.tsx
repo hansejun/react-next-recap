@@ -60,7 +60,7 @@ function ObjectList() {
       </Section>
 
       <Section label="해결" title="원시 값을 넘기거나 항목이 직접 구독한다">
-        <SubSection title="1. 원시 값을 props로 넘긴다">
+        <SubSection title="원시 값을 props로 넘긴다">
           <p>
             목록이 속성을 직접 읽어 값으로 넘깁니다. 화면에 펼치지 않은 <code>quantity</code>도 목록이 읽으므로 기록에
             들어갑니다.
@@ -87,7 +87,7 @@ function ValueList() {
           </p>
         </SubSection>
 
-        <SubSection title="2. id만 넘기고 항목이 useSnapshot을 부른다">
+        <SubSection title="id만 넘기고 항목이 useSnapshot을 부른다">
           <p>
             목록은 id만 읽고, 항목은 <code>id</code>로 찾은 proxy를 구독합니다. 배열 안의 객체도 각각 proxy라서 따로
             구독할 수 있습니다.

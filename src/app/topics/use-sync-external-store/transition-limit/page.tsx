@@ -151,7 +151,7 @@ function forceStoreRerender(fiber) {
           유지하되 읽은 값을 늦춰서 씁니다.
         </p>
 
-        <SubSection title="1. 상태를 React state로 옮긴다">
+        <SubSection title="상태를 React state로 옮긴다">
           <p>
             검색어, 탭, 필터처럼 화면의 우선순위를 다뤄야 하는 UI 상태는 <code>useState</code>(또는 URL과{" "}
             <code>useTransition</code>)에 둡니다. 아래 코드는 같은 데모에서 스토어를 state로 바꾼 코드입니다.
@@ -183,7 +183,7 @@ function StateTransitionSearch() {
           </p>
         </SubSection>
 
-        <SubSection title="2. 스토어를 유지하고 읽은 값을 useDeferredValue로 늦춘다">
+        <SubSection title="스토어를 유지하고 읽은 값을 useDeferredValue로 늦춘다">
           <p>
             스토어를 꼭 써야 한다면(서드파티 라이브러리가 상태를 관리하는 경우 등) 스토어 값을 무거운 트리에 바로 내리지 않습니다.{" "}
             <code>useDeferredValue</code>가 돌려주는 지연된 값은 첫 렌더에서는 이전 값을 유지합니다. 새 값으로 다시 렌더하는 일은

@@ -48,7 +48,7 @@ export default function DiscoverablePage() {
       </Section>
 
       <Section label="해결" title="정책은 코드에 담고, 무엇을 쓸지는 문서에 적는다">
-        <SubSection title="1. 코드를 읽어도 알 수 없는 것만 문서에 쓴다">
+        <SubSection title="코드를 읽어도 알 수 없는 것만 문서에 쓴다">
           <p>
             발표자는 레이어마다 <code>README.md</code>를 두면서 내용을 골랐습니다. 왼쪽은 코드에 이미 있어서 문서에 옮기면 코드가
             바뀔 때마다 함께 고쳐야 합니다. 문서에는 오른쪽을 씁니다.
@@ -78,7 +78,7 @@ export default function DiscoverablePage() {
           </p>
         </SubSection>
 
-        <SubSection title="2. AGENTS.md에는 문서의 위치를 적는다">
+        <SubSection title="AGENTS.md에는 문서의 위치를 적는다">
           <p>
             <code>AGENTS.md</code>는 AI 도구가 작업을 시작할 때 읽는 지침 파일입니다. 여기에 모든 기준을 넣지 않고 공통 규칙과 참고할
             문서의 위치를 적습니다. 공통 버튼의 스타일을 고치는 작업에 매장 기능의 문서까지 필요하지는 않기 때문입니다. 아래는 이
@@ -113,7 +113,7 @@ export default function DiscoverablePage() {
           </p>
         </SubSection>
 
-        <SubSection title="3. 규칙이 정해진 코드는 생성기로 만든다">
+        <SubSection title="규칙이 정해진 코드는 생성기로 만든다">
           <p>
             같은 API 명세를 주어도 AI는 실행할 때마다 <code>StoreResponse</code>, <code>Store</code>, <code>StoreDto</code>처럼 다른
             이름을 붙일 수 있습니다. 틀린 코드는 아니지만 프로젝트에 규칙이 여러 개 생깁니다. 명세가 있고 변환 규칙도 정할 수
@@ -126,7 +126,7 @@ export default function DiscoverablePage() {
           </p>
         </SubSection>
 
-        <SubSection title="4. 요청 정책은 생성된 훅을 감싸서 담는다">
+        <SubSection title="요청 정책은 생성된 훅을 감싸서 담는다">
           <p>
             재시도 조건과 기다릴 시간은 API 명세에 없습니다. 그래서 생성된 훅을 서비스용 훅으로 감싸고 정책을 넣습니다. 화면에서는
             아래 한 줄만 씁니다.
@@ -160,7 +160,7 @@ export function useStoreList() {
           <p>화면이 늘어도 재시도 조건을 다시 구현하지 않습니다. 정책을 바꿀 때도 이 파일만 고칩니다.</p>
         </SubSection>
 
-        <SubSection title="5. 어느 훅을 쓸지 문서로 알려 준다">
+        <SubSection title="어느 훅을 쓸지 문서로 알려 준다">
           <p>
             감싼 훅을 만들면 매장 목록을 조회하는 훅이 둘이 됩니다. AI가 고를 기준이 필요하므로 기능 폴더의 문서에 적습니다. 아래는
             발표에 나온 문서입니다.

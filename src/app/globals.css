@@ -217,6 +217,35 @@ body {
   }
 }
 
+/* 글 제목 번호(components/post.tsx의 Section, SubSection). 렌더 순서와 상관없이 문서에 놓인 순서로 센다.
+   목차와 AI 대화는 lib/headings.ts에서 같은 규칙으로 센다 */
+article {
+  counter-reset: post-section;
+}
+
+h2[data-toc] {
+  counter-increment: post-section;
+  counter-reset: post-sub;
+}
+
+h3[data-toc] {
+  counter-increment: post-sub;
+}
+
+:is(h2, h3)[data-toc]::before {
+  flex-shrink: 0;
+  color: rgb(163 163 163);
+  font-variant-numeric: tabular-nums;
+}
+
+h2[data-toc]::before {
+  content: counter(post-section) ".";
+}
+
+h3[data-toc]::before {
+  content: counter(post-section) "." counter(post-sub);
+}
+
 /* AI 대화의 A2UI 화면 (components/agent/a2ui-surface.tsx, a2ui-components.tsx).
    컴포넌트는 Tailwind 클래스로 직접 그리고, 여기에는 글 굵기와 나타나는 모션만 둔다. */
 /* 색을 입힌 코드 상자(components/agent/highlighted-code.tsx) 안의 pre는 위의 일반 pre 모양을 쓰지 않는다 */

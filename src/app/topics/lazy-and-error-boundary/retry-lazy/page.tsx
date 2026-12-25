@@ -37,14 +37,14 @@ function ReportSection() {
       </Section>
 
       <Section label="해결" title="다시 시도할 때 lazy 컴포넌트를 새로 만든다">
-        <SubSection title="1. lazy는 결과를 한 번만 저장한다">
+        <SubSection title="lazy는 결과를 한 번만 저장한다">
           <p>
             <code>lazy</code>는 처음 렌더할 때 <code>load</code>를 부르고 그 결과를 저장합니다. 성공했다면 다음부터 기다리지 않아서
             좋습니다. 실패도 똑같이 저장합니다. 에러 바운더리를 초기화하면 <code>Report</code>가 다시 렌더되지만, 저장해 둔 오류를
             다시 던질 뿐입니다.
           </p>
         </SubSection>
-        <SubSection title="2. 컴포넌트를 state에 두고 교체한다">
+        <SubSection title="컴포넌트를 state에 두고 교체한다">
           <p>
             저장된 결과를 지우는 API는 없습니다. <code>lazy(load)</code>를 다시 불러 결과가 비어 있는 컴포넌트로 바꿉니다.
           </p>

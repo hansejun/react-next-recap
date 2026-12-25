@@ -92,7 +92,7 @@ export default function SemanticPage() {
           Space를 누르면 <code>click</code> 이벤트를 보냅니다. 그러니 키보드 처리를 직접 붙이기 전에 요소부터 바꿉니다.
         </p>
 
-        <SubSection title="1. 누르는 것은 button, 이동하는 것은 a">
+        <SubSection title="누르는 것은 button, 이동하는 것은 a">
           <p>
             동작을 실행하면 <code>button</code>, 다른 주소로 이동하면 <code>a href</code>를 씁니다. 모양은 CSS로 얼마든지
             바꿀 수 있으므로 모양을 보고 요소를 고르지 않습니다. <code>div</code>에 <code>role=&quot;button&quot;</code>과{" "}
@@ -101,7 +101,7 @@ export default function SemanticPage() {
           </p>
         </SubSection>
 
-        <SubSection title="2. 아이콘만 있는 버튼에는 이름을 준다">
+        <SubSection title="아이콘만 있는 버튼에는 이름을 준다">
           <p>
             글자가 없는 버튼은 <code>aria-label</code>로 이름을 줍니다. 아이콘이 이름에 섞이지 않도록{" "}
             <code>aria-hidden</code>으로 트리에서 뺍니다. 찜처럼 켜고 끄는 버튼은 <code>aria-pressed</code>로 지금 상태도
@@ -109,7 +109,7 @@ export default function SemanticPage() {
           </p>
         </SubSection>
 
-        <SubSection title="3. 사진에는 alt, 상품명은 제목">
+        <SubSection title="사진에는 alt, 상품명은 제목">
           <p>
             <code>alt</code>에는 사진이 전하는 정보를 씁니다. 장식뿐인 그림이면 <code>alt=&quot;&quot;</code>로 비워 트리에서
             뺍니다. 상품명은 페이지의 제목 구조에 맞는 수준(여기서는 <code>h3</code>)으로 바꾸고, 카드 전체는{" "}

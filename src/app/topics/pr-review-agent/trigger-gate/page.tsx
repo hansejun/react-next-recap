@@ -48,7 +48,7 @@ export default function TriggerGatePage() {
       </Section>
 
       <Section label="해결" title="두 시점에서 리뷰를 실행하고, 가장 높은 등급으로 머지를 정한다">
-        <SubSection title="1. 커밋 직전에는 가볍게, PR에서는 무겁게">
+        <SubSection title="커밋 직전에는 가볍게, PR에서는 무겁게">
           <p>
             같은 리뷰 룰을 두 곳에서 실행합니다. 한쪽이라도 없으면 안 된다고 강의는 강조했습니다. 커밋 전에 명백한 문제를 걸러야 PR
             리뷰가 진짜 문제에 집중할 수 있기 때문입니다.
@@ -95,7 +95,7 @@ fi
           </p>
         </SubSection>
 
-        <SubSection title="2. PR에서는 GitHub Actions로 헤드리스 실행한다">
+        <SubSection title="PR에서는 GitHub Actions로 헤드리스 실행한다">
           <p>
             PR이 열리면 GitHub Actions가 같은 스킬을 실행합니다. CI에는 질문에 답할 사람이 없습니다. 그래서 대화형으로 실행하면 입력을
             기다리다 멈추므로 반드시 <code>claude -p</code>처럼 헤드리스로 실행합니다.
@@ -128,7 +128,7 @@ jobs:
           </p>
         </SubSection>
 
-        <SubSection title="3. 게이트는 가장 높은 등급만 읽는다">
+        <SubSection title="게이트는 가장 높은 등급만 읽는다">
           <p>
             게이트는 <code>if</code> 문 몇 줄입니다. 강의는 판단이 똑똑해야 하는 곳은 리뷰이고 게이트가 아니라고 했습니다. 아래는 데모가
             쓰는 게이트입니다.
@@ -168,7 +168,7 @@ export function gate(findings: Finding[], policy: GatePolicy = DEFAULT_POLICY): 
           </p>
         </SubSection>
 
-        <SubSection title="4. GitHub 설정 두 곳을 직접 켠다">
+        <SubSection title="GitHub 설정 두 곳을 직접 켠다">
           <p>워크플로만으로는 승인과 자동 머지가 되지 않습니다. 강의에서도 저장소 설정 화면에서 두 곳을 직접 켰습니다.</p>
           <ol className="list-decimal space-y-1 pl-5">
             <li>
@@ -182,7 +182,7 @@ export function gate(findings: Finding[], policy: GatePolicy = DEFAULT_POLICY): 
           </ol>
         </SubSection>
 
-        <SubSection title="5. 사람을 부르는 경계가 팀의 위험 정책이다">
+        <SubSection title="사람을 부르는 경계가 팀의 위험 정책이다">
           <p>
             어느 등급부터 사람을 부를지는 팀이 정합니다. 강의는 이 경계를 팀의 위험 정책이라고 불렀습니다. 빠르게 움직이는 스타트업은 nit만
             있는 PR을 자동으로 머지하고, 금융이나 의료처럼 보수적인 팀은 minor에도 사람을 부릅니다.

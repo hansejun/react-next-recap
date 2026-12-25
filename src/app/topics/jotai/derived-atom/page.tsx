@@ -39,7 +39,7 @@ function ObjectNameCard() {
       </Section>
 
       <Section label="해결" title="컴포넌트가 읽는 값의 단위를 atom으로 만든다">
-        <SubSection title="1. 객체 atom에서 파생 atom을 만든다">
+        <SubSection title="객체 atom에서 파생 atom을 만든다">
           <p>
             상태 모양을 그대로 두고 읽는 쪽에 파생 atom을 만듭니다. 아래에서 <code>profileNameAtom</code>은 문자열을,{" "}
             <code>profileIntroAtom</code>은 새 객체를 돌려줍니다.
@@ -64,7 +64,7 @@ const intro = useAtomValue(profileIntroAtom);
           </p>
         </SubSection>
 
-        <SubSection title="2. atom을 작게 나누고 파생 atom으로 합친다">
+        <SubSection title="atom을 작게 나누고 파생 atom으로 합친다">
           <p>
             이름, 나이, 도시를 각각 atom으로 만들고 함께 쓰는 값만 파생 atom으로 합칩니다. <code>introAtom</code>도 새
             객체를 돌려주지만 <code>ageAtom</code>은 읽지 않습니다.

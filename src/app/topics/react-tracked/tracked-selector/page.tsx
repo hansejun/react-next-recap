@@ -51,7 +51,7 @@ function PlainCard() {
       </Section>
 
       <Section label="해결" title="렌더에서 읽은 속성만 구독하게 한다">
-        <SubSection title="1. 조건을 selector 안에 적는다">
+        <SubSection title="조건을 selector 안에 적는다">
           <p>
             추가 라이브러리 없이도 고칠 수 있습니다. 수량을 숨길 때는 <code>selector</code>가 <code>null</code>을
             돌려주게 합니다.
@@ -73,7 +73,7 @@ function ConditionCard() {
           </p>
         </SubSection>
 
-        <SubSection title="2. createTrackedSelector로 읽는다">
+        <SubSection title="createTrackedSelector로 읽는다">
           <p>
             Zustand의 훅은 <code>selector</code>를 받는 모양이라 <code>createTrackedSelector</code>에 그대로 넘길 수
             있습니다. 카드에는 화면의 조건만 남습니다.

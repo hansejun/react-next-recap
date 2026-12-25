@@ -219,7 +219,7 @@ function receiveFromOutside() {
           바뀐 위젯만 렌더합니다.
         </p>
 
-        <SubSection title="1. 쓰는 쪽: 위젯이 읽을 값을 고른다">
+        <SubSection title="쓰는 쪽: 위젯이 읽을 값을 고른다">
           <p>
             위젯은 <code>useStore</code>에 스토어(상태를 담은 객체)와 <strong>selector</strong>를 넘깁니다. selector는
             상태 전체를 받아 이 위젯이 쓸 값만 돌려주는 함수입니다. 이름 위젯은 <code>userName</code>만 고릅니다. 알림
@@ -227,7 +227,7 @@ function receiveFromOutside() {
             같은 <code>dashboardStore.setState</code>를 부릅니다.
           </p>
           <CodeBlock title="use-sync-external-store/global-store/_components/store-dashboard.tsx" highlightLines={[6]}>{`
-// 모듈 최상위에 만든 스토어 (2단계에서 만든다)
+// 모듈 최상위에 만든 스토어 (createStore는 아래에서 만든다)
 const dashboardStore = createStore(INITIAL_STATE);
 
 function NameWidget() {
@@ -248,7 +248,7 @@ function receiveFromOutside() {
 `}</CodeBlock>
         </SubSection>
 
-        <SubSection title="2. 스토어: 상태와 구독자 목록을 가진 객체">
+        <SubSection title="스토어: 상태와 구독자 목록을 가진 객체">
           <p>
             스토어는 지금 상태와 구독자 목록을 들고 있는 객체입니다. <code>Store</code> 타입은 함수 세 개를 가집니다.
           </p>
@@ -295,7 +295,7 @@ export function createStore<T extends object>(initialState: T): Store<T> {
 `}</CodeBlock>
         </SubSection>
 
-        <SubSection title="3. 훅: 값이 달라진 위젯만 렌더한다">
+        <SubSection title="훅: 값이 달라진 위젯만 렌더한다">
           <p>
             <code>useStore</code>는 React 훅 <code>useSyncExternalStore</code>에 세 가지를 넘깁니다. 구독하는 방법(
             <code>subscribe</code>), 지금 값을 읽는 방법(<code>getSnapshot</code>), 서버 렌더에서 쓸 값입니다. 스냅샷은
@@ -330,7 +330,7 @@ export function useStore<T extends object, S>(store: Store<T>, selector: (state:
           <StoreDiagram />
         </SubSection>
 
-        <SubSection title="4. 같은 +1을 눌러 비교한다">
+        <SubSection title="같은 +1을 눌러 비교한다">
           <p>
             아래 데모는 위의 Context 데모와 같은 자리, 같은 모양입니다. +1을 눌러 보세요. 이번에는 카운터만 초록으로
             바뀌고, 나머지는 &quot;렌더 안 됨&quot;으로 남습니다.
@@ -341,7 +341,7 @@ export function useStore<T extends object, S>(store: Store<T>, selector: (state:
           </p>
         </SubSection>
 
-        <SubSection title="5. selector가 새 객체를 돌려주면">
+        <SubSection title="selector가 새 객체를 돌려주면">
           <p>
             selector가 매번 새 객체나 배열을 돌려주면 무한 렌더에 빠집니다. <code>getSnapshot</code>을 부를 때마다
             다른 값이 나오기 때문입니다. React는 상태가 그대로라면 스냅샷도 같다고 가정합니다. 그래서 개발 모드에서
@@ -387,7 +387,7 @@ function useStoreShallow<T extends object, S>(store: Store<T>, selector: (state:
           </p>
         </SubSection>
 
-        <SubSection title="6. 방식 비교">
+        <SubSection title="방식 비교">
           <div className="overflow-x-auto">
             <table className="w-full min-w-[40rem] text-left text-sm">
               <thead className="border-b border-neutral-300 text-xs text-neutral-500 dark:border-neutral-700">

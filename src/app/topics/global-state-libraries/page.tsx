@@ -101,7 +101,7 @@ function setSeoulStock(seoul: number) {
           세 방식의 차이는 컴포넌트가 상태의 어느 부분을 쓰는지 누가 알려 주느냐입니다. 아래 예는 모두 재고가 10개
           미만인지를 읽습니다.
         </p>
-        <SubSection title="1. selector: 읽을 값을 함수로 지정한다">
+        <SubSection title="selector: 읽을 값을 함수로 지정한다">
           <p>
             selector는 상태를 받아 필요한 값만 돌려주는 함수입니다. 라이브러리는 상태가 바뀔 때마다 selector의 결과를
             이전 결과와 비교합니다. 결과가 같으면 렌더하지 않습니다.
@@ -123,7 +123,7 @@ const isLow = useStockStore((state) => state.stock < 10); // [!code highlight]
             에서 다룹니다.
           </p>
         </SubSection>
-        <SubSection title="2. 속성 접근 추적: 읽은 속성을 기록한다">
+        <SubSection title="속성 접근 추적: 읽은 속성을 기록한다">
           <p>
             속성 접근 추적은 렌더하는 동안 읽은 속성을 Proxy로 기록합니다. 그 속성이 바뀔 때만 다시 렌더합니다.
             selector를 쓸 필요가 없습니다.
@@ -168,7 +168,7 @@ function useIsLow() {
             입니다.
           </p>
         </SubSection>
-        <SubSection title="3. atom: 상태를 작게 나누고 조합한다">
+        <SubSection title="atom: 상태를 작게 나누고 조합한다">
           <p>
             atom은 따로 구독할 수 있는 작은 상태 단위입니다. 다른 atom을 읽어 값을 계산하는 파생 atom도 만듭니다. 컴포넌트는
             파생 atom의 값이 달라질 때 다시 렌더됩니다.

@@ -148,7 +148,7 @@ class ErrorBoundary extends Component {
       </Section>
 
       <Section title="자주 쓰는 패턴">
-        <SubSection title="1. 계층으로 배치한다">
+        <SubSection title="계층으로 배치한다">
           <p>
             바운더리 하나로 앱 전체를 감싸면 빈 화면이 &quot;문제가 발생했습니다&quot; 화면으로 바뀔 뿐, 화면 전체를 잃는 것은 같습니다.
             그래서 최상위(앱 전체), 라우트(페이지 단위), 위젯(독립된 기능 단위)의 세 층으로 나눠 두는 것이 일반적입니다. 나누는 기준은 &quot;이 부분이 에러가 나도 나머지는 쓸 수 있는가&quot;입니다.
@@ -167,7 +167,7 @@ class ErrorBoundary extends Component {
 </ErrorBoundary>
 `}</CodeBlock>
 
-        <SubSection title="2. Suspense와 짝으로 둔다">
+        <SubSection title="Suspense와 짝으로 둔다">
           <p>
             데이터를 기다리는 동안은 Suspense가, 요청이 실패하면 에러 바운더리가 폴백 UI를 보여 줍니다. 그래서 컴포넌트 본문에는 성공했을 때의 코드만 남습니다. 에러 바운더리를 Suspense 바깥에 둬야 로딩 중에 난 에러도 잡습니다.
           </p>
@@ -180,7 +180,7 @@ class ErrorBoundary extends Component {
 </ErrorBoundary>
 `}</CodeBlock>
 
-        <SubSection title="3. 데이터 라이브러리의 재시도와 연결한다">
+        <SubSection title="데이터 라이브러리의 재시도와 연결한다">
           <p>
             TanStack Query의 <code>useSuspenseQuery</code>(또는 <code>throwOnError</code>)는 요청이 실패하면 렌더링 에러를 던집니다. 이때 바운더리만
             초기화하면 캐시에 남은 실패 결과 때문에 같은 에러가 다시 납니다. <code>QueryErrorResetBoundary</code>의 <code>reset</code>을{" "}
@@ -200,7 +200,7 @@ class ErrorBoundary extends Component {
 </QueryErrorResetBoundary>
 `}</CodeBlock>
 
-        <SubSection title="4. 에러 종류에 따라 폴백을 나눈다">
+        <SubSection title="에러 종류에 따라 폴백을 나눈다">
           <p>
             모든 에러에 &quot;다시 시도&quot; 버튼이 맞는 것은 아닙니다. 인증이 만료되면 로그인 화면으로 보내고, 권한이 없으면 안내만 하고, 네트워크 오류일 때만 재시도 버튼을 보여 줍니다. 폴백에서 처리할 수 없는 에러는
             다시 던져 바깥 바운더리로 넘깁니다.
@@ -215,13 +215,13 @@ function WidgetError({ error, resetErrorBoundary }) {
 }
 `}</CodeBlock>
 
-        <SubSection title="5. 예상한 실패는 바운더리로 보내지 않는다">
+        <SubSection title="예상한 실패는 바운더리로 보내지 않는다">
           <p>
             폼 검증 실패, 검색 결과 없음, 중복된 이메일은 에러가 아니라 정상적인 결과의 한 종류입니다. 반환값으로 받아 그 자리에서 보여 줍니다. 에러 바운더리는 예상하지 못한 실패에만 씁니다.
           </p>
         </SubSection>
 
-        <SubSection title="6. 수집은 두 곳에서 한다">
+        <SubSection title="수집은 두 곳에서 한다">
           <p>
             바운더리의 <code>onError</code>는 그 바운더리가 잡은 에러만 받습니다. React 19에서는 루트에 두 옵션을 등록할 수 있습니다. <code>onCaughtError</code>는 바운더리가 잡은 에러 전부를,{" "}
             <code>onUncaughtError</code>는 어떤 바운더리도 잡지 못한 에러를 받습니다. 이벤트 핸들러와 비동기 코드의 에러는 <code>window</code>의 <code>error</code>,{" "}

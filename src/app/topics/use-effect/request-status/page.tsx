@@ -36,7 +36,7 @@ return reservations.length === 0 ? <p>예약이 없습니다</p> : /* 목록 */;
       </Section>
 
       <Section label="해결" title="요청 상태를 status 하나로 저장한다">
-        <SubSection title="1. 있을 수 있는 상태를 타입으로 적는다">
+        <SubSection title="있을 수 있는 상태를 타입으로 적는다">
           <CodeBlock title="use-effect/request-status/_components/reservation-demo.tsx">{`
 type RequestState =
   | { status: "loading" }
@@ -50,7 +50,7 @@ const [request, setRequest] = useState<RequestState>({ status: "loading" });
             하나로 두면 한 번에 한 상태만 가능하고, 예약 목록은 성공했을 때만 읽을 수 있습니다.
           </p>
         </SubSection>
-        <SubSection title="2. effect 안에서 async 함수를 만들어 부른다">
+        <SubSection title="effect 안에서 async 함수를 만들어 부른다">
           <CodeBlock title="use-effect/request-status/_components/reservation-demo.tsx (개선 후)">{`
 useEffect(() => {
   let ignore = false; // 화면에서 사라졌거나 조건이 바뀐 요청의 결과를 버린다
@@ -75,7 +75,7 @@ useEffect(() => {
             에서 데모로 확인합니다.
           </p>
         </SubSection>
-        <SubSection title="3. 상태마다 다른 화면을 돌려준다">
+        <SubSection title="상태마다 다른 화면을 돌려준다">
           <CodeBlock title="use-effect/request-status/_components/reservation-demo.tsx">{`
 if (request.status === "loading") return <p>예약을 불러오는 중입니다</p>;
 if (request.status === "error") return <p role="alert">{request.message}</p>;

@@ -35,7 +35,7 @@ function RoomDetails() {
       </Section>
 
       <Section label="해결" title="선택을 부모로 옮기고 두 자식에게 넘긴다">
-        <SubSection title="1. 자식의 state를 지우고 props로 받는다">
+        <SubSection title="자식의 state를 지우고 props로 받는다">
           <CodeBlock title="sharing-state/lift-selection/_components/room-demos.tsx (개선 후)">{`
 // ROOMS: 회의실의 id, name, detail을 담은 배열
 function RoomList({ selectedId, onSelect }: { selectedId: string; onSelect: (id: string) => void }) {
@@ -52,7 +52,7 @@ function RoomDetails({ id }: { id: string }) {
 }
 `}</CodeBlock>
         </SubSection>
-        <SubSection title="2. 부모가 선택을 저장한다">
+        <SubSection title="부모가 선택을 저장한다">
           <CodeBlock title="사용 예" highlightLines={[2, 5, 6]}>{`
 function RoomPage() {
   const [selectedId, setSelectedId] = useState("r1");

@@ -154,7 +154,7 @@ export function ThemeCardEffect() {
           </table>
         </div>
 
-        <SubSection title="1. 첫 페인트 전에 DOM을 먼저 바꾼다">
+        <SubSection title="첫 페인트 전에 DOM을 먼저 바꾼다">
           <p>
             테마는 첫 페인트에서 이미 맞아야 합니다. 카드 요소 뒤에 인라인 스크립트를 두면 HTML을 파싱하는 동안 동기로
             실행되어 <code>data-theme</code>을 먼저 바꿉니다. 그러면 React가 하이드레이션할 때 서버가 쓴 값(<code>light</code>)과
@@ -202,7 +202,7 @@ export function ThemeCardGood() {
           </Callout>
         </SubSection>
 
-        <SubSection title="2. 계속 바뀌는 값은 useSyncExternalStore로 읽는다">
+        <SubSection title="계속 바뀌는 값은 useSyncExternalStore로 읽는다">
           <p>
             <code>window.innerWidth</code>나 <code>navigator.onLine</code>은 한 번 읽고 끝나는 값이 아니라 계속 바뀌는 외부
             저장소입니다. <code>useSyncExternalStore</code>의 세 번째 인자(<code>getServerSnapshot</code>)가 서버 렌더와
@@ -234,7 +234,7 @@ export function ViewportGood() {
           </p>
         </SubSection>
 
-        <SubSection title="3. 서버가 알 필요 없는 영역은 브라우저에서만 렌더한다">
+        <SubSection title="서버가 알 필요 없는 영역은 브라우저에서만 렌더한다">
           <p>
             저장된 초안을 읽는 편집기처럼 서버 HTML이 의미 없는 영역은 <code>use(browser())</code>로 서버 렌더를
             건너뜁니다. 서버 HTML에는 가장 가까운 <code>Suspense</code>의 fallback이 들어가고, 브라우저에서는 곧바로
@@ -260,7 +260,7 @@ export function ThemeCardBrowserOnly() {
           </p>
         </SubSection>
 
-        <SubSection title="4. 서버가 읽을 수 있도록 쿠키에 저장한다">
+        <SubSection title="서버가 읽을 수 있도록 쿠키에 저장한다">
           <p>
             <code>localStorage</code>와 달리 쿠키는 요청에 실려 오므로 서버가 <code>cookies()</code>로 읽고 맞는 테마의 HTML을
             보낼 수 있습니다. 대신 루트 레이아웃에서 읽으면 앱 전체가 정적 프리렌더를 잃습니다(Cache Components에서는 하위

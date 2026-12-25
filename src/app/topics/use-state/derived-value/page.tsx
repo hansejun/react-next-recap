@@ -38,13 +38,13 @@ function changeCategory(next: string) {
       </Section>
 
       <Section label="해결" title="분류와 고른 항목의 id만 저장하고 나머지는 계산한다">
-        <SubSection title="1. 저장할 값을 고른다">
+        <SubSection title="저장할 값을 고른다">
           <p>
             목록은 <code>ITEMS</code>와 <code>category</code>만 있으면 언제든 다시 만들 수 있습니다. 이렇게 다른 값에서 계산할 수
             있는 값을 파생 값이라고 합니다. 사용자가 직접 고른 분류와 항목은 계산으로 얻을 수 없으므로 state로 남깁니다.
           </p>
         </SubSection>
-        <SubSection title="2. 렌더하면서 계산한다">
+        <SubSection title="렌더하면서 계산한다">
           <CodeBlock title="use-state/derived-value/_components/rental-demos.tsx (개선 후)">{`
 const [category, setCategory] = useState("회의실");
 const [selectedId, setSelectedId] = useState("r1");
@@ -60,7 +60,7 @@ const selected = items.find((item) => item.id === selectedId) ?? items[0]; // [!
           <DerivedDemo />
           <p>&apos;장비&apos;를 누르면 상세 정보도 빔프로젝터로 바뀝니다.</p>
         </SubSection>
-        <SubSection title="3. 배열의 순번 대신 id를 저장한다">
+        <SubSection title="배열의 순번 대신 id를 저장한다">
           <p>
             책의 예제는 고른 항목을 목록에서의 순번으로 저장하고, 분류를 바꿀 때 순번을 0으로 되돌립니다. 순번은 정렬이나 필터가
             바뀌면 다른 항목을 가리킵니다. id로 저장하면 목록의 순서가 바뀌어도 같은 항목이 남습니다.

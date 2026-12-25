@@ -60,7 +60,7 @@ export function withImpressionLog<P extends object>(Component: ComponentType<P>,
           HOC는 컴포넌트의 <strong>안쪽 내용과 상관없이 바깥에서 추가하는 기능</strong>에 맞습니다. 아래 세 가지 사례를 직접 확인합니다.
         </p>
 
-        <SubSection title="1. 로깅 · 노출 추적">
+        <SubSection title="로깅 · 노출 추적">
           <p>
             <code>withImpressionLog(ProductCard, {"{ name }"})</code>는 카드가 화면에 50% 이상 보이면 노출 이벤트를 한
             번만 기록하고, 클릭도 기록합니다. <code>ProductCard</code>는 로깅을 전혀 모릅니다.
@@ -68,7 +68,7 @@ export function withImpressionLog<P extends object>(Component: ComponentType<P>,
           <ImpressionDemo />
         </SubSection>
 
-        <SubSection title="2. A/B 테스트">
+        <SubSection title="A/B 테스트">
           <p>
             <code>{'withExperiment(VariantA, VariantB, { experiment: "checkout-button" })'}</code>는 사용자 id를 해시해
             변형을 배정하고 노출을 기록합니다. 렌더 중에 <code>Math.random()</code>을 쓰면 다시 렌더할 때마다 변형이 바뀝니다. 그래서
@@ -85,7 +85,7 @@ export function assignVariant(userId: string, experiment: string): "A" | "B" {
 `}</CodeBlock>
         </SubSection>
 
-        <SubSection title="3. 테스트에서 쓰는 래퍼">
+        <SubSection title="테스트에서 쓰는 래퍼">
           <p>
             컴포넌트를 테스트하려면 QueryClient, 테마, Mock 라우터 같은 Provider로 감싸야 하는 경우가 많습니다.
             Testing Library의 <code>render(ui, {"{ wrapper }"})</code> 옵션과 Storybook의 decorators가 같은 아이디어입니다.

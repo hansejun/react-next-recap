@@ -169,7 +169,7 @@ export default function Page() {
           </table>
         </div>
 
-        <SubSection title="1. 서버에서 한 번 만들고 같은 옵션을 쓴다">
+        <SubSection title="서버에서 한 번 만들고 같은 옵션을 쓴다">
           <p>
             시각은 prop으로 받고, 로케일과 <Term description="Asia/Seoul처럼 지역 이름으로 시간대를 가리키는 IANA 시간대 식별자. 서머타임 규칙까지 포함합니다.">시간대</Term>를
             코드에 명시합니다. 서버와 브라우저가 같은 입력으로 같은 함수를 부르므로 결과가 같습니다. 현재 시각이 필요하면
@@ -191,7 +191,7 @@ export function PostedAtFixed({ iso }: { iso: string }) {
 `}</CodeBlock>
         </SubSection>
 
-        <SubSection title="2. 사용자 시간대: use(browser()) + Suspense">
+        <SubSection title="사용자 시간대: use(browser()) + Suspense">
           <p>
             React 19.3의 <code>browser()</code>는 서버에서 그 컴포넌트를 멈추고 <code>fallback</code>을 HTML로
             쓰게 합니다. fallback에는 서버가 포맷한 대체 라벨을 두고, 브라우저가 그것을 사용자 값으로 교체합니다.
@@ -210,7 +210,7 @@ export function PostedAtBrowser({ iso }: { iso: string }) {
 `}</CodeBlock>
         </SubSection>
 
-        <SubSection title="3. 인라인 스크립트로 첫 화면부터 사용자 시간대를 보여 준다">
+        <SubSection title="인라인 스크립트로 첫 화면부터 사용자 시간대를 보여 준다">
           <p>
             HTML을 파싱하는 중에 실행되는 스크립트가, 서버가 쓴 글자를 첫 페인트 전에 바꿉니다. 그러면 DOM과 React의
             렌더 결과가 달라집니다. 그래서 이 요소에만 <code>suppressHydrationWarning</code>을 붙여, 차이를 알면서도
@@ -248,7 +248,7 @@ export function PostedAtBrowser({ iso }: { iso: string }) {
           />
         </SubSection>
 
-        <SubSection title="4. useEffect로 두 번 렌더하는 방법은 권하지 않는다">
+        <SubSection title="useEffect로 두 번 렌더하는 방법은 권하지 않는다">
           <p>
             <code>useEffect</code>에서 state를 바꿔 하이드레이션 뒤에 브라우저 값으로 교체하면 오류는 사라집니다. 하지만
             사용자는 서버 값을 먼저 보고, 컴포넌트는 한 번 더 렌더됩니다. React Compiler 규칙(

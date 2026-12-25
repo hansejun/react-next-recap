@@ -136,7 +136,7 @@ export default function AriaWidgetPage() {
           이 정한 역할·상태와 키보드 동작을 그대로 따릅니다.
         </p>
 
-        <SubSection title="1. 역할: tablist, tab, tabpanel">
+        <SubSection title="역할: tablist, tab, tabpanel">
           <p>
             탭 버튼을 감싼 요소에는 <code>role=&quot;tablist&quot;</code>, 각 버튼에는 <code>role=&quot;tab&quot;</code>, 내용에는{" "}
             <code>role=&quot;tabpanel&quot;</code>을 줍니다. 탭 목록에는 <code>aria-label</code>로 이름을 줍니다. 그러면 스크린
@@ -144,7 +144,7 @@ export default function AriaWidgetPage() {
           </p>
         </SubSection>
 
-        <SubSection title="2. 상태와 관계: aria-selected, aria-controls, aria-labelledby">
+        <SubSection title="상태와 관계: aria-selected, aria-controls, aria-labelledby">
           <p>
             선택된 탭에는 <code>aria-selected=&quot;true&quot;</code>를 줍니다. 색 대신 이 상태가 선택 여부를 전합니다. 탭은{" "}
             <code>aria-controls</code>로 자기가 여는 패널의 <code>id</code>를 가리키고, 패널은{" "}
@@ -153,7 +153,7 @@ export default function AriaWidgetPage() {
           </p>
         </SubSection>
 
-        <SubSection title="3. roving tabindex: 선택된 탭만 Tab stop으로">
+        <SubSection title="roving tabindex: 선택된 탭만 Tab stop으로">
           <p>
             탭 목록처럼 여러 항목을 묶은 위젯은 Tab으로 멈추는 지점(tab stop)을 하나만 갖습니다. 위젯 안에서는 방향키로,
             위젯 사이에서는 Tab으로 움직입니다. 운영체제의 탭·메뉴·라디오 그룹이 동작하는 방식과 같습니다. 구현은 간단합니다.
@@ -215,7 +215,7 @@ const onTabKeyDown = (e: KeyboardEvent, index: number) => {
           &quot;3개 중 1번째&quot;처럼 위치도 함께 읽습니다. 탭 목록에서 Tab을 한 번 누르면 바로 패널 안 링크로 갑니다.
         </p>
 
-        <SubSection title="4. 스타일도 상태 속성에 건다">
+        <SubSection title="스타일도 상태 속성에 건다">
           <p>
             선택된 탭의 검은 배경을 <code>selected ? &quot;bg-foreground&quot; : &quot;&quot;</code> 같은 클래스 대신{" "}
             <code>aria-selected</code> 속성에 걸었습니다. Tailwind의 <code>aria-selected:</code> variant는{" "}

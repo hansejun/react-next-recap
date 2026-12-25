@@ -43,7 +43,7 @@ export function countRecursive(node: CommentNode): number {
       </Section>
 
       <Section label="해결" title="자식을 호출하는 대신 yield하고, 호출은 반복문이 맡는다">
-        <SubSection title="1. 재귀 함수를 제너레이터로 바꾼다">
+        <SubSection title="재귀 함수를 제너레이터로 바꾼다">
           <p>
             모양은 거의 같습니다. 자식을 직접 호출하는 대신 <code>yield reply</code>로 자식 노드의 계산을 요청하고, 결과는 <code>yield</code> 식의
             값으로 받습니다.
@@ -57,7 +57,7 @@ export function* countStep(node: CommentNode): Generator<CommentNode, number, nu
   return total;
 }
 `}</CodeBlock>
-        <SubSection title="2. 트램펄린이 대신 호출한다">
+        <SubSection title="트램펄린이 대신 호출한다">
           <p>
             <Term description="함수가 다음에 할 일을 직접 실행하지 않고 돌려주면, 바깥의 반복문이 그것을 받아 실행하는 방식. 공이 트램펄린에서 튀어 오르듯 매번 반복문으로 돌아와 콜 스택이 쌓이지 않습니다.">
               트램펄린

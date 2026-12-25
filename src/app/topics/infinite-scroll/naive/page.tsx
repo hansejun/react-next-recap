@@ -60,7 +60,7 @@ export default function InfiniteScrollNaivePage() {
       </Section>
 
       <Section label="해결" title="원인 분석: 네 가지 문제가 생기는 곳">
-        <SubSection title="1. 다음 페이지를 불러오는 시점: 스크롤하는 내내 계산한다">
+        <SubSection title="다음 페이지를 불러오는 시점: 스크롤하는 내내 계산한다">
           <p>
             scroll 이벤트는 스크롤할 때마다 실행됩니다. 핸들러는 매번 <code>scrollTop</code>, <code>clientHeight</code>,{" "}
             <code>scrollHeight</code>를 읽어 바닥까지 거리를 계산합니다. 임계값 200px은 응답 시간 200ms 동안 스크롤되는 거리보다 짧습니다. 그래서 사용자는 데이터보다 먼저 바닥에
@@ -82,7 +82,7 @@ useEffect(() => {
 }, [loadMore]);
 `}</CodeBlock>
 
-        <SubSection title="2. 데이터: offset은 목록이 밀리면 틀린다">
+        <SubSection title="데이터: offset은 목록이 밀리면 틀린다">
           <p>
             지금까지 받은 개수를 offset으로 보냅니다. 그사이 목록 앞에 새 글 3개가 추가되면 서버 기준으로는 모든 글이 3개씩 밀려 있습니다. 그래서 이미 받은 마지막 3개가 다음 페이지 앞부분에 다시
             옵니다. 요청이 실패하면 <code>catch</code>에서 콘솔에만 기록하고 끝납니다. 아래는 offset으로 다음 페이지를 요청하는 코드입니다.
@@ -110,7 +110,7 @@ const loadMore = useCallback(async () => {
 }, []);
 `}</CodeBlock>
 
-        <SubSection title="3. 렌더링: 전부 그리고, 매번 전부 다시 그린다">
+        <SubSection title="렌더링: 전부 그리고, 매번 전부 다시 그린다">
           <p>
             불러온 게시물을 모두 DOM에 둡니다. 요청 한 번에 상태가 두 번 바뀌는데(<code>loading</code> 시작, 데이터 도착), 그때마다 이미 그려진 카드까지 전부 다시
             렌더됩니다. 카드를 <code>memo</code>로 감싸지 않았기 때문입니다. 20번째 페이지를 받을 때는 카드 570개가 두 번씩 다시 렌더됩니다. 누적 렌더 횟수는 불러온 수의 제곱에
@@ -127,7 +127,7 @@ const loadMore = useCallback(async () => {
 </div>
 `}</CodeBlock>
 
-        <SubSection title="4. 상태: 목록이 언마운트되면 함께 사라진다">
+        <SubSection title="상태: 목록이 언마운트되면 함께 사라진다">
           <p>
             게시물 배열과 스크롤 위치가 모두 목록 컴포넌트 안에 있습니다. 상세 화면으로 바뀌면서 목록이 언마운트되면 둘 다 사라지고, 돌아오면 빈 상태에서 다시 시작합니다.
           </p>

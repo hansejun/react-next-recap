@@ -45,7 +45,7 @@ export default function SeverityFormatPage() {
       </Section>
 
       <Section label="해결" title="등급마다 예시를 적고, 코멘트를 두 층으로 고정한다">
-        <SubSection title="1. 등급마다 이 서비스의 예시를 적는다">
+        <SubSection title="등급마다 이 서비스의 예시를 적는다">
           <p>
             심각도는 네 단계입니다. 각 등급에는 뜻만 적지 않고, 이 서비스에서 실제로 그 등급을 받을 코드를 적습니다. 강의는 이 표를
             &quot;취향이 아니라 계약&quot;이라고 불렀습니다.
@@ -88,7 +88,7 @@ export default function SeverityFormatPage() {
 `}</CodeBlock>
         </SubSection>
 
-        <SubSection title="2. 인라인 코멘트는 에이전트가 고칠 수 있게 네 줄로 쓴다">
+        <SubSection title="인라인 코멘트는 에이전트가 고칠 수 있게 네 줄로 쓴다">
           <p>
             첫째 층은 문제가 있는 줄에 다는 인라인 코멘트입니다. 강의는 이 코멘트를 사람보다 에이전트를 위한 것으로 봤습니다. 코드를
             고치는 쪽이 에이전트이기 때문입니다. 형식은 네 줄로 고정합니다.
@@ -112,7 +112,7 @@ TL;DR: 리다이렉트는 주소만 알면 위조할 수 있음. 권한은 webho
           </ul>
         </SubSection>
 
-        <SubSection title="3. PR 요약은 사람과 게이트가 읽는다">
+        <SubSection title="PR 요약은 사람과 게이트가 읽는다">
           <p>
             둘째 층은 PR 하나에 하나만 남기는 요약입니다. 사람이 PR을 열었을 때 먼저 읽고, 16.3의 게이트도 이 요약을 읽습니다. 그래서
             첫 두 줄을 판정과 등급별 개수로 고정합니다.

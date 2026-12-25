@@ -38,7 +38,7 @@ function stop() {
       </Section>
 
       <Section label="해결" title="타이머 ID를 ref에 담는다">
-        <SubSection title="1. 시작할 때 저장하고 멈출 때 읽는다">
+        <SubSection title="시작할 때 저장하고 멈출 때 읽는다">
           <CodeBlock title="use-ref/interval-id/_components/slideshow-demos.tsx (개선 후)">{`
 const timerRef = useRef<number | undefined>(undefined);
 
@@ -57,7 +57,7 @@ function stop() {
           <RefTimerDemo />
           <p>정지를 누른 장면에서 멈춥니다.</p>
         </SubSection>
-        <SubSection title="2. 화면에서 사라질 때도 멈춘다">
+        <SubSection title="화면에서 사라질 때도 멈춘다">
           <p>
             재생 중에 다른 페이지로 옮기면 정지 버튼을 누를 수 없습니다. 컴포넌트가 사라져도 브라우저의 타이머는 계속 돕니다. effect의
             cleanup에서 멈춥니다.
@@ -66,7 +66,7 @@ function stop() {
 useEffect(() => () => window.clearInterval(timerRef.current), []);
 `}</CodeBlock>
         </SubSection>
-        <SubSection title="3. state에 담지 않는 이유">
+        <SubSection title="state에 담지 않는 이유">
           <p>
             <code>useState</code>에 담아도 정지는 됩니다. 하지만 ID는 화면에 나오지 않는데 저장할 때마다 렌더가 한 번 더 일어납니다.
             재생 중인지는 버튼 모양을 바꾸므로 state에 두고, ID만 ref에 둡니다.

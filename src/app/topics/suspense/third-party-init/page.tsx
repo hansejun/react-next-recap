@@ -64,7 +64,7 @@ function StoreMap() {
       </Section>
 
       <Section label="해결" title="초기화를 하나의 Promise로 만들어 use()로 읽는다">
-        <SubSection title="1. 초기화를 모듈 수준의 Promise로 만든다">
+        <SubSection title="초기화를 모듈 수준의 Promise로 만든다">
           <p>
             처음 부를 때 스크립트 로드와 init을 시작하고, 그 Promise를 저장해 두었다가 이후 모든 호출에 같은 Promise를 돌려줍니다. 그래서 초기화는 컴포넌트가 아니라 모듈에 하나만 존재합니다. 아래 코드가 이 함수입니다.
           </p>
@@ -79,7 +79,7 @@ export function loadMapsSdk() {
   return sdkPromise;
 }
 `}</CodeBlock>
-        <SubSection title="2. 컴포넌트는 준비된 SDK만 다룬다">
+        <SubSection title="컴포넌트는 준비된 SDK만 다룬다">
           <p>
             <code>use(loadMapsSdk())</code>는 준비될 때까지 suspend합니다. 그 아래 코드에서 <code>sdk</code>는 항상 준비된 값이라{" "}
             <code>null</code> 분기가 필요 없습니다. 지도와 주소 검색을 하나의 경계로 감싸면 둘이 함께 기다리고 함께 나타납니다.
@@ -105,7 +105,7 @@ function AddressSearch() {
 </Suspense>
 `}</CodeBlock>
         <StoreLocatorDemo variant="suspense" />
-        <SubSection title="3. 렌더보다 먼저 시작한다">
+        <SubSection title="렌더보다 먼저 시작한다">
           <p>
             Promise가 컴포넌트 밖에 있으므로 어디서든 먼저 시작할 수 있습니다. 버튼에 마우스를 올릴 때, 라우트에 들어왔을 때, 브라우저가 한가할 때 <code>loadMapsSdk()</code>를
             호출해 두면, 렌더할 때는 이미 진행 중이거나 끝난 Promise를 읽습니다. 이 방식을 <strong>render-as-you-fetch</strong>라고 부릅니다. 반대로 effect 방식은 컴포넌트를 그린

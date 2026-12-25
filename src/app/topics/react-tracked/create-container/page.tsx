@@ -47,7 +47,7 @@ function ContextNicknameCard() {
       </Section>
 
       <Section label="해결" title="같은 useState를 createContainer에 넘긴다">
-        <SubSection title="1. Provider와 useTracked를 만든다">
+        <SubSection title="Provider와 useTracked를 만든다">
           <p>
             위 코드의 <code>useSettingsValue</code>를 그대로 <code>createContainer</code>에 넘깁니다.{" "}
             <code>createContext</code>, Provider 컴포넌트, <code>useSettings</code>는 지웁니다. 카드에서 바뀌는 것은 훅
@@ -74,7 +74,7 @@ function TrackedNicknameCard() {
           </p>
         </SubSection>
 
-        <SubSection title="2. 업데이트만 하는 컴포넌트는 useUpdate를 쓴다">
+        <SubSection title="업데이트만 하는 컴포넌트는 useUpdate를 쓴다">
           <p>복원 카드 두 개는 업데이트 함수를 꺼내는 방법만 다릅니다.</p>
           <CodeBlock title={FILE} highlightLines={[2, 7]}>{`
 function SetterFromTracked() {

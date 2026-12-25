@@ -2,6 +2,7 @@
 
 import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useRef, useState, type MouseEvent } from "react";
+import { collectHeadings } from "@/lib/headings";
 
 // 글 오른쪽의 "이 글의 목차".
 // - 목차 항목은 글의 Section(h2)·SubSection(h3)이 달아 둔 data-toc 표식에서 모은다. 글에서 따로 등록하지 않는다.
@@ -16,15 +17,15 @@ interface TocItem {
 }
 
 function collect(root: HTMLElement) {
-  const elements: HTMLElement[] = [];
-  const items: TocItem[] = [];
-  for (const el of root.querySelectorAll<HTMLElement>("[data-toc]")) {
-    // display: none인 숨은 페이지의 제목은 제외한다
-    if (!el.checkVisibility()) continue;
-    elements.push(el);
-    items.push({ id: el.id, title: el.dataset.tocTitle ?? el.textContent ?? "", level: el.dataset.toc === "3" ? 3 : 2 });
-  }
-  return { elements, items };
+  const headings = collectHeadings(root);
+  return {
+    elements: headings.map((heading) => heading.element),
+    items: headings.map<TocItem>(({ element, level, number, title }) => ({
+      id: element.id,
+      title: `${number} ${title}`,
+      level,
+    })),
+  };
 }
 
 const sameItems = (a: TocItem[], b: TocItem[]) =>

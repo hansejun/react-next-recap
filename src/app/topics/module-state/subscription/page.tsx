@@ -81,7 +81,7 @@ function CopyCard() {
       </Section>
 
       <Section label="해결" title="바뀌면 알려 주는 subscribe를 스토어에 둔다">
-        <SubSection title="1. 모든 컴포넌트의 setState를 모은다">
+        <SubSection title="모든 컴포넌트의 setState를 모은다">
           <p>
             카드의 값이 어긋난 이유는 한 카드의 <code>setState</code>만 불렀기 때문입니다. 그래서 먼저 모든 카드의{" "}
             <code>setState</code>를 컴포넌트 밖의 <code>Set</code>에 모아 한꺼번에 부르는 방법을 떠올릴 수 있습니다.
@@ -113,7 +113,7 @@ function CartCard() {
           </p>
         </SubSection>
 
-        <SubSection title="2. 쓰는 쪽: 스토어를 만들고 useStore로 읽는다">
+        <SubSection title="쓰는 쪽: 스토어를 만들고 useStore로 읽는다">
           <p>
             옮기고 나면 컴포넌트에는 읽기와 바꾸기만 남습니다. <code>createStore</code>와 <code>useStore</code>는 아래에서
             만듭니다.
@@ -129,7 +129,7 @@ function CartCard() {
 `}</CodeBlock>
         </SubSection>
 
-        <SubSection title="3. 스토어: 상태와 구독자 목록">
+        <SubSection title="스토어: 상태와 구독자 목록">
           <CodeBlock title="module-state/_components/create-store.ts" highlightLines={[14, 16]}>{`
 export interface Store<T> {
   getState: () => T;
@@ -166,7 +166,7 @@ export function createStore<T extends object>(initialState: T): Store<T> {
           </p>
         </SubSection>
 
-        <SubSection title="4. 훅: 알림이 오면 state를 바꾼다">
+        <SubSection title="훅: 알림이 오면 state를 바꾼다">
           <p>
             <code>useStore</code>는 effect에서 구독합니다. 알림이 오면 스토어의 값을 <code>useState</code>에 넣고, React는
             그 컴포넌트를 다시 렌더합니다.
@@ -188,7 +188,7 @@ export function useStore<T extends object>(store: Store<T>) {
           <SubscribeDemo />
         </SubSection>
 
-        <SubSection title="5. 구독한 직후에 한 번 더 읽는다">
+        <SubSection title="구독한 직후에 한 번 더 읽는다">
           <p>
             <code>useEffect</code>는 컴포넌트를 렌더한 뒤에 실행됩니다. 렌더와 구독 사이에 스토어가 바뀌면, 그 알림을 받을
             콜백이 아직 없습니다. 예를 들어 저장해 둔 장바구니를 effect에서 복원하는 컴포넌트가 배지보다 앞에 있으면, 복원이
@@ -215,7 +215,7 @@ function RestoreCart({ store }) {
 )}
 `}</CodeBlock>
           <p>
-            <code>OnlySubscribeBadge</code>의 훅은 4단계의 <code>useStore</code>에서 한 번 더 읽는{" "}
+            <code>OnlySubscribeBadge</code>의 훅은 위에서 만든 <code>useStore</code>에서 한 번 더 읽는{" "}
             <code>setState</code> 줄만 없습니다. 아래에서 장바구니를 열어 두 배지를 비교해 보세요.
           </p>
           <MissedDemo />

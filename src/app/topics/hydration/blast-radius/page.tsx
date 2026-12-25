@@ -104,7 +104,7 @@ export default function BadPage() {
           </Link>
           에 있습니다. 그래서 대응은 세 단계입니다.
         </p>
-        <SubSection title="1. 불일치를 없앤다">
+        <SubSection title="불일치를 없앤다">
           <p>
             서버와 첫 렌더가 같은 값을 내게 하고, 브라우저에서만 알 수 있는 값은 하이드레이션이 끝난 뒤에 반영합니다. 오류가
             없으면 버려지는 것도 없습니다. 원인별 방법은 앞선 글(
@@ -133,7 +133,7 @@ export function FixedBadge() {
 }
 `}</CodeBlock>
         </SubSection>
-        <SubSection title="2. 불일치가 날 수 있는 곳을 Suspense 경계로 격리한다">
+        <SubSection title="불일치가 날 수 있는 곳을 Suspense 경계로 격리한다">
           <p>
             외부 데이터나 서드파티 코드처럼 불일치를 완전히 막기 어려운 부분은{" "}
             <code>{"<Suspense>"}</code>로 감쌉니다. 불일치가 나도 React는 그 경계 안만 다시 그리고, 입력창과 목록은 서버 HTML을
@@ -175,7 +175,7 @@ export default function BoundaryPage() {
           </p>
         </SubSection>
 
-        <SubSection title="3. suppressHydrationWarning은 경고만 끈다">
+        <SubSection title="suppressHydrationWarning은 경고만 끈다">
           <p>
             <code>suppressHydrationWarning</code>을 붙이면 그 요소 <strong>한 단계의 텍스트와 속성</strong> 불일치를 React가
             무시합니다. 오류도 없고 다시 그리지도 않습니다. 대신 React는 클라이언트 값을 DOM에 반영하지 않으므로{" "}

@@ -67,7 +67,7 @@ onBeforeEdit(() => {
       </Section>
 
       <Section label="해결" title="판단이 정해진 사례로 검사를 먼저 시험하고, 맞는 조건만 강제한다">
-        <SubSection title="1. 테스트가 실제 코드를 실행하는지 확인한다">
+        <SubSection title="테스트가 실제 코드를 실행하는지 확인한다">
           <p>
             테스트에서 훅을 직접 렌더하고 스캐너 입력을 보냅니다. 콜백이 불렸는지만 보지 않고 스캔한 값까지 확인합니다. 아래는 발표의
             수정 전후 코드입니다.
@@ -91,7 +91,7 @@ expect(onScan).toHaveBeenCalledWith("A1"); // [!code ++]
           </p>
         </SubSection>
 
-        <SubSection title="2. 차단하기 전에 판정만 기록한다">
+        <SubSection title="차단하기 전에 판정만 기록한다">
           <p>
             편집 훅은 관련 라이브러리를 쓰는 작업에만 개입하도록 줄일 수 있습니다. 그런데 &quot;관련 작업&quot;을 고르는 조건도 틀릴 수
             있습니다. 그래서 발표자는 Observe 모드를 검토했습니다. 편집은 모두 허용하고, 새 조건이었다면 막았을 작업을{" "}
@@ -108,7 +108,7 @@ expect(onScan).toHaveBeenCalledWith("A1"); // [!code ++]
           </p>
         </SubSection>
 
-        <SubSection title="3. AI 리뷰는 지적의 개수로 평가하지 않는다">
+        <SubSection title="AI 리뷰는 지적의 개수로 평가하지 않는다">
           <p>
             리뷰 지침을 바꾼 뒤 지적이 줄었다고 좋아진 것은 아닙니다. 불필요한 지적이 줄었을 수도 있고, 중요한 문제를 놓쳤을 수도
             있습니다. 발표자는 과거 PR에서 사람이 판단한 코멘트와 AI의 리뷰를 비교하고, 다른 점을 네 가지로 나눴습니다.
@@ -140,7 +140,7 @@ expect(onScan).toHaveBeenCalledWith("A1"); // [!code ++]
           </p>
         </SubSection>
 
-        <SubSection title="4. 원인에 따라 고칠 곳을 고른다">
+        <SubSection title="원인에 따라 고칠 곳을 고른다">
           <p>
             14.2에서 AI가 화면 제목을 직접 구현한 이유는 발표자도 확인하지 못했다고 합니다. 원인이 다르면 고칠 곳도 다릅니다. 검사를
             추가하는 것은 네 가지 중 하나입니다.
@@ -171,7 +171,7 @@ expect(onScan).toHaveBeenCalledWith("A1"); // [!code ++]
           </p>
         </SubSection>
 
-        <SubSection title="5. 문제의 범위에 맞는 곳에 남긴다">
+        <SubSection title="문제의 범위에 맞는 곳에 남긴다">
           <p>
             한 기능에서만 생긴 문제는 그 기능의 테스트로 남깁니다. 발표자는 QA에서 탭을 전환하면 스크롤 위치가 달라지는 문제를 찾고,
             그 조작 순서를 해당 기능의 테스트에 넣었습니다. 여러 서비스에 생길 수 있는 문제는 공통 CI로 올립니다. 린터를 옮기다가

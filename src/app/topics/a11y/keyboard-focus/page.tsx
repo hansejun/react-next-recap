@@ -91,7 +91,7 @@ const BROKEN_DOM = [
       </Section>
 
       <Section label="해결" title="테두리는 키보드일 때만 그리고, 순서는 DOM으로 맞춘다">
-        <SubSection title="1. outline을 지우지 말고 :focus-visible로 바꾼다">
+        <SubSection title="outline을 지우지 말고 :focus-visible로 바꾼다">
           <p>
             <code>:focus-visible</code>은 브라우저가 &quot;포커스를 보여 줄 필요가 있다&quot;고 판단할 때만 적용되는
             선택자입니다. Tab으로 이동하면 적용되고, 마우스로 버튼을 누를 때는 적용되지 않습니다. 그래서 디자이너가 싫어한
@@ -110,7 +110,7 @@ const BROKEN_DOM = [
           </p>
         </SubSection>
 
-        <SubSection title="2. 보이는 순서대로 DOM을 쓴다">
+        <SubSection title="보이는 순서대로 DOM을 쓴다">
           <p>
             화면 순서를 바꾸고 싶으면 DOM 순서를 바꿉니다. 반응형으로 위치를 크게 바꿔야 한다면 화면 크기마다 다른
             마크업을 쓰는 편이 낫습니다. <code>tabIndex</code>는 <code>0</code>(Tab 순서에 넣기)과 <code>-1</code>(코드로만
@@ -118,7 +118,7 @@ const BROKEN_DOM = [
           </p>
         </SubSection>
 
-        <SubSection title="3. 본문으로 건너뛰기 링크를 둔다">
+        <SubSection title="본문으로 건너뛰기 링크를 둔다">
           <p>
             페이지 맨 앞에 본문으로 가는 링크를 두고, 평소에는 <code>sr-only</code>로 화면에서 숨겼다가 포커스를 받으면
             보이게 합니다. <code>display: none</code>으로 숨기면 포커스도 받지 못하므로 쓰지 않습니다. 본문 영역에는{" "}

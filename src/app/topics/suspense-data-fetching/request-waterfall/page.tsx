@@ -55,13 +55,13 @@ function Activities({ id }: { id: string }) {
       </Section>
 
       <Section label="해결" title="클릭할 때 두 요청을 함께 시작한다">
-        <SubSection title="1. 활동 기록에 필요한 값은 이미 있다">
+        <SubSection title="활동 기록에 필요한 값은 이미 있다">
           <p>
             활동 기록 요청에는 사용자 정보가 아니라 <code>id</code>만 필요합니다. <code>id</code>는 클릭한 순간에 정해집니다. 화면의
             구조 때문에 기다렸을 뿐, 데이터끼리는 순서가 없습니다.
           </p>
         </SubSection>
-        <SubSection title="2. 이벤트 핸들러에서 미리 요청한다">
+        <SubSection title="이벤트 핸들러에서 미리 요청한다">
           <CodeBlock title="suspense-data-fetching/request-waterfall/_components/user-demos.tsx (개선 후)">{`
 const queryClient = useQueryClient();
 const [id, setId] = useState<string | null>(null); // 고른 사용자
@@ -79,7 +79,7 @@ function selectUser(next: string) {
           <ParallelDemo />
           <p>두 요청이 모두 0ms 근처에서 시작하고, 사용자 정보와 활동 기록이 함께 나옵니다.</p>
         </SubSection>
-        <SubSection title="3. TanStack Query 없이 하는 방법">
+        <SubSection title="TanStack Query 없이 하는 방법">
           <p>
             39.1처럼 클릭할 때 Promise 두 개를 만들어 state에 두고 각각 prop으로 넘깁니다. 두 컴포넌트가 <code>use</code>로 읽습니다.
           </p>
